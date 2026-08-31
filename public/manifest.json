@@ -1,0 +1,53 @@
+{
+  "name": "Engi - ICAP CA English Learning",
+  "short_name": "Engi",
+  "description": "Pakistan's #1 AI-powered English Learning ecosystem for ICAP CA students. Master business English, audit writing, and exam simulations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/banner-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Engi - Master Business English & Exam Communication"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Zero Foundation",
+      "short_name": "Zero Foundation",
+      "description": "Start the Zero Foundation beginner module",
+      "url": "/zero-foundation.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Exam Engine",
+      "short_name": "Exam",
+      "description": "Launch the 1h 50m Aptis exam simulator",
+      "url": "/exam.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Writing Lab",
+      "short_name": "Writing",
+      "description": "Open the AI Writing Lab",
+      "url": "/writing-lab.html",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    }
+  ]
+}

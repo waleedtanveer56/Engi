@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="engiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#4f46e5" flood-opacity="0.35" />
+    </filter>
+  </defs>
+  
+  <!-- Rounded Container -->
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="url(#engiGrad)" filter="url(#shadow)"/>
+  
+  <!-- Stylized Letter E -->
+  <path d="M140 140 H360 C375 140 385 152 385 167 C385 182 375 194 360 194 H204 V232 H330 C345 232 355 244 355 259 C355 274 345 286 330 286 H204 V324 H360 C375 324 385 336 385 351 C385 366 375 378 360 378 H140 C125 378 112 365 112 350 V168 C112 153 125 140 140 140 Z" fill="#ffffff"/>
+  
+  <!-- AI Spark Icon (Top Right) -->
+  <path d="M370 110 L380 135 L405 145 L380 155 L370 180 L360 155 L335 145 L360 135 Z" fill="url(#sparkGrad)"/>
+</svg>

@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO Primary Meta Tags -->
+  <title>Engi - #1 ICAP CA English Learning & Audit Communication Ecosystem</title>
+  <meta name="title" content="Engi - #1 ICAP CA English Learning & Audit Communication Ecosystem">
+  <meta name="description"
+    content="Engi is Pakistan's #1 AI-powered English Learning ecosystem for ICAP Chartered Accountancy (CA) students. Master business English grammar, audit report writing, Aptis exam simulations, and zero-foundation Roman Urdu modules.">
+  <meta name="keywords"
+    content="English Learning, ICAP, Chartered Accountancy, ICAP CA English, ICAP English Communication Skills, CA English Pakistan, Aptis ICAP, Audit English, Accounting Vocabulary, Zero Foundation English, Chartered Accountants Pakistan, CAF 1 English, Learn English Online Pakistan, Roman Urdu to English, Business English Course, CA Exam Preparation">
+  <meta name="author" content="Waleed Tanveer">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#090d16">
+  <link rel="canonical" href="https://engi-icap.vercel.app/">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+
+  <!-- PWA Manifest & Apple Meta -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Engi">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+
+  <!-- Open Graph / WhatsApp / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Engi - ICAP CA Learning Initiative">
+  <meta property="og:title" content="Engi - #1 ICAP CA English Learning & Audit Communication Ecosystem">
+  <meta property="og:description"
+    content="AI-powered English learning ecosystem for ICAP Chartered Accountancy (CA) students in Pakistan. Conquer business grammar, audit report writing, formal emails, and listening tests with Roman Urdu support.">
+  <meta property="og:image" content="https://engi-icap.vercel.app/banner-image.png">
+  <meta property="og:image:secure_url" content="https://engi-icap.vercel.app/banner-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://engi-icap.vercel.app/">
+  <meta property="og:locale" content="en_US">
+  <link rel="image_src" href="https://engi-icap.vercel.app/banner-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Engi - ICAP CA English Learning Ecosystem">
+  <meta name="twitter:description"
+    content="Conquer ICAP Chartered Accountancy English Communication Skills with AI practice simulators, audio TTS, and zero-foundation Roman Urdu tools.">
+  <meta name="twitter:image" content="https://engi-icap.vercel.app/banner-image.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS & Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Schema.org Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://engi-icap.vercel.app/#website",
+        "url": "https://engi-icap.vercel.app/",
+        "name": "Engi - ICAP CA English Learning Platform",
+        "description": "AI-Powered English Learning, Communication Skills, and Audit Writing ecosystem for ICAP Chartered Accountancy students in Pakistan.",
+        "inLanguage": "en",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://engi-icap.vercel.app/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": "https://engi-icap.vercel.app/#organization",
+        "name": "Engi Learning Initiative",
+        "url": "https://engi-icap.vercel.app/",
+        "logo": "https://engi-icap.vercel.app/favicon.svg",
+        "founder": {
+          "@type": "Person",
+          "name": "Waleed Tanveer"
+        }
+      },
+      {
+        "@type": "Course",
+        "name": "ICAP CA English Communication & Zero Foundation Learning",
+        "description": "Complete English learning course for Pakistani Chartered Accountancy students covering business grammar, reading cohesion, audit report writing, listening comprehension, and Roman Urdu foundation.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Engi",
+          "sameAs": "https://engi-icap.vercel.app/"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Engi and how does it help ICAP CA students learn English?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Engi is an AI-powered English learning platform specifically created for Pakistani ICAP CA (Chartered Accountancy) students preparing for the English Communication Skills assessment under Scheme 2021/2025. It offers business grammar drills, audit vocabulary, listening comprehension, and Roman Urdu foundation modules."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the Zero Foundation module support Chartered Accountancy beginners?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Zero Foundation module translates everyday Roman Urdu thoughts into professional spoken English expressions, provides accounting and audit vocabulary, and fixes common local Pakistani grammar mistakes like 'I am agree'."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Engi free to use for all ICAP CA students?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, Engi is 100% free and privacy-first. Students connect their own free Google Gemini API key to run diagnostic writing analysis, AI evaluation, and instant grading."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What topics are tested in the ICAP CA English Communication Assessment?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The ICAP CA English Communication test evaluates Grammar & Vocabulary MCQs, Reading Cohesion, Sentence Ordering, Audit Business Writing, and Listening Dictation based on Aptis standards."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .glow-purple {
+      filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.35));
+    }
+
+    .glow-indigo {
+      filter: drop-shadow(0 0 25px rgba(99, 102, 241, 0.35));
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .dark .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.25);
+    }
+  </style>
+</head>
+
+<body
+  class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans selection:bg-indigo-500 selection:text-white flex flex-col min-h-screen antialiased overflow-x-hidden transition-colors duration-200">
+
+  <!-- GLOBAL STICKY NAVBAR -->
+  <nav
+    class="sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800/80 shadow-sm transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center gap-4">
+
+        <!-- Logo -->
+        <a href="/" class="flex-shrink-0 flex items-center gap-2.5 group">
+          <div class="relative">
+            <div
+              class="absolute inset-0 bg-indigo-600 rounded-xl blur-sm opacity-60 group-hover:opacity-90 transition-opacity">
+            </div>
+            <img src="/favicon.svg" alt="Engi Logo"
+              class="w-8 h-8 relative z-10 group-hover:scale-105 transition-transform">
+          </div>
+          <div class="flex flex-col leading-none">
+            <span class="font-black text-lg tracking-tight text-slate-900 dark:text-white">Engi</span>
+            <span class="text-[8px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">ICAP
+              CA</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-1 flex-1 justify-center">
+          <a href="/"
+            class="px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 rounded-xl shadow-xs transition-all">Home</a>
+          <a href="/zero-foundation.html"
+            class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-all flex items-center gap-1">
+            ⚡ Zero Foundation
+          </a>
+          <a href="/exam.html"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-all">Exam
+            Engine</a>
+          <a href="/writing-lab.html"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-all">Writing
+            Lab</a>
+          <a href="/listening-hub.html"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-all">Audio
+            Hub</a>
+          <a href="/free-resources.html"
+            class="px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/20 rounded-xl transition-all border border-amber-300 dark:border-amber-500/40">✨
+            Free Resources</a>
+          <a href="/dashboard.html"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-all">Dashboard</a>
+        </div>
+
+        <!-- Right Side: Theme + Mobile Hamburger -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="themeToggleBtn" aria-label="Toggle Theme"
+            class="theme-toggle-btn p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:scale-105 transition-all cursor-pointer shadow-xs">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </button>
+          <!-- Mobile hamburger -->
+          <button id="mobileMenuBtn" aria-label="Open navigation menu"
+            class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu"
+      class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/98 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1.5">
+        <a href="/" class="px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl">🏠 Home</a>
+        <a href="/zero-foundation.html"
+          class="px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">⚡
+          Zero Foundation</a>
+        <a href="/exam.html"
+          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">📝
+          Exam Engine</a>
+        <a href="/writing-lab.html"
+          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">✍️
+          Writing Lab</a>
+        <a href="/listening-hub.html"
+          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">🎧
+          Audio Hub</a>
+        <a href="/free-resources.html"
+          class="px-4 py-2.5 text-sm font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/20 rounded-xl transition-colors border border-amber-300 dark:border-amber-500/40">✨
+          Free Resources</a>
+        <a href="/dashboard.html"
+          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">📊
+          Dashboard</a>
+        <button onclick="window.openSettingsModal && window.openSettingsModal()"
+          class="w-full text-left px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-500/20 mt-1">⚙️
+          Account & API Key Settings</button>
+      </div>
+    </div>
+  </nav>
+
+  <script>
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+      document.getElementById('mobileMenu')?.classList.toggle('hidden');
+    });
+  </script>
+
+  <main class="flex-grow w-full space-y-20 pb-24">
+
+    <!-- 1. HERO SECTION -->
+    <section class="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
+      <!-- Background Ambient Glowing Orbs -->
+      <div
+        class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-indigo-600/30 via-purple-600/20 to-pink-600/20 rounded-full blur-[120px] pointer-events-none -z-0">
+      </div>
+      <div
+        class="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-blue-600/20 dark:bg-blue-600/20 rounded-full blur-[100px] pointer-events-none -z-0">
+      </div>
+      <div
+        class="absolute top-1/2 right-1/4 w-[300px] h-[300px] bg-emerald-500/15 rounded-full blur-[90px] pointer-events-none -z-0">
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
+
+        <!-- Live AI Badge -->
+        <div
+          class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass-panel border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold shadow-md">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span id="userGreeting">CA English Communication Ecosystem</span>
+        </div>
+
+        <!-- Main Headline -->
+        <h1 id="userSpaceTitle"
+          class="font-display text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1] max-w-5xl mx-auto">
+          Master CA English <br class="hidden sm:block" />
+          <span
+            class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-400 glow-indigo">
+            With AI-Powered Precision
+          </span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto font-normal leading-relaxed">
+          The all-in-one AI ecosystem built exclusively for Pakistani Chartered Accountancy students. From <strong
+            class="text-indigo-600 dark:text-indigo-400 font-semibold">Zero-Foundation Roman Urdu</strong> to <strong
+            class="text-purple-600 dark:text-purple-400 font-semibold">1h 50m Exam Simulators</strong> and audit writing
+          evaluation.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <a href="/zero-foundation.html"
+            class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-display font-bold text-base px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 hover:shadow-indigo-600/50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-3">
+            <span>🚀 Start Zero Foundation</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+          <a href="/exam.html"
+            class="glass-panel hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-800 dark:text-white font-display font-bold text-base px-8 py-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 shadow-sm">
+            <span>⚡ Launch Exam Simulator</span>
+          </a>
+          <button onclick="window.openSettingsModal && window.openSettingsModal()"
+            class="glass-panel hover:bg-indigo-50 dark:hover:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-display font-bold text-base px-6 py-4 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 transition-all flex items-center gap-2 cursor-pointer shadow-sm">
+            <span>⚙️ API & Settings</span>
+          </button>
+        </div>
+
+        <!-- Trust & Feature Badges -->
+        <div
+          class="pt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>100% Free & Privacy-First</span>
+          </div>
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span>🇵🇰 Roman Urdu Support</span>
+          </div>
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+            <span>Aptis Standard Grading</span>
+          </div>
+          <div
+            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+            <span>Instant AI Diagnostic Feedback</span>
+          </div>
+        </div>
+
+        <!-- Hero Banner Interactive Showcase Card -->
+        <div class="pt-10 max-w-5xl mx-auto group relative">
+          <!-- Ambient Glow Effect -->
+          <div
+            class="absolute -inset-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-3xl blur-2xl opacity-40 group-hover:opacity-75 transition-opacity duration-500 pointer-events-none -z-10">
+          </div>
+
+          <!-- Glass Frame Wrapper -->
+          <div
+            class="relative rounded-3xl p-1.5 sm:p-3 bg-gradient-to-b from-indigo-500/20 via-purple-500/10 to-transparent border border-indigo-500/30 dark:border-indigo-500/30 shadow-[0_25px_60px_-15px_rgba(99,102,241,0.3)] group-hover:shadow-[0_35px_80px_-15px_rgba(168,85,247,0.4)] transition-all duration-500">
+
+            <!-- Mac/Browser Window Bar Header -->
+            <div
+              class="bg-slate-900/90 dark:bg-[#0c121e]/95 backdrop-blur-md rounded-2xl overflow-hidden border border-slate-700/50 shadow-2xl">
+              <div
+                class="px-4 py-3 bg-slate-900/95 dark:bg-[#070b12] border-b border-slate-800 flex items-center justify-between gap-4">
+                <!-- Window Controls -->
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block shadow-xs"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block shadow-xs"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block shadow-xs"></span>
+                </div>
+                <!-- URL search pill -->
+                <div
+                  class="flex items-center gap-2 px-4 py-1 rounded-full bg-slate-800/80 dark:bg-slate-900/90 border border-slate-700/60 text-slate-300 text-xs font-mono max-w-xs w-full justify-center shadow-inner">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  <span class="truncate">https://engi-icap.vercel.app</span>
+                </div>
+                <!-- Click hint -->
+                <div
+                  class="hidden sm:flex items-center gap-1.5 text-[11px] font-bold text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-lg border border-indigo-500/30 shadow-xs">
+                  <span>✨ Click image to expand</span>
+                </div>
+              </div>
+
+              <!-- Banner Image with Lightbox Trigger & Overlays -->
+              <div class="relative cursor-pointer overflow-hidden group/img" onclick="openBannerLightbox()">
+                <img src="/banner-image.png" alt="Engi - Master Business English & Exam Communication Banner"
+                  class="w-full h-auto object-cover transform group-hover/img:scale-[1.015] transition-transform duration-500">
+
+                <!-- Hover Sheen Overlay -->
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-8">
+                  <span
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600/90 hover:bg-indigo-600 text-white font-bold text-xs sm:text-sm shadow-2xl backdrop-blur-md border border-white/20 transform translate-y-3 group-hover/img:translate-y-0 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                    </svg>
+                    View High-Resolution Platform Banner
+                  </span>
+                </div>
+
+                <!-- Floating Feature Badges over image -->
+                <div
+                  class="absolute top-4 left-4 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-white/15 text-white text-xs font-bold shadow-xl">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Official Engi Ecosystem Graphic
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. LIVE INTERACTIVE MINI-PRACTICE PREVIEW (Try Engi Instantly) -->
+    <section id="mini-practice" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
+      <div
+        class="glass-panel rounded-3xl p-6 md:p-10 border border-slate-200 dark:border-slate-800 relative overflow-hidden shadow-lg">
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-slate-200 dark:border-slate-800 pb-6">
+          <div>
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2 border border-indigo-200 dark:border-indigo-500/20">
+              ⚡ Try Engi Instantly
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Live On-Page Skill
+              Simulator</h2>
+            <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">Test your English communication right now before
+              jumping into dedicated hubs.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="window.switchLandingPractice('urdu')" id="btnTabUrdu"
+              class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-sm">
+              🗣️ Urdu → English
+            </button>
+            <button onclick="window.switchLandingPractice('grammar')" id="btnTabGrammar"
+              class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+              💡 Grammar Fix
+            </button>
+            <button onclick="window.switchLandingPractice('vocab')" id="btnTabVocab"
+              class="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+              📊 CA Vocab
+            </button>
+          </div>
+        </div>
+
+        <!-- Practice Box Content -->
+        <div id="landingPracticeCard"
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <!-- Dynamic practice item rendered via inline JS -->
+        </div>
+
+        <div class="flex items-center justify-between pt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span>Click "Shuffle Challenge" to generate another question</span>
+          <a href="/zero-foundation.html" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">Explore
+            100+ Cards in Zero Foundation &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FEATURE CARDS GRID -->
+    <section id="hubs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 scroll-mt-24">
+      <div class="text-center space-y-3">
+        <span
+          class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-500/20">6
+          Dedicated Learning Hubs</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Explore Engi
+          Workspaces</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-base max-w-2xl mx-auto">Select a specialized tool suite
+          tailored for ICAP CA English and audit proficiency.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Card 1: Zero Foundation -->
+        <a href="/zero-foundation.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center mb-6 border border-emerald-200 dark:border-emerald-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                Zero Foundation</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded-md">Beginner</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Step-by-step space for absolute beginners. 10 dynamic flashcards, spoken office phrases, Roman Urdu
+              grammar rules, and reading story engine.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-emerald-600 dark:text-emerald-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            Start Learning &rarr;
+          </div>
+        </a>
+
+        <!-- Card 2: Exam Engine -->
+        <a href="/exam.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-indigo-100 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mb-6 border border-indigo-200 dark:border-indigo-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                Exam Engine</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 rounded-md">Simulator</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Full 1-hour 50-minute Aptis ICAP exam simulator. Auto-graded Grammar MCQs, Reading Cohesion, and Business
+              Writing module with timer.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-indigo-600 dark:text-indigo-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            Launch Simulator &rarr;
+          </div>
+        </a>
+
+        <!-- Card 3: AI Writing Lab -->
+        <a href="/writing-lab.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mb-6 border border-blue-200 dark:border-blue-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                AI
+                Writing Lab</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded-md">Diagnostic</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Instant AI diagnostic feedback on tone, register, and grammar for audit reports, formal client emails, and
+              management letters.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-blue-600 dark:text-blue-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            Open Writing Lab &rarr;
+          </div>
+        </a>
+
+        <!-- Card 4: Audio Hub -->
+        <a href="/listening-hub.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-400 to-pink-500"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-purple-100 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center mb-6 border border-purple-200 dark:border-purple-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                Audio Hub</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded-md">TTS
+                Engine</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Train your ears for ICAP listening tests and firm interviews. Corporate podcasts, TTS dictation drills,
+              male & female voice options.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-purple-600 dark:text-purple-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            Start Listening &rarr;
+          </div>
+        </a>
+
+        <!-- Card 5: Free Resources -->
+        <a href="/free-resources.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 to-orange-500"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center mb-6 border border-amber-200 dark:border-amber-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                Free Resources</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded-md">Downloads</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Downloadable study guides, ICAP CA vocabulary cheat sheets, business email templates, and exam strategy
+              notes.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-amber-600 dark:text-amber-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            View Free Packs &rarr;
+          </div>
+        </a>
+
+        <!-- Card 6: Student Dashboard -->
+        <a href="/dashboard.html"
+          class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden shadow-sm">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-pink-500 to-indigo-600"></div>
+          <div>
+            <div
+              class="w-14 h-14 bg-pink-100 dark:bg-pink-500/10 text-pink-600 dark:text-pink-400 rounded-2xl flex items-center justify-center mb-6 border border-pink-200 dark:border-pink-500/20 group-hover:scale-110 transition-transform">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div class="flex items-center gap-2 mb-2">
+              <h3
+                class="font-display text-xl font-bold text-slate-900 dark:text-white group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">
+                Student Dashboard</h3>
+              <span
+                class="px-2 py-0.5 text-[10px] font-extrabold bg-pink-100 dark:bg-pink-500/20 text-pink-700 dark:text-pink-300 rounded-md">Analytics</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
+              Track your daily study streak, diagnostic heatmap, exam score history, and personal growth analytics.
+            </p>
+          </div>
+          <div
+            class="flex items-center text-pink-600 dark:text-pink-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+            View Analytics &rarr;
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- 4. ICAP CA PREPARATION ROADMAP -->
+    <section id="roadmap-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 scroll-mt-24">
+      <div class="glass-panel rounded-3xl p-8 md:p-12 border border-slate-200 dark:border-slate-800 shadow-lg">
+        <div class="text-center space-y-3 mb-12">
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-500/20">Step-By-Step
+            Journey</span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">ICAP CA English
+            Success Roadmap</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">Follow this 4-step path
+            to build foundation, master business English, and pass your ICAP assessment.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+          <!-- Step 1 -->
+          <div
+            class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 relative shadow-sm">
+            <div
+              class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
+              1</div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Zero Foundation</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">Bridge daily Roman Urdu thoughts into
+              natural spoken English and learn fundamental accounting vocabulary.</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div
+            class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 relative shadow-sm">
+            <div
+              class="w-10 h-10 rounded-xl bg-indigo-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
+              2</div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Audio & Listening</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">Listen to male & female TTS audio
+              dictations and corporate podcasts to sharpen ear comprehension.</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div
+            class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 relative shadow-sm">
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
+              3</div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">AI Writing Feedback</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">Draft audit memos and formal emails to
+              get instant AI scoring on register, grammar, and structure.</p>
+          </div>
+
+          <!-- Step 4 -->
+          <div
+            class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 relative shadow-sm">
+            <div
+              class="w-10 h-10 rounded-xl bg-purple-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
+              4</div>
+            <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Full Exam Simulator</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">Take timed 1h 50m full mock exams
+              under Aptis ICAP standards until achieving consistent 70%+ scores.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ABOUT THE EXAM BENCHMARK & SYLLABUS OVERVIEW -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div
+        class="glass-panel rounded-3xl p-8 md:p-12 border border-slate-200 dark:border-slate-800 relative overflow-hidden flex flex-col lg:flex-row items-center gap-8 shadow-lg">
+        <div
+          class="p-5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-500/20 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="space-y-3 text-left flex-grow">
+          <div class="flex items-center gap-2">
+            <span
+              class="px-3 py-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full border border-emerald-500/20">Official
+              ICAP Assessment Benchmark</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">About the ICAP CA
+            English Assessment</h2>
+          <p class="text-slate-600 dark:text-slate-300 text-base leading-relaxed">
+            Under ICAP Scheme 2021/2025, passing the English Communication Skills assessment is mandatory for CAF
+            progression. Engi tests business grammar, reading cohesion, audit writing, and listening using British
+            Council
+            Aptis guidelines to ensure you pass with confidence.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. STUDENT TESTIMONIALS -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="text-center space-y-3">
+        <span
+          class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-500/20">Student
+          Success</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Trusted By CA
+          Aspirants Across Pakistan</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-1 text-amber-400">
+            ★★★★★
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+            "The Zero Foundation module changed everything for me. Translating Roman Urdu office thoughts into formal
+            English helped me clear my CAF English assessment on the first attempt!"
+          </p>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Hassan Raza</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">CAF Student • Lahore</p>
+          </div>
+        </div>
+
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-1 text-amber-400">
+            ★★★★★
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+            "The Exam Engine timer and auto-graded writing feedback are exact replicas of the British Council Aptis
+            setup. Highly recommended for every ICAP student."
+          </p>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Zainab Fatima</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">CAF Student • Karachi</p>
+          </div>
+        </div>
+
+        <div
+          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-1 text-amber-400">
+            ★★★★★
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+            "I used the Audio Hub to practice listening dictations with the female voice reader. My listening
+            comprehension score improved significantly!"
+          </p>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Usman Tariq</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">AFC / CAF • Islamabad</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FREQUENTLY ASKED QUESTIONS (SEO ACCORDION) -->
+    <section id="faq-section" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-24">
+      <div class="text-center space-y-3">
+        <span
+          class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-500/20">Got
+          Questions?</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Frequently Asked
+          Questions</h2>
+      </div>
+
+      <div class="space-y-4">
+        <details
+          class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary
+            class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
+            <span>What is Engi and how does it help ICAP CA students?</span>
+            <span class="ml-2 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
+            Engi is a dedicated AI-powered learning environment created specifically for Pakistani Chartered Accountancy
+            (ICAP) students. It covers business grammar, audit vocabulary, listening comprehension, and formal email
+            writing under British Council Aptis guidelines.
+          </p>
+        </details>
+
+        <details
+          class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary
+            class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
+            <span>Is Engi free? Why do I need a Gemini API Key?</span>
+            <span class="ml-2 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
+            Engi is 100% free and privacy-focused. Connecting your own free Google Gemini API key ensures unlimited AI
+            practice with 0 subscription fees and total privacy over your data.
+          </p>
+        </details>
+
+        <details
+          class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary
+            class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
+            <span>How does the Zero Foundation module work?</span>
+            <span class="ml-2 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
+            The Zero Foundation space helps beginners translate daily Roman Urdu thoughts (e.g., "Aapka kia khayal
+            hai?") into polished office English, fixes local Pakistani grammar mistakes, and provides flashcards with
+            audio TTS pronunciation.
+          </p>
+        </details>
+
+        <details
+          class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
+          <summary
+            class="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
+            <span>What is the structure of the ICAP CA English assessment?</span>
+            <span class="ml-2 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
+            The assessment evaluates Grammar & Vocabulary MCQs, Reading Cohesion & Sentence Ordering, Formal Email
+            Writing, and Listening Dictation. Engi's Exam Engine simulates this exact structure in a 1-hour 50-minute
+            test.
+          </p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING QUICK NAVIGATION DOCK -->
+  <aside aria-label="Quick Navigation Dock" id="quickNavDock"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 dark:bg-[#090d16]/95 text-white backdrop-blur-2xl border border-indigo-500/40 shadow-2xl shadow-indigo-500/20 rounded-2xl sm:rounded-full px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-1 sm:gap-2 text-xs transition-all duration-300 max-w-[95vw] overflow-x-auto [scrollbar-width:none]">
+    <div class="flex items-center gap-1.5 shrink-0 pr-2 border-r border-slate-800">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400 hidden sm:inline">Nav</span>
+    </div>
+
+    <a href="#mini-practice"
+      class="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-indigo-500/20 transition-all shrink-0 font-bold text-slate-200 hover:text-white"
+      title="Jump to Mini Practice">
+      <span>⚡</span>
+      <span class="hidden md:inline">Practice</span>
+    </a>
+
+    <a href="#hubs-section"
+      class="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-indigo-500/20 transition-all shrink-0 font-bold text-indigo-300 hover:text-white"
+      title="Jump to Workspaces">
+      <span>📚</span>
+      <span>Workspaces</span>
+    </a>
+
+    <a href="#roadmap-section"
+      class="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-purple-500/20 transition-all shrink-0 font-bold text-purple-300 hover:text-white"
+      title="Jump to Roadmap">
+      <span>🚀</span>
+      <span>Roadmap</span>
+    </a>
+
+    <a href="#faq-section"
+      class="flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-emerald-500/20 transition-all shrink-0 font-bold text-emerald-300 hover:text-white"
+      title="Jump to FAQ">
+      <span>❓</span>
+      <span>FAQ</span>
+    </a>
+
+    <div class="h-3 w-px bg-slate-800 shrink-0"></div>
+
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+      class="p-1.5 rounded-full bg-slate-800/80 hover:bg-indigo-600 transition-all shrink-0 text-slate-300 hover:text-white cursor-pointer shadow-xs"
+      title="Scroll Back to Top">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+      </svg>
+    </button>
+  </aside>
+
+  <!-- GLOBAL FOOTER -->
+  <footer
+    class="bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 pt-12 pb-8 mt-auto relative overflow-hidden transition-colors">
+    <div
+      class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-40">
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-slate-400 text-sm text-center md:text-left">
+        <p class="font-medium text-slate-300">Developed & Designed with excellence by Waleed Tanveer</p>
+        <p class="mt-1 text-slate-500 text-xs">Engi ICAP CA Learning Initiative</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 text-sm font-medium">
+        <a href="/" class="text-slate-400 hover:text-white transition-colors">Home</a>
+        <a href="/zero-foundation.html" class="text-slate-400 hover:text-white transition-colors">Zero Foundation</a>
+        <a href="/exam.html" class="text-slate-400 hover:text-white transition-colors">Exam Engine</a>
+        <a href="/writing-lab.html" class="text-slate-400 hover:text-white transition-colors">Writing Lab</a>
+        <a href="/listening-hub.html" class="text-slate-400 hover:text-white transition-colors">Audio Hub</a>
+        <a href="/free-resources.html" class="text-slate-400 hover:text-white transition-colors">Free Resources</a>
+        <a href="/dashboard.html" class="text-slate-400 hover:text-white transition-colors">Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Landing Page Practice Script -->
+  <script>
+    const landingPracticeItems = {
+      urdu: [
+        {
+          thought: "Aapka is audit report key barey mein kia khayal hai?",
+          english: "What is your opinion regarding this audit report?",
+          context: "Asking a senior manager for feedback."
+        },
+        {
+          thought: "Main is financial statement se muttafiq hoon.",
+          english: "I agree with this financial statement.",
+          context: "Fixing 'I am agree' mistake."
+        },
+        {
+          thought: "Hum kal client meeting scheduled kar lein ge.",
+          english: "We will schedule the client meeting tomorrow.",
+          context: "Office scheduling expression."
+        }
+      ],
+      grammar: [
+        {
+          incorrect: "I am agree with the auditor recommendation.",
+          correct: "I agree with the auditor's recommendation.",
+          rule: "'Agree' is a verb, not an adjective. Never say 'I am agree'."
+        },
+        {
+          incorrect: "We discussed about the reconciliation issue.",
+          correct: "We discussed the reconciliation issue.",
+          rule: "'Discuss' already means 'talk about'. Do not use 'about' after discuss."
+        }
+      ],
+      vocab: [
+        {
+          word: "Accrual Accounting",
+          definition: "Recording revenue and expenses when incurred, regardless of cash movement.",
+          urdu: "Wajib-ul-ada hisab kitab",
+          example: "The firm uses accrual accounting for all quarterly audits."
+        },
+        {
+          word: "Reconciliation",
+          definition: "Comparing two sets of records to ensure figures are accurate and consistent.",
+          urdu: "Hisab barabar karna / Mautabqat",
+          example: "Bank reconciliation must be performed every month."
+        }
+      ]
+    };
+
+    let currentTab = 'urdu';
+    let currentIndex = 0;
+
+    window.switchLandingPractice = function (tab) {
+      currentTab = tab;
+      currentIndex = 0;
+      updateTabButtons();
+      renderLandingCard();
+    };
+
+    window.shuffleLandingPractice = function () {
+      const items = landingPracticeItems[currentTab];
+      currentIndex = (currentIndex + 1) % items.length;
+      renderLandingCard();
+    };
+
+    function updateTabButtons() {
+      const tabs = ['urdu', 'grammar', 'vocab'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`btnTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (btn) {
+          if (t === currentTab) {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-sm";
+          } else {
+            btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
+          }
+        }
+      });
+    }
+
+    function renderLandingCard() {
+      const container = document.getElementById('landingPracticeCard');
+      if (!container) return;
+
+      const items = landingPracticeItems[currentTab];
+      const item = items[currentIndex];
+
+      if (currentTab === 'urdu') {
+        container.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1 rounded-md">Urdu Thought → English</span>
+            <button onclick="window.shuffleLandingPractice()" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">🔄 Shuffle Challenge</button>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Casual Urdu Thought:</p>
+            <p class="text-lg font-bold text-slate-900 dark:text-white">"${item.thought}"</p>
+          </div>
+          <div class="p-3 bg-indigo-50 dark:bg-indigo-500/10 rounded-xl border border-indigo-100 dark:border-indigo-500/20">
+            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-bold">Natural Spoken English:</p>
+            <p class="text-base font-extrabold text-indigo-900 dark:text-indigo-200">"${item.english}"</p>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Context: ${item.context}</p>
+        `;
+      } else if (currentTab === 'grammar') {
+        container.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 px-2.5 py-1 rounded-md">Grammar Fix</span>
+            <button onclick="window.shuffleLandingPractice()" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">🔄 Shuffle Challenge</button>
+          </div>
+          <div class="space-y-2">
+            <div class="p-3 bg-red-50 dark:bg-red-500/10 rounded-xl border border-red-100 dark:border-red-500/20">
+              <span class="text-xs text-red-600 dark:text-red-400 font-bold">Incorrect Usage:</span>
+              <p class="text-sm font-bold text-red-700 dark:text-red-300 line-through">"${item.incorrect}"</p>
+            </div>
+            <div class="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl border border-emerald-100 dark:border-emerald-500/20">
+              <span class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">Corrected Expression:</span>
+              <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">"${item.correct}"</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Rule: ${item.rule}</p>
+        `;
+      } else if (currentTab === 'vocab') {
+        container.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 rounded-md">CA Vocab</span>
+            <button onclick="window.shuffleLandingPractice()" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold hover:underline">🔄 Shuffle Challenge</button>
+          </div>
+          <div>
+            <h4 class="text-xl font-black text-slate-900 dark:text-white">${item.word}</h4>
+            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-bold">Meaning in Roman Urdu: ${item.urdu}</p>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${item.definition}</p>
+          <div class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300">
+            Example: "${item.example}"
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLandingCard();
+    });
+  </script>
+
+  <script type="module" src="./theme-toggle.js"></script>
+  <script type="module" src="./onboarding-modal.js"></script>
+  <script type="module" src="./progress-engine.js"></script>
+
+  <!-- BANNER IMAGE LIGHTBOX MODAL -->
+  <div id="bannerLightboxModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 bg-slate-950/85 backdrop-blur-xl transition-all duration-300 opacity-0 pointer-events-none">
+    <div class="relative max-w-6xl w-full max-h-[90vh] flex flex-col items-center">
+      <!-- Close Button -->
+      <button onclick="closeBannerLightbox()" aria-label="Close Lightbox"
+        class="absolute -top-12 right-0 sm:right-2 p-2 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition-all cursor-pointer shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Modal Content Image Container -->
+      <div class="rounded-3xl overflow-hidden border border-indigo-500/40 shadow-2xl shadow-indigo-500/20 bg-slate-900/90 max-h-[80vh] flex items-center justify-center">
+        <img src="/banner-image.png" alt="Engi High Resolution Platform Banner"
+          class="max-h-[78vh] w-auto object-contain rounded-2xl p-1">
+      </div>
+
+      <!-- Caption -->
+      <div class="mt-4 text-center">
+        <p class="text-white font-bold text-sm sm:text-base">Engi - Master Business English & Exam Communication</p>
+        <p class="text-xs text-slate-400 mt-1">ICAP CA English Learning & Audit Communication Ecosystem</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openBannerLightbox() {
+      const modal = document.getElementById('bannerLightboxModal');
+      if (!modal) return;
+      modal.classList.remove('hidden', 'pointer-events-none');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('flex', 'opacity-100');
+      });
+    }
+
+    function closeBannerLightbox() {
+      const modal = document.getElementById('bannerLightboxModal');
+      if (!modal) return;
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBannerLightbox();
+    });
+
+    document.getElementById('bannerLightboxModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'bannerLightboxModal') closeBannerLightbox();
+    });
+  </script>
+
+  <!-- PWA INSTALL PROMPT -->
+  <div id="pwaInstallBanner"
+    class="fixed bottom-0 left-0 right-0 z-[200] hidden sm:hidden translate-y-full transition-transform duration-500 ease-out"
+    role="dialog" aria-live="polite" aria-label="Install Engi App">
+    <!-- Backdrop blur strip -->
+    <div class="mx-3 mb-4 rounded-3xl border border-indigo-500/40 shadow-2xl shadow-indigo-500/30
+                bg-[#0c1220]/95 backdrop-blur-2xl overflow-hidden">
+
+      <!-- Rainbow top border -->
+      <div class="h-0.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+      <div class="p-5">
+        <!-- App identity row -->
+        <div class="flex items-start gap-4 mb-4">
+          <div class="relative shrink-0">
+            <div class="absolute inset-0 bg-indigo-600 rounded-2xl blur-md opacity-60"></div>
+            <img src="/favicon.svg" alt="Engi logo"
+              class="relative w-14 h-14 rounded-2xl border border-white/20 shadow-xl">
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-black text-white text-base leading-tight">Install Engi App</p>
+            <p class="text-xs text-indigo-300 font-semibold mt-0.5">ICAP CA English Learning</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">Add to your home screen for instant access, offline support & a full-screen app experience.</p>
+          </div>
+          <!-- Dismiss X -->
+          <button id="pwaDismissBtn" aria-label="Dismiss install prompt"
+            class="shrink-0 p-1.5 text-slate-500 hover:text-white transition-colors rounded-lg hover:bg-white/10 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Feature chips -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">✅ Works Offline</span>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">⚡ Instant Launch</span>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">📱 Full Screen</span>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/25">🔔 No App Store</span>
+        </div>
+
+        <!-- Android CTA (shown by JS when beforeinstallprompt fires) -->
+        <div id="pwaAndroidCTA" class="hidden">
+          <button id="pwaInstallBtn"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600
+                   text-white font-black text-sm shadow-xl shadow-indigo-600/35 hover:shadow-indigo-600/50
+                   hover:from-indigo-500 hover:to-purple-500 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8l-8 8-8-8"/>
+            </svg>
+            Add to Home Screen
+          </button>
+        </div>
+
+        <!-- iOS manual instruction (Safari only, no beforeinstallprompt) -->
+        <div id="pwaIOSInstruction" class="hidden">
+          <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-700/60">
+            <p class="text-slate-300 text-xs font-semibold mb-3 text-center">Follow these steps to add Engi to your Home Screen:</p>
+            <ol class="space-y-2.5">
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+                <p class="text-xs text-slate-400 leading-relaxed">Tap the <span class="font-bold text-white">Share</span> button
+                  <svg xmlns="http://www.w3.org/2000/svg" class="inline w-3.5 h-3.5 text-indigo-400 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                  </svg>
+                  at the bottom of Safari</p>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+                <p class="text-xs text-slate-400 leading-relaxed">Scroll down and tap <span class="font-bold text-white">Add to Home Screen</span></p>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+                <p class="text-xs text-slate-400 leading-relaxed">Tap <span class="font-bold text-emerald-400">Add</span> to confirm. Done! 🎉</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Only show on mobile viewport
+      const isMobile = () => window.innerWidth < 768;
+      // Check if already installed (standalone mode)
+      const isStandalone = () =>
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      // Check if user already dismissed within 7 days
+      const DISMISS_KEY = 'engi_pwa_dismissed';
+      const isDismissed = () => {
+        const v = localStorage.getItem(DISMISS_KEY);
+        if (!v) return false;
+        return Date.now() - parseInt(v, 10) < 7 * 24 * 60 * 60 * 1000;
+      };
+
+      const banner = document.getElementById('pwaInstallBanner');
+      if (!banner) return;
+
+      let deferredPrompt = null;
+
+      function showBanner() {
+        if (!isMobile() || isStandalone() || isDismissed()) return;
+        banner.classList.remove('hidden');
+        // Trigger slide-up animation next frame
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            banner.classList.remove('translate-y-full');
+            banner.classList.add('translate-y-0');
+          });
+        });
+      }
+
+      function hideBanner() {
+        banner.classList.remove('translate-y-0');
+        banner.classList.add('translate-y-full');
+        setTimeout(() => banner.classList.add('hidden'), 500);
+      }
+
+      // Dismiss button
+      document.getElementById('pwaDismissBtn')?.addEventListener('click', () => {
+        localStorage.setItem(DISMISS_KEY, Date.now().toString());
+        hideBanner();
+      });
+
+      // --- Android / Chrome PWA ---
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('pwaAndroidCTA')?.classList.remove('hidden');
+        // Show after 2.5s delay so user can settle in
+        setTimeout(showBanner, 2500);
+      });
+
+      document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (outcome === 'accepted') {
+          localStorage.setItem(DISMISS_KEY, Date.now().toString());
+        }
+        hideBanner();
+      });
+
+      // After install
+      window.addEventListener('appinstalled', () => {
+        localStorage.setItem(DISMISS_KEY, Date.now().toString());
+        hideBanner();
+      });
+
+      // --- iOS Safari ---
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      if (isIOS && isSafari && !isStandalone()) {
+        document.getElementById('pwaIOSInstruction')?.classList.remove('hidden');
+        setTimeout(showBanner, 2500);
+      }
+
+      // --- Service Worker Registration ---
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+
+</body>
+
+</html>
