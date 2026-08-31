@@ -1,0 +1,8 @@
+{
+  "name": "Engi - Free ICAP CA English Communication Skills Prep & AI Simulator",
+  "description": "Master CA English Communication Skills with Engi. Practice dynamic AI MCQs, writing labs, listening audio hubs, and mock tests built for zero-level students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
