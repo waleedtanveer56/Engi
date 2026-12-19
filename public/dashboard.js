@@ -19,6 +19,7 @@ import {
   getAchievementsAnalytics,
   getMistakeNotebook,
   getRevisionDeck,
+  getWritingPracticeHistory,
   exportStudentBundle,
   importStudentBundle
 } from './progress-engine.js';
@@ -54,15 +55,21 @@ function loadAnalyticsData() {
     streakBadge.textContent = `${analytics.streakCount} Day${analytics.streakCount === 1 ? '' : 's'} Streak`;
   }
 
+  const writingHistory = getWritingPracticeHistory();
+  const writingBadge = document.getElementById('writingHistorySummaryBadge');
+  if (writingBadge) {
+    writingBadge.textContent = `${writingHistory.length} Writing Submission${writingHistory.length === 1 ? '' : 's'}`;
+  }
+
   // Practice Benchmark Badge (explicitly framed as practice estimate)
   const readinessBadge = document.getElementById('readinessDisplayBadge');
   if (readinessBadge) {
     if (analytics.totalTestsCompleted === 0 || analytics.monthlyAverage < 50) {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span> Building Baseline`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-[#B58A43]"></span> Building Baseline`;
     } else if (analytics.monthlyAverage < 75) {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-400"></span> Developing Fluency`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-[#167A68]"></span> Developing Fluency`;
     } else {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Strong Practice Benchmark`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-[#15803D]"></span> Strong Practice Benchmark`;
     }
   }
 
@@ -85,16 +92,16 @@ function loadAnalyticsData() {
     if (monthlyBadge) {
       if (analytics.totalTestsCompleted === 0) {
         monthlyBadge.textContent = 'No Practice Yet';
-        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#EDF1EE] text-[#64727D] border border-[#DDE4DF]';
       } else if (analytics.monthlyAverage >= 75) {
         monthlyBadge.textContent = 'Strong Practice';
-        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0]';
       } else if (analytics.monthlyAverage >= 50) {
         monthlyBadge.textContent = 'Developing';
-        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
+        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#E8F3F0] text-[#105B50] border border-[#BFDAD2]';
       } else {
         monthlyBadge.textContent = 'Needs Review';
-        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-800';
+        monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA]';
       }
     }
   }
@@ -125,8 +132,8 @@ function renderHistoryTable(history) {
   if (!history || history.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="text-center py-8 text-slate-400 dark:text-slate-500 italic">
-          No scored sessions completed yet. Launch the <a href="/practice-centre.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">ECS Practice Centre</a> or <a href="/exam.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">110-Min Exam Engine</a> to start!
+        <td colspan="5" class="text-center py-8 text-[#64727D] italic">
+          No scored sessions completed yet. Launch the <a href="/practice-centre.html" class="text-[#167A68] font-semibold hover:underline">ECS Practice Centre</a> or <a href="/exam.html" class="text-[#167A68] font-semibold hover:underline">110-Min Exam Engine</a> to start!
         </td>
       </tr>
     `;
@@ -136,28 +143,28 @@ function renderHistoryTable(history) {
   tbody.innerHTML = history.map(item => {
     const score = Number(item.score) || 0;
     let tierLabel = 'Needs Review';
-    let badgeClass = 'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800';
+    let badgeClass = 'bg-[#FEE2E2] text-[#B91C1C] border-[#FECACA]';
     if (score >= 75) {
       tierLabel = 'Strong';
-      badgeClass = 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      badgeClass = 'bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]';
     } else if (score >= 50) {
       tierLabel = 'Solid';
-      badgeClass = 'bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+      badgeClass = 'bg-[#E8F3F0] text-[#105B50] border-[#BFDAD2]';
     }
 
-    let typeBadge = 'bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300';
-    if (item.type === 'Writing') typeBadge = 'bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300';
-    if (item.type === 'Exam') typeBadge = 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300';
-    if (item.type === 'Practice') typeBadge = 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300';
+    let typeBadge = 'bg-[#E8F3F0] text-[#105B50]';
+    if (item.type === 'Writing') typeBadge = 'bg-[#F5EFE2] text-[#8E692A]';
+    if (item.type === 'Exam') typeBadge = 'bg-[#167A68] text-white';
+    if (item.type === 'Practice') typeBadge = 'bg-[#DCFCE7] text-[#15803D]';
 
     return `
-      <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400 font-mono text-xs">${escapeHtml(item.date || 'N/A')}</td>
+      <tr class="hover:bg-[#F5F6F2] transition-colors">
+        <td class="py-3.5 px-4 text-[#64727D] font-mono text-xs tabular-nums">${escapeHtml(item.date || 'N/A')}</td>
         <td class="py-3.5 px-4">
           <span class="px-2.5 py-1 rounded-md text-xs font-bold ${typeBadge}">${escapeHtml(item.type || 'Practice')}</span>
         </td>
-        <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200 font-semibold">${escapeHtml(item.section || 'General')}</td>
-        <td class="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">${score}%</td>
+        <td class="py-3.5 px-4 text-[#172B3A] font-semibold">${escapeHtml(item.section || 'General')}</td>
+        <td class="py-3.5 px-4 text-center font-bold text-[#172B3A] tabular-nums">${score}%</td>
         <td class="py-3.5 px-4 text-right">
           <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
             ${tierLabel}
@@ -215,11 +222,11 @@ function renderEmptyHeatmap() {
   heatmapContainer.innerHTML = DEFAULT_CATEGORIES.map(cat => `
     <div class="space-y-2">
       <div class="flex justify-between items-center text-sm font-semibold">
-        <span class="text-slate-700 dark:text-slate-300">${escapeHtml(cat.name)}</span>
-        <span class="text-xs text-slate-400 dark:text-slate-500">0% (0 sessions)</span>
+        <span class="text-[#172B3A]">${escapeHtml(cat.name)}</span>
+        <span class="text-xs text-[#64727D] tabular-nums">0% (0 sessions)</span>
       </div>
-      <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-        <div class="bg-slate-300 dark:bg-slate-700 h-full progress-bar" style="width: 0%"></div>
+      <div class="w-full bg-[#EDF1EE] h-2.5 rounded-full overflow-hidden">
+        <div class="bg-[#DDE4DF] h-full progress-bar" style="width: 0%"></div>
       </div>
     </div>
   `).join('');
@@ -229,23 +236,23 @@ function renderHeatmap(categories) {
   if (!heatmapContainer) return;
 
   heatmapContainer.innerHTML = categories.map(cat => {
-    let colorClass = 'bg-slate-300 dark:bg-slate-700';
+    let colorClass = 'bg-[#DDE4DF]';
     const itemNote = cat.totalItems ? `${cat.totalItems} items` : `${cat.testsCount} sessions`;
     const statusText = `${cat.score}% (${itemNote})`;
 
     if (cat.testsCount > 0) {
-      if (cat.score < 50) colorClass = 'bg-red-500';
-      else if (cat.score < 75) colorClass = 'bg-amber-500';
-      else colorClass = 'bg-emerald-500';
+      if (cat.score < 50) colorClass = 'bg-[#B91C1C]';
+      else if (cat.score < 75) colorClass = 'bg-[#B58A43]';
+      else colorClass = 'bg-[#167A68]';
     }
 
     return `
       <div class="space-y-2">
         <div class="flex justify-between items-center text-sm font-semibold gap-2">
-          <span class="text-slate-800 dark:text-slate-200">${escapeHtml(cat.name)}</span>
-          <span class="text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0">${escapeHtml(statusText)}</span>
+          <span class="text-[#172B3A]">${escapeHtml(cat.name)}</span>
+          <span class="text-xs font-bold text-[#64727D] shrink-0 tabular-nums">${escapeHtml(statusText)}</span>
         </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+        <div class="w-full bg-[#EDF1EE] h-2.5 rounded-full overflow-hidden">
           <div class="${colorClass} h-full progress-bar" style="width: ${cat.score}%"></div>
         </div>
       </div>
@@ -263,15 +270,12 @@ function renderPriorityWidget(weakest) {
   if (!weakest) {
     container.innerHTML = `
       <div class="space-y-3">
-        <div class="flex items-center gap-2 text-amber-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-          </svg>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Initial Diagnostic Required</span>
+        <div class="flex items-center gap-2 text-[#8E692A]">
+          <span class="text-xs font-bold uppercase tracking-wider">Initial Diagnostic Required</span>
         </div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Take Your First Practice Drill</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Complete a Quick Practice drill or 110-Min mock exam to diagnose weak ICAP ECS topics.</p>
-        <a href="/practice-centre.html#quick" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition-colors shadow-sm">
+        <h3 class="text-base font-bold text-[#172B3A]">Take Your First Practice Drill</h3>
+        <p class="text-xs text-[#64727D]">Complete a Quick Practice drill or 110-Min mock exam to diagnose weak ICAP ECS topics.</p>
+        <a href="/practice-centre.html#quick" class="inline-block w-full text-center bg-[#167A68] hover:bg-[#105B50] text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors">
           Start 5-Min Quick Drill →
         </a>
       </div>
@@ -281,18 +285,15 @@ function renderPriorityWidget(weakest) {
 
   container.innerHTML = `
     <div class="space-y-3">
-      <div class="flex items-center gap-2 text-red-500">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 animate-pulse" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-        </svg>
-        <span class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Recommended Next Focus</span>
+      <div class="flex items-center gap-2 text-[#B45309]">
+        <span class="text-xs font-bold uppercase tracking-wider">Recommended Next Focus</span>
       </div>
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(weakest.name)}</h3>
-      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Current Accuracy: <strong class="text-red-500">${weakest.score}%</strong></span>
-        <span>${weakest.testsCount} session${weakest.testsCount === 1 ? '' : 's'}</span>
+      <h3 class="text-base font-bold text-[#172B3A]">${escapeHtml(weakest.name)}</h3>
+      <div class="flex items-center justify-between text-xs text-[#64727D]">
+        <span>Current Accuracy: <strong class="text-[#B91C1C] tabular-nums">${weakest.score}%</strong></span>
+        <span class="tabular-nums">${weakest.testsCount} session${weakest.testsCount === 1 ? '' : 's'}</span>
       </div>
-      <a href="${escapeHtml(weakest.targetUrl)}" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-sm">
+      <a href="${escapeHtml(weakest.targetUrl)}" class="inline-block w-full text-center bg-[#167A68] hover:bg-[#105B50] text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors">
         Practice ${escapeHtml(weakest.name)} →
       </a>
     </div>
@@ -366,17 +367,17 @@ function renderSavedItems(items) {
   if (!items || items.length === 0) {
     container.className = 'col-span-full';
     container.innerHTML = `
-      <div class="text-center py-12 p-6 bg-slate-50/60 dark:bg-slate-950/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="text-center py-12 p-6 bg-[#F5F6F2] rounded-2xl border border-dashed border-[#DDE4DF] space-y-3">
         <div class="text-4xl">⭐</div>
-        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">No Saved Items in This Category</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        <h3 class="text-base font-bold text-[#172B3A]">No Saved Items in This Category</h3>
+        <p class="text-xs text-[#64727D] max-w-md mx-auto">
           Bookmark words, expressions, grammar fixes, or reading stories from Zero Foundation, ECS Practice Centre, or the Homepage to review them here anytime.
         </p>
         <div class="pt-2 flex flex-wrap justify-center gap-2">
-          <a href="/zero-foundation.html" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs">
+          <a href="/zero-foundation.html" class="inline-flex items-center gap-1.5 bg-[#167A68] hover:bg-[#105B50] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">
             Go to Zero Foundation →
           </a>
-          <a href="/practice-centre.html" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs">
+          <a href="/practice-centre.html" class="inline-flex items-center gap-1.5 bg-[#172B3A] hover:bg-[#0F1E2A] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">
             ECS Practice Centre →
           </a>
         </div>
@@ -390,7 +391,7 @@ function renderSavedItems(items) {
     const d = item.data || {};
     const formattedDate = item.savedAt ? escapeHtml(String(item.savedAt)) : '';
     const diffBadge = item.difficulty
-      ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">${escapeHtml(String(item.difficulty).replace('_', ' '))}</span>`
+      ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#F5F6F2] text-[#64727D] border border-[#DDE4DF]">${escapeHtml(String(item.difficulty).replace('_', ' '))}</span>`
       : '';
     const removeKey = escapeHtml(item.id || item.title);
 
@@ -398,42 +399,42 @@ function renderSavedItems(items) {
       const audioIdx = renderedSavedAudioTexts.length;
       renderedSavedAudioTexts.push(`${d.word || item.title || ''}. ${d.example || ''}`.trim());
       return `
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+        <div class="bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#105B50] bg-[#E8F3F0] px-2 py-0.5 rounded-full border border-[#BFDAD2]">
                   ${item.type === 'grammar' ? 'Grammar Rule' : 'Vocab Word'}
                 </span>
                 ${diffBadge}
               </div>
-              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-[#64727D] hover:text-[#B91C1C] text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
 
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">${escapeHtml(d.word || item.title)}</h3>
-              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors cursor-pointer" title="Listen to pronunciation">
+              <h3 class="text-xl font-black text-[#172B3A] tracking-tight">${escapeHtml(d.word || item.title)}</h3>
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1.5 rounded-xl bg-white border border-[#DDE4DF] text-[#167A68] hover:bg-[#E8F3F0] transition-colors cursor-pointer" title="Listen to pronunciation">
                 🔊
               </button>
             </div>
 
-            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(d.definition || item.subtitle || '')}</p>
+            <p class="text-xs text-[#64727D] mt-1">${escapeHtml(d.definition || item.subtitle || '')}</p>
 
             ${d.romanUrdu ? `
-              <div class="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/50 rounded-xl p-2.5 mt-2.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block">Roman Urdu Meaning:</span>
-                <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${escapeHtml(d.romanUrdu)}</p>
+              <div class="bg-white border border-[#DDE4DF] rounded-xl p-2.5 mt-2.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#167A68] block">Roman Urdu Meaning:</span>
+                <p class="text-xs font-semibold text-[#172B3A]">${escapeHtml(d.romanUrdu)}</p>
               </div>
             ` : ''}
 
             ${d.example ? `
-              <p class="text-xs italic text-slate-500 dark:text-slate-400 mt-2.5">"${escapeHtml(d.example)}"</p>
+              <p class="text-xs italic text-[#64727D] mt-2.5">"${escapeHtml(d.example)}"</p>
             ` : ''}
           </div>
 
-          <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex justify-between items-center text-[10px] text-[#64727D] pt-2 border-t border-[#DDE4DF]">
             <span>${escapeHtml(d.category || item.category || 'General')}</span>
             <span>Saved: ${formattedDate}</span>
           </div>
@@ -445,39 +446,39 @@ function renderSavedItems(items) {
       const audioIdx = renderedSavedAudioTexts.length;
       renderedSavedAudioTexts.push(d.english || item.title || '');
       return `
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+        <div class="bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#8E692A] bg-[#F5EFE2] px-2 py-0.5 rounded-full border border-[#E3D1AE]">
                   Spoken Expression
                 </span>
                 ${diffBadge}
               </div>
-              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-[#64727D] hover:text-[#B91C1C] text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
 
-            <div class="bg-slate-50 dark:bg-slate-950/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/60 mb-2">
-              <span class="text-[10px] text-slate-400 uppercase font-bold block">Urdu Thought:</span>
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">"${escapeHtml(d.thought || item.subtitle)}"</p>
+            <div class="bg-white p-2.5 rounded-xl border border-[#DDE4DF] mb-2">
+              <span class="text-[10px] text-[#64727D] uppercase font-bold block">Urdu Thought:</span>
+              <p class="text-xs font-bold text-[#172B3A]">"${escapeHtml(d.thought || item.subtitle)}"</p>
             </div>
 
-            <div class="bg-purple-50/70 dark:bg-purple-950/40 p-3 rounded-xl border border-purple-100 dark:border-purple-800/50 flex items-start justify-between gap-2">
+            <div class="bg-[#E8F3F0] p-3 rounded-xl border border-[#BFDAD2] flex items-start justify-between gap-2">
               <div>
-                <span class="text-[10px] text-purple-700 dark:text-purple-400 uppercase font-extrabold block">Natural English:</span>
-                <p class="text-sm font-black text-purple-950 dark:text-purple-100">"${escapeHtml(d.english || item.title)}"</p>
+                <span class="text-[10px] text-[#105B50] uppercase font-extrabold block">Natural English:</span>
+                <p class="text-sm font-black text-[#172B3A]">"${escapeHtml(d.english || item.title)}"</p>
               </div>
-              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-purple-600 hover:text-purple-800 cursor-pointer" title="Listen">
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-[#167A68] hover:text-[#105B50] cursor-pointer" title="Listen">
                 🔊
               </button>
             </div>
 
-            ${d.tip ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">${escapeHtml(d.tip)}</p>` : ''}
+            ${d.tip ? `<p class="text-xs text-[#64727D] mt-2 font-medium">${escapeHtml(d.tip)}</p>` : ''}
           </div>
 
-          <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex justify-between items-center text-[10px] text-[#64727D] pt-2 border-t border-[#DDE4DF]">
             <span>Conversational</span>
             <span>Saved: ${formattedDate}</span>
           </div>
@@ -489,47 +490,47 @@ function renderSavedItems(items) {
       const audioIdx = renderedSavedAudioTexts.length;
       renderedSavedAudioTexts.push(d.correct || '');
       return `
-        <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
+        <div class="bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#15803D] bg-[#DCFCE7] px-2 py-0.5 rounded-full border border-[#BBF7D0]">
                   Grammar Fix
                 </span>
                 ${diffBadge}
               </div>
-              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-[#64727D] hover:text-[#B91C1C] text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
 
             <div class="space-y-2">
-              <div class="bg-red-50/80 dark:bg-red-950/30 p-2.5 rounded-xl border border-red-200 dark:border-red-800/40 text-xs">
-                <span class="text-[10px] text-red-600 dark:text-red-400 uppercase font-bold block">Mistake:</span>
-                <p class="text-xs font-semibold text-red-900 dark:text-red-200 line-through">"${escapeHtml(d.incorrect || item.title)}"</p>
+              <div class="bg-[#FEE2E2] p-2.5 rounded-xl border border-[#FECACA] text-xs">
+                <span class="text-[10px] text-[#B91C1C] uppercase font-bold block">Mistake:</span>
+                <p class="text-xs font-semibold text-[#991B1B] line-through">"${escapeHtml(d.incorrect || item.title)}"</p>
               </div>
 
-              <div class="bg-emerald-50/80 dark:bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/40 text-xs flex items-start justify-between gap-2">
+              <div class="bg-[#DCFCE7] p-2.5 rounded-xl border border-[#BBF7D0] text-xs flex items-start justify-between gap-2">
                 <div>
-                  <span class="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-bold block">Correct:</span>
-                  <p class="text-xs font-bold text-emerald-950 dark:text-emerald-200">"${escapeHtml(d.correct || '')}"</p>
+                  <span class="text-[10px] text-[#15803D] uppercase font-bold block">Correct:</span>
+                  <p class="text-xs font-bold text-[#172B3A]">"${escapeHtml(d.correct || '')}"</p>
                 </div>
-                <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Listen">
+                <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-[#15803D] hover:text-[#167A68] cursor-pointer" title="Listen">
                   🔊
                 </button>
               </div>
             </div>
 
             ${d.explanationUrdu ? `
-              <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-950/40 p-2 rounded-xl border border-slate-100 dark:border-slate-800/60">
+              <p class="text-xs font-medium text-[#172B3A] mt-2 bg-white p-2 rounded-xl border border-[#DDE4DF]">
                 <strong>Wajah:</strong> ${escapeHtml(d.explanationUrdu)}
               </p>
             ` : ''}
 
-            ${d.rule ? `<p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1.5">Rule: ${escapeHtml(d.rule)}</p>` : ''}
+            ${d.rule ? `<p class="text-xs font-bold text-[#167A68] mt-1.5">Rule: ${escapeHtml(d.rule)}</p>` : ''}
           </div>
 
-          <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex justify-between items-center text-[10px] text-[#64727D] pt-2 border-t border-[#DDE4DF]">
             <span>Error Fix</span>
             <span>Saved: ${formattedDate}</span>
           </div>
@@ -541,45 +542,45 @@ function renderSavedItems(items) {
       const audioIdx = renderedSavedAudioTexts.length;
       renderedSavedAudioTexts.push((d.paragraphs || []).join(' '));
       return `
-        <div class="col-span-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-2xs hover:shadow-sm transition-all space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="col-span-full bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDE4DF] pb-3">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#B45309] bg-[#FEF3C7] px-2.5 py-0.5 rounded-full border border-[#FDE68A]">
                   Saved Story
                 </span>
                 ${diffBadge}
-                <span class="text-xs text-slate-400">• ${Number(d.wordCount) || 540} Words</span>
-                <span class="text-xs text-slate-400">• ${escapeHtml(d.readTime || '3 min read')}</span>
+                <span class="text-xs text-[#64727D]">• ${Number(d.wordCount) || 540} Words</span>
+                <span class="text-xs text-[#64727D]">• ${escapeHtml(d.readTime || '3 min read')}</span>
               </div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight mt-1">${escapeHtml(d.title || item.title)}</h3>
+              <h3 class="text-xl font-black text-[#172B3A] tracking-tight mt-1">${escapeHtml(d.title || item.title)}</h3>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 cursor-pointer">
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="px-3 py-1.5 rounded-xl bg-[#B58A43] hover:bg-[#8E692A] text-white font-bold text-xs flex items-center gap-1 cursor-pointer">
                 🔊 <span>Listen</span>
               </button>
-              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" title="Remove from saved bank">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-[#64727D] hover:text-[#B91C1C] text-xs p-1.5 rounded-lg border border-[#DDE4DF] bg-white transition-colors cursor-pointer" title="Remove from saved bank">
                 ✕ Remove
               </button>
             </div>
           </div>
 
-          <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
+          <div class="space-y-2.5 text-xs sm:text-sm text-[#172B3A] font-sans leading-relaxed">
             ${(d.paragraphs || []).map(p => `
-              <p class="bg-slate-50/70 dark:bg-slate-950/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/60">${escapeHtml(p)}</p>
+              <p class="bg-white p-3.5 rounded-xl border border-[#DDE4DF]">${escapeHtml(p)}</p>
             `).join('')}
           </div>
 
           ${d.romanUrduSummary ? `
-            <div class="bg-amber-50/70 dark:bg-amber-950/30 p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
-              <span class="text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-400 block mb-0.5">Khulasa (Roman Urdu Summary):</span>
-              <p class="text-xs font-semibold text-amber-950 dark:text-amber-200">${escapeHtml(d.romanUrduSummary)}</p>
+            <div class="bg-[#F5EFE2] p-3.5 rounded-xl border border-[#E3D1AE]">
+              <span class="text-[10px] font-extrabold uppercase text-[#8E692A] block mb-0.5">Khulasa (Roman Urdu Summary):</span>
+              <p class="text-xs font-semibold text-[#172B3A]">${escapeHtml(d.romanUrduSummary)}</p>
             </div>
           ` : ''}
 
           ${d.moral ? `
-            <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800/40">
+            <div class="text-xs font-bold text-[#15803D] bg-[#DCFCE7] p-3 rounded-xl border border-[#BBF7D0]">
               Key Takeaway: ${escapeHtml(d.moral)}
             </div>
           ` : ''}
@@ -949,34 +950,29 @@ let selectedAchievement = null;
 
 const TIER_STYLES = {
   diamond: {
-    badgeClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-400/40',
-    borderClass: 'border-cyan-300 dark:border-cyan-500/50 hover:border-cyan-400 shadow-cyan-500/5',
-    iconBg: 'bg-gradient-to-tr from-cyan-500/20 via-blue-500/20 to-indigo-500/20 border-cyan-400',
-    glow: 'from-cyan-500/15 via-blue-500/10 to-transparent'
+    badgeClass: 'bg-[#E8F3F0] text-[#105B50] border-[#BFDAD2]',
+    borderClass: 'border-[#BFDAD2] hover:border-[#167A68]',
+    iconBg: 'bg-[#E8F3F0] border-[#BFDAD2]'
   },
   legendary: {
-    badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-400/40',
-    borderClass: 'border-purple-300 dark:border-purple-500/50 hover:border-purple-400 shadow-purple-500/5',
-    iconBg: 'bg-gradient-to-tr from-purple-500/20 via-pink-500/20 to-amber-500/20 border-purple-400',
-    glow: 'from-purple-500/15 via-pink-500/10 to-transparent'
+    badgeClass: 'bg-[#F5EFE2] text-[#8E692A] border-[#E3D1AE]',
+    borderClass: 'border-[#E3D1AE] hover:border-[#B58A43]',
+    iconBg: 'bg-[#F5EFE2] border-[#E3D1AE]'
   },
   gold: {
-    badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-400/40',
-    borderClass: 'border-amber-300 dark:border-amber-500/50 hover:border-amber-400 shadow-amber-500/5',
-    iconBg: 'bg-gradient-to-tr from-amber-500/20 via-yellow-500/20 to-orange-500/20 border-amber-400',
-    glow: 'from-amber-500/15 via-yellow-500/10 to-transparent'
+    badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]',
+    borderClass: 'border-[#FDE68A] hover:border-[#B58A43]',
+    iconBg: 'bg-[#FEF3C7] border-[#FDE68A]'
   },
   silver: {
-    badgeClass: 'bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700',
-    borderClass: 'border-slate-200 dark:border-slate-700 hover:border-slate-400 shadow-slate-500/5',
-    iconBg: 'bg-gradient-to-tr from-slate-200/50 via-slate-300/30 to-slate-400/20 dark:from-slate-800 dark:to-slate-700 border-slate-300 dark:border-slate-600',
-    glow: 'from-slate-400/10 to-transparent'
+    badgeClass: 'bg-[#EDF1EE] text-[#172B3A] border-[#DDE4DF]',
+    borderClass: 'border-[#DDE4DF] hover:border-[#167A68]',
+    iconBg: 'bg-[#EDF1EE] border-[#DDE4DF]'
   },
   bronze: {
-    badgeClass: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-300/40',
-    borderClass: 'border-orange-200 dark:border-orange-800/60 hover:border-orange-300 shadow-orange-500/5',
-    iconBg: 'bg-gradient-to-tr from-orange-500/20 via-amber-600/20 to-yellow-600/20 border-orange-400',
-    glow: 'from-orange-500/10 to-transparent'
+    badgeClass: 'bg-[#F5EFE2] text-[#8E692A] border-[#E3D1AE]',
+    borderClass: 'border-[#E3D1AE] hover:border-[#B58A43]',
+    iconBg: 'bg-[#F5EFE2] border-[#E3D1AE]'
   }
 };
 
@@ -990,15 +986,15 @@ function loadAchievementsData(filter = currentAchievementFilter, search = curren
   // Rank Badge Pill
   const rankPill = document.getElementById('rankBadgePill');
   if (rankPill) {
-    rankPill.textContent = `🎖️ Rank: ${rankTitle}`;
+    rankPill.textContent = `Rank: ${rankTitle}`;
     if (rankTier === 'Diamond') {
-      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-xs';
+      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#167A68] text-white';
     } else if (rankTier === 'Gold') {
-      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-yellow-600 text-white shadow-xs';
+      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#B58A43] text-white';
     } else if (rankTier === 'Silver') {
-      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-xs';
+      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#105B50] text-white';
     } else {
-      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-slate-600 to-slate-800 text-white shadow-xs';
+      rankPill.className = 'text-xs font-black px-3 py-1 rounded-full bg-[#172B3A] text-white';
     }
   }
 
@@ -1072,10 +1068,10 @@ function loadAchievementsData(filter = currentAchievementFilter, search = curren
 
   if (filtered.length === 0) {
     gridContainer.innerHTML = `
-      <div class="col-span-full py-12 text-center space-y-3 bg-slate-50/50 dark:bg-slate-900/40 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+      <div class="col-span-full py-12 text-center space-y-3 bg-[#F5F6F2] rounded-2xl border border-dashed border-[#DDE4DF]">
         <span class="text-4xl">🔍</span>
-        <h4 class="text-base font-bold text-slate-800 dark:text-slate-200">No Badges Match Your Filter</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Try clearing your search query or selecting 'All Badges' above.</p>
+        <h4 class="text-base font-bold text-[#172B3A]">No Badges Match Your Filter</h4>
+        <p class="text-xs text-[#64727D] max-w-sm mx-auto">Try clearing your search query or selecting 'All Badges' above.</p>
       </div>
     `;
     return;
@@ -1086,61 +1082,53 @@ function loadAchievementsData(filter = currentAchievementFilter, search = curren
     const isUnlocked = badge.isUnlocked;
 
     const cardOpacity = isUnlocked ? 'opacity-100' : 'opacity-90 hover:opacity-100';
-    const unlockedGlow = isUnlocked ? 'ring-2 ring-indigo-500/40 dark:ring-indigo-400/40 shadow-lg' : 'hover:shadow-md';
-    const progressBg = isUnlocked 
-      ? 'bg-gradient-to-r from-emerald-500 to-teal-500' 
-      : 'bg-gradient-to-r from-indigo-500 to-purple-500';
+    const unlockedGlow = isUnlocked ? 'ring-2 ring-[#167A68]/30 shadow-xs' : 'hover:shadow-xs';
+    const progressBg = isUnlocked ? 'bg-[#15803D]' : 'bg-[#167A68]';
 
     return `
       <div data-badge-id="${badge.id}"
-        class="achievement-card group relative bg-white dark:bg-slate-900/90 rounded-2xl border p-5 transition-all duration-200 flex flex-col justify-between cursor-pointer overflow-hidden ${style.borderClass} ${cardOpacity} ${unlockedGlow}">
-        
-        <!-- Top Tier Banner Gradient -->
-        <div class="absolute inset-0 bg-gradient-to-b ${style.glow} pointer-events-none opacity-40 group-hover:opacity-70 transition-opacity"></div>
+        class="achievement-card group relative bg-[#F5F6F2] rounded-2xl border p-5 transition-all duration-200 flex flex-col justify-between cursor-pointer ${style.borderClass} ${cardOpacity} ${unlockedGlow}">
 
-        <div class="space-y-3 relative z-10">
-          <!-- Top Row: Icon + Rarity Tag -->
+        <div class="space-y-3">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-13 h-13 rounded-2xl flex items-center justify-center text-2xl shadow-sm border ${style.iconBg} shrink-0 transition-transform group-hover:scale-105">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border ${style.iconBg} shrink-0">
               <span>${badge.icon}</span>
             </div>
             <div class="text-right">
               <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${style.badgeClass}">
                 ${badge.rarity}
               </span>
-              <div class="text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-1">
-                ${isUnlocked ? '<span class="text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center justify-end gap-1"><span>✓</span> Unlocked</span>' : 'In Progress'}
+              <div class="text-[11px] font-bold text-[#64727D] mt-1">
+                ${isUnlocked ? '<span class="text-[#15803D] font-extrabold">✓ Unlocked</span>' : 'In Progress'}
               </div>
             </div>
           </div>
 
-          <!-- Title & Description -->
           <div class="space-y-1">
-            <h3 class="text-sm font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
+            <h3 class="text-sm font-black text-[#172B3A] group-hover:text-[#167A68] transition-colors leading-snug">
               ${badge.title}
             </h3>
-            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+            <p class="text-xs text-[#64727D] line-clamp-2 leading-relaxed">
               ${badge.description}
             </p>
           </div>
         </div>
 
-        <!-- Progress Bar & Status Footer -->
-        <div class="space-y-2 pt-4 mt-3 border-t border-slate-100 dark:border-slate-800/80 relative z-10">
+        <div class="space-y-2 pt-4 mt-3 border-t border-[#DDE4DF]">
           <div class="flex items-center justify-between text-[11px] font-bold">
-            <span class="text-slate-500 dark:text-slate-400">Milestone</span>
-            <span class="${isUnlocked ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-slate-700 dark:text-slate-300'}">
+            <span class="text-[#64727D]">Milestone</span>
+            <span class="${isUnlocked ? 'text-[#15803D] font-extrabold' : 'text-[#172B3A]'} tabular-nums">
               ${badge.currentValue} / ${badge.targetValue} ${badge.unit} (${badge.progressPercent}%)
             </span>
           </div>
 
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div class="w-full bg-[#DDE4DF] h-2 rounded-full overflow-hidden">
             <div class="${progressBg} h-full rounded-full transition-all duration-500" style="width: ${badge.progressPercent}%"></div>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] pt-1 text-slate-500 dark:text-slate-400">
-            <span>${isUnlocked ? `🎉 ${badge.unlockedInfo?.dateFormatted || 'Unlocked'}` : `🎯 ${badge.targetValue - badge.currentValue} ${badge.unit} left`}</span>
-            <span class="text-indigo-600 dark:text-indigo-400 font-bold group-hover:translate-x-0.5 transition-transform">Inspect →</span>
+          <div class="flex items-center justify-between text-[11px] pt-1 text-[#64727D]">
+            <span>${isUnlocked ? `${badge.unlockedInfo?.dateFormatted || 'Unlocked'}` : `${badge.targetValue - badge.currentValue} ${badge.unit} left`}</span>
+            <span class="text-[#167A68] font-bold">Inspect →</span>
           </div>
         </div>
       </div>
@@ -1204,22 +1192,20 @@ function openAchievementModal(badge) {
   const modalProgBar = document.getElementById('modalBadgeProgressBar');
   if (modalProgBar) {
     modalProgBar.style.width = `${badge.progressPercent}%`;
-    modalProgBar.className = badge.isUnlocked 
-      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full'
-      : 'bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full';
+    modalProgBar.className = badge.isUnlocked ? 'bg-[#15803D] h-full rounded-full' : 'bg-[#167A68] h-full rounded-full';
   }
 
   const modalStatus = document.getElementById('modalBadgeStatusText');
   if (modalStatus) {
     if (badge.isUnlocked) {
-      modalStatus.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-extrabold flex items-center gap-1.5"><span>✨ Unlocked</span> <span class="text-slate-400 font-normal">(${badge.unlockedInfo?.dateFormatted || 'Recently'})</span></span>`;
+      modalStatus.innerHTML = `<span class="text-[#15803D] font-extrabold">Unlocked <span class="text-[#64727D] font-normal">(${badge.unlockedInfo?.dateFormatted || 'Recently'})</span></span>`;
     } else {
-      modalStatus.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-extrabold flex items-center gap-1.5"><span>🔒 In Progress</span> <span class="text-slate-400 font-normal">(${badge.targetValue - badge.currentValue} ${badge.unit} remaining)</span></span>`;
+      modalStatus.innerHTML = `<span class="text-[#B45309] font-extrabold">In Progress <span class="text-[#64727D] font-normal">(${badge.targetValue - badge.currentValue} ${badge.unit} remaining)</span></span>`;
     }
   }
 
   const modalTip = document.getElementById('modalBadgeTip');
-  if (modalTip) modalTip.textContent = badge.tip || 'Practice daily to build subconscious exam readiness.';
+  if (modalTip) modalTip.textContent = badge.tip || 'Practice daily to build exam readiness.';
 
   // Practice Redirect Button Setup
   const practiceBtn = document.getElementById('modalPracticeBadgeBtn');
@@ -1256,19 +1242,19 @@ function showAchievementToast(badge) {
   if (!container) return;
 
   const toast = document.createElement('div');
-  toast.className = 'pointer-events-auto bg-slate-950/95 text-white border border-amber-400/50 p-4 rounded-2xl shadow-2xl flex items-center gap-3.5 max-w-sm animate-in slide-in-from-bottom-5 duration-300';
+  toast.className = 'pointer-events-auto bg-white text-[#172B3A] border border-[#E3D1AE] p-4 rounded-2xl shadow-xl flex items-center gap-3.5 max-w-sm';
   toast.innerHTML = `
-    <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shrink-0">
+    <div class="w-11 h-11 rounded-xl bg-[#F5EFE2] border border-[#E3D1AE] flex items-center justify-center text-2xl shrink-0">
       <span>${escapeHtml(badge.icon || '🏆')}</span>
     </div>
     <div class="space-y-0.5 flex-1 pr-2">
       <div class="flex items-center gap-1.5">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Milestone Unlocked!</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8E692A]">Milestone Unlocked!</span>
       </div>
-      <h4 class="text-xs font-bold text-white">${escapeHtml(badge.title)}</h4>
-      <p class="text-[11px] text-slate-300 line-clamp-1">${escapeHtml(badge.description)}</p>
+      <h4 class="text-xs font-bold text-[#172B3A]">${escapeHtml(badge.title)}</h4>
+      <p class="text-[11px] text-[#64727D] line-clamp-1">${escapeHtml(badge.description)}</p>
     </div>
-    <button type="button" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+    <button type="button" class="text-[#64727D] hover:text-[#172B3A] p-1 cursor-pointer">✕</button>
   `;
 
   toast.querySelector('button').addEventListener('click', () => toast.remove());
@@ -1296,11 +1282,11 @@ document.addEventListener('DOMContentLoaded', () => {
   badgeTabs.forEach(btn => {
     btn.addEventListener('click', () => {
       badgeTabs.forEach(b => {
-        b.classList.remove('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs', 'active');
-        b.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+        b.classList.remove('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'active');
+        b.classList.add('border-[#DDE4DF]', 'bg-[#F5F6F2]', 'text-[#172B3A]');
       });
-      btn.classList.add('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs', 'active');
-      btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+      btn.classList.add('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'active');
+      btn.classList.remove('border-[#DDE4DF]', 'bg-[#F5F6F2]', 'text-[#172B3A]');
 
       const filter = btn.getAttribute('data-filter') || 'all';
       loadAchievementsData(filter, currentAchievementSearch);
@@ -1333,7 +1319,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (shareBadgeBtn) {
     shareBadgeBtn.addEventListener('click', () => {
       if (!selectedAchievement) return;
-      const shareText = `🏆 I'm preparing for the ICAP CA English Assessment with Engi! Badge: ${selectedAchievement.title} (${selectedAchievement.rarity}) - ${selectedAchievement.progressPercent}% milestone progress. 🚀`;
+      const shareText = `Preparing for ICAP CA English Communication Skills with Engi — Milestone: ${selectedAchievement.title} (${selectedAchievement.rarity}) at ${selectedAchievement.progressPercent}% progress.`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(shareText).then(() => {
           showToast("Badge summary copied to clipboard!");
@@ -1349,11 +1335,11 @@ document.addEventListener('DOMContentLoaded', () => {
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       tabButtons.forEach(b => {
-        b.classList.remove('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs');
-        b.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+        b.classList.remove('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'active');
+        b.classList.add('border-[#DDE4DF]', 'bg-[#F5F6F2]', 'text-[#172B3A]');
       });
-      btn.classList.add('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs');
-      btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+      btn.classList.add('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'active');
+      btn.classList.remove('border-[#DDE4DF]', 'bg-[#F5F6F2]', 'text-[#172B3A]');
 
       const filter = btn.getAttribute('data-filter') || 'all';
       loadSavedItemsData(filter, currentSavedSearch);

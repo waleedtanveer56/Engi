@@ -33,27 +33,27 @@ import { getUserGender, getBestVoice } from './tts-engine.js';
 // -------------------------------------------------------------
 export const DIFFICULTY_CONFIG = {
   easy: {
-    label: "🟢 Easy (A1-A2 Foundation)",
-    badgeColor: "bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
-    description: "🌱 Easy Mode: Everyday conversational English, basic daily expressions, high-frequency words, simple error fixes, and accessible 500-word stories.",
+    label: "Easy (A1-A2 Foundation)",
+    badgeColor: "bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]",
+    description: "Easy Mode: Everyday conversational English, basic daily expressions, high-frequency words, simple error fixes, and accessible 500-word stories.",
     promptContext: "Level: Beginner (A1-A2). Focus on basic everyday communication, simple vocabulary, high-frequency daily routines, fundamental tenses, and simple sentence structures."
   },
   medium: {
-    label: "🟡 Medium (B1-B2 Workplace)",
-    badgeColor: "bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800",
-    description: "💼 Medium Mode: Professional office communication, workplace dialogue, commercial accounting basics (invoices, ledgers, meetings), and career narrative stories.",
+    label: "Medium (B1-B2 Workplace)",
+    badgeColor: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]",
+    description: "Medium Mode: Professional office communication, workplace dialogue, commercial accounting basics (invoices, ledgers, meetings), and career narrative stories.",
     promptContext: "Level: Intermediate (B1-B2). Focus on professional workplace dialogue, commercial vocabulary, office meetings, email etiquette, common preposition traps, and realistic workplace situations."
   },
   hard: {
-    label: "🔴 Hard (ICAP CA Standards)",
-    badgeColor: "bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
-    description: "📊 Hard Mode: Formal ICAP exam standards, Accounting standards (IAS 16, IAS 36, IFRS 15, ISA 320, ISA 570), professional skepticism, and 500-600 word audit case studies.",
+    label: "Hard (ICAP CA Standards)",
+    badgeColor: "bg-[#EDF1EE] text-[#167A68] border-[#DDE4DF]",
+    description: "Hard Mode: Formal ICAP exam standards, Accounting standards (IAS 16, IAS 36, IFRS 15, ISA 320, ISA 570), professional skepticism, and 500-600 word audit case studies.",
     promptContext: "Level: Upper-Intermediate / ICAP CA Standard (B2-C1). Focus on ICAP syllabus terminology (IAS, IFRS, ISA, Companies Act), audit documentation, formal executive memos, subtle grammar nuances, and analytical audit case studies."
   },
   extremely_hard: {
-    label: "🟣 Extremely Hard (Assurance & Law)",
-    badgeColor: "bg-purple-50 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800",
-    description: "⚖️ Extremely Hard Mode: Advanced statutory compliance, forensic audit assertions, fiduciary obligations, legal indemnity clauses, complex error analyses, and multi-layered case analyses.",
+    label: "Extremely Hard (Assurance & Law)",
+    badgeColor: "bg-[#F5EFE2] text-[#8E692A] border-[#E3D1AE]",
+    description: "Extremely Hard Mode: Advanced statutory compliance, forensic audit assertions, fiduciary obligations, legal indemnity clauses, complex error analyses, and multi-layered case analyses.",
     promptContext: "Level: Advanced / CA Final & Legal Mastery (C2). Focus on intricate corporate governance, forensic audit verification, statutory disclosure requirements, fiduciary liabilities, nuanced idiomatic collocations, and dense technical case narratives."
   }
 };
@@ -122,11 +122,11 @@ function updateDifficultyUI() {
   buttons.forEach(btn => {
     const diff = btn.getAttribute('data-difficulty');
     if (diff === currentDifficulty) {
-      btn.classList.add('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs');
-      btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+      btn.classList.add('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'shadow-xs');
+      btn.classList.remove('border-[#DDE4DF]', 'bg-white', 'text-[#172B3A]');
     } else {
-      btn.classList.remove('border-indigo-600', 'bg-indigo-600', 'text-white', 'shadow-xs');
-      btn.classList.add('border-slate-200', 'dark:border-slate-800', 'bg-slate-50', 'dark:bg-slate-800/60', 'text-slate-700', 'dark:text-slate-300');
+      btn.classList.remove('border-[#167A68]', 'bg-[#167A68]', 'text-white', 'shadow-xs');
+      btn.classList.add('border-[#DDE4DF]', 'bg-white', 'text-[#172B3A]');
     }
   });
 }
@@ -163,20 +163,20 @@ function refreshSaveButtonStates() {
 function updateSaveButtonUI(btn, isSaved) {
   if (!btn) return;
   if (isSaved) {
-    btn.classList.add('bg-amber-100', 'dark:bg-amber-950/80', 'text-amber-800', 'dark:text-amber-300', 'border-amber-300', 'dark:border-amber-700');
-    btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+    btn.classList.add('bg-[#FEF3C7]', 'text-[#B45309]', 'border-[#FDE68A]');
+    btn.classList.remove('bg-[#EDF1EE]', 'text-[#64727D]', 'border-[#DDE4DF]');
     btn.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-500 fill-amber-400" viewBox="0 0 24 24" stroke="currentColor">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#B58A43] fill-[#B58A43]" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
       </svg>
-      <span>Saved ✓</span>
+      <span>Saved</span>
     `;
     btn.title = "Click to remove from Dashboard Saved Bank";
   } else {
-    btn.classList.remove('bg-amber-100', 'dark:bg-amber-950/80', 'text-amber-800', 'dark:text-amber-300', 'border-amber-300', 'dark:border-amber-700');
-    btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+    btn.classList.remove('bg-[#FEF3C7]', 'text-[#B45309]', 'border-[#FDE68A]');
+    btn.classList.add('bg-[#EDF1EE]', 'text-[#64727D]', 'border-[#DDE4DF]');
     btn.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[#64727D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
       </svg>
       <span>Save</span>
@@ -301,19 +301,19 @@ function setAudioBtnPlayingUI(btn) {
   if (!btn.dataset.originalContent) {
     btn.dataset.originalContent = btn.innerHTML;
   }
-  btn.classList.add('ring-2', 'ring-red-400', 'bg-red-50', 'dark:bg-red-950/40');
+  btn.classList.add('ring-2', 'ring-[#B91C1C]', 'bg-[#FEE2E2]');
 
   const textContent = btn.innerText || '';
   if (textContent.toLowerCase().includes('listen') || textContent.toLowerCase().includes('audio')) {
     btn.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-500 animate-pulse shrink-0" fill="currentColor" viewBox="0 0 24 24">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#B91C1C] shrink-0" fill="currentColor" viewBox="0 0 24 24">
         <rect x="6" y="6" width="12" height="12" rx="2" />
       </svg>
-      <span class="text-red-600 dark:text-red-400 font-extrabold animate-pulse">⏹️ Stop Audio</span>
+      <span class="text-[#B91C1C] font-extrabold">Stop Audio</span>
     `;
   } else {
     btn.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#B91C1C]" fill="currentColor" viewBox="0 0 24 24">
         <rect x="6" y="6" width="12" height="12" rx="2" />
       </svg>
     `;
@@ -323,7 +323,7 @@ function setAudioBtnPlayingUI(btn) {
 function resetAudioBtnUI(btn) {
   if (!btn) return;
   btn.removeAttribute('data-playing');
-  btn.classList.remove('ring-2', 'ring-red-400', 'bg-red-50', 'dark:bg-red-950/40');
+  btn.classList.remove('ring-2', 'ring-[#B91C1C]', 'bg-[#FEE2E2]');
   if (btn.dataset.originalContent) {
     btn.innerHTML = btn.dataset.originalContent;
   }
@@ -430,10 +430,10 @@ function shuffleArray(arr) {
 function renderLoadingSpinner(container, message) {
   if (!container) return;
   container.innerHTML = `
-    <div class="col-span-full flex flex-col items-center justify-center p-12 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-dashed border-indigo-200 dark:border-indigo-800/60">
-      <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 animate-pulse text-center">${escapeHtml(message)}</p>
-      <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Applying difficulty level: ${escapeHtml(DIFFICULTY_CONFIG[currentDifficulty].label)}</span>
+    <div class="col-span-full flex flex-col items-center justify-center p-12 bg-white rounded-3xl border border-dashed border-[#DDE4DF]">
+      <div class="w-10 h-10 border-4 border-[#167A68] border-t-transparent rounded-full animate-spin mb-4"></div>
+      <p class="text-xs sm:text-sm font-bold text-[#172B3A] text-center">${escapeHtml(message)}</p>
+      <span class="text-[11px] text-[#64727D] mt-1">Applying difficulty level: ${escapeHtml(DIFFICULTY_CONFIG[currentDifficulty].label)}</span>
     </div>
   `;
 }
@@ -499,7 +499,7 @@ Return strictly JSON in this format:
     });
 
     renderVocabCards(list);
-    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    const durationSeconds = Math.min(180, Math.max(1, Math.round((Date.now() - learningSessionStart) / 1000)));
     learningSessionStart = Date.now();
     recordActivity({
       kind: 'learning',
@@ -528,11 +528,11 @@ function renderVocabCards(items) {
     const saved = isItemSaved('vocab', item.word);
 
     return `
-      <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group fade-in">
+      <div class="bg-white border border-[#DDE4DF] hover:border-[#167A68] rounded-3xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group fade-in">
         <div>
           <!-- Card Header & Actions -->
           <div class="flex items-start justify-between gap-2 mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 px-2.5 py-1 rounded-full">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#167A68] bg-[#EDF1EE] border border-[#DDE4DF] px-2.5 py-1 rounded-full">
               ${escapeHtml(item.category || 'Vocab Word')}
             </span>
             
@@ -544,15 +544,15 @@ function renderVocabCards(items) {
                 data-zf-action="save"
                 data-zf-kind="vocab"
                 data-index="${index}"
-                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
+                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer border ${saved ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]' : 'bg-[#EDF1EE] text-[#64727D] border-[#DDE4DF]'}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-[#B58A43] fill-[#B58A43]' : 'text-[#64727D]'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                 </svg>
-                <span>${saved ? 'Saved ✓' : 'Save'}</span>
+                <span>${saved ? 'Saved' : 'Save'}</span>
               </button>
 
               <!-- Audio Button -->
-              <button type="button" data-zf-action="audio" data-zf-kind="vocab" data-index="${index}" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition-colors cursor-pointer" title="Listen to word and example">
+              <button type="button" data-zf-action="audio" data-zf-kind="vocab" data-index="${index}" class="p-1.5 rounded-xl bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] hover:text-[#167A68] transition-colors cursor-pointer" title="Listen to word and example">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -560,25 +560,25 @@ function renderVocabCards(items) {
             </div>
           </div>
 
-          <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2 flex items-center gap-2">
+          <h3 class="text-xl font-black text-[#172B3A] tracking-tight mb-2 flex items-center gap-2">
             ${escapeHtml(item.word)}
           </h3>
 
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+          <p class="text-xs text-[#64727D] leading-relaxed mb-3">
             ${escapeHtml(item.definition)}
           </p>
 
           <!-- Roman Urdu Meaning -->
-          <div class="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-500/20 rounded-2xl p-3 mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block mb-0.5">🇵🇰 Roman Urdu Meaning:</span>
-            <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${escapeHtml(item.romanUrdu)}</p>
+          <div class="bg-[#EDF1EE] border border-[#DDE4DF] rounded-2xl p-3 mb-3">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#167A68] block mb-0.5">Roman Urdu Meaning:</span>
+            <p class="text-xs font-semibold text-[#172B3A]">${escapeHtml(item.romanUrdu)}</p>
           </div>
         </div>
 
         <!-- Example Sentence -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Example Usage:</span>
-          <p class="text-xs italic text-slate-700 dark:text-slate-300">"${escapeHtml(item.example)}"</p>
+        <div class="pt-2 border-t border-[#DDE4DF]">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#64727D] block mb-0.5">Example Usage:</span>
+          <p class="text-xs italic text-[#172B3A]">"${escapeHtml(item.example)}"</p>
         </div>
       </div>
     `;
@@ -672,7 +672,7 @@ Return strictly JSON in this format:
     });
 
     renderPhrasesCards(list);
-    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    const durationSeconds = Math.min(180, Math.max(1, Math.round((Date.now() - learningSessionStart) / 1000)));
     learningSessionStart = Date.now();
     recordActivity({
       kind: 'learning',
@@ -701,12 +701,12 @@ function renderPhrasesCards(items) {
     const saved = isItemSaved('phrase', item.english);
 
     return `
-      <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-purple-300 dark:hover:border-purple-500/40 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
+      <div class="bg-white border border-[#DDE4DF] hover:border-[#167A68] rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
         <div>
           <!-- Header Actions -->
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 px-3 py-1 rounded-full">
-              🇵🇰 Roman Urdu Thought #${index + 1}
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8E692A] bg-[#F5EFE2] border border-[#E3D1AE] px-3 py-1 rounded-full">
+              Roman Urdu Thought #${index + 1}
             </span>
 
             <div class="flex items-center gap-1.5 shrink-0">
@@ -717,15 +717,15 @@ function renderPhrasesCards(items) {
                 data-zf-action="save"
                 data-zf-kind="phrase"
                 data-index="${index}"
-                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
+                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer border ${saved ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]' : 'bg-[#EDF1EE] text-[#64727D] border-[#DDE4DF]'}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-[#B58A43] fill-[#B58A43]' : 'text-[#64727D]'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                 </svg>
-                <span>${saved ? 'Saved ✓' : 'Save'}</span>
+                <span>${saved ? 'Saved' : 'Save'}</span>
               </button>
 
               <!-- Audio Button -->
-              <button type="button" data-zf-action="audio" data-zf-kind="phrase" data-index="${index}" class="p-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 hover:bg-purple-100 transition-colors cursor-pointer" title="Listen to English Expression">
+              <button type="button" data-zf-action="audio" data-zf-kind="phrase" data-index="${index}" class="p-1.5 rounded-xl bg-[#EDF1EE] text-[#167A68] hover:bg-[#DDE4DF] transition-colors cursor-pointer" title="Listen to English Expression">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -734,23 +734,23 @@ function renderPhrasesCards(items) {
           </div>
 
           <!-- Thought Box -->
-          <div class="bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3.5 mb-3">
-            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">What you think in Urdu:</span>
-            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">"${escapeHtml(item.thought)}"</p>
+          <div class="bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-3.5 mb-3">
+            <span class="text-[10px] font-bold text-[#64727D] uppercase tracking-wider block mb-0.5">What you think in Urdu:</span>
+            <p class="text-sm font-bold text-[#172B3A]">"${escapeHtml(item.thought)}"</p>
           </div>
 
           <!-- Natural English Output -->
-          <div class="bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-500/20 rounded-2xl p-4">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 block mb-1">🗣️ Natural Spoken English:</span>
-            <p class="text-base font-black text-purple-950 dark:text-purple-100 tracking-tight leading-snug">
+          <div class="bg-[#EDF1EE] border border-[#DDE4DF] rounded-2xl p-4">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#167A68] block mb-1">Natural Spoken English:</span>
+            <p class="text-base font-black text-[#172B3A] tracking-tight leading-snug">
               "${escapeHtml(item.english)}"
             </p>
           </div>
         </div>
 
         ${item.tip ? `
-          <div class="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <span>💡</span> <span>${escapeHtml(item.tip)}</span>
+          <div class="text-xs text-[#64727D] font-medium flex items-center gap-1.5 pt-1 border-t border-[#DDE4DF]">
+            <span>Tip:</span> <span>${escapeHtml(item.tip)}</span>
           </div>
         ` : ''}
       </div>
@@ -845,7 +845,7 @@ Return strictly JSON in this format:
     });
 
     renderErrorsCards(list);
-    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    const durationSeconds = Math.min(180, Math.max(1, Math.round((Date.now() - learningSessionStart) / 1000)));
     learningSessionStart = Date.now();
     recordActivity({
       kind: 'learning',
@@ -874,12 +874,12 @@ function renderErrorsCards(items) {
     const saved = isItemSaved('error', item.incorrect);
 
     return `
-      <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/40 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
+      <div class="bg-white border border-[#DDE4DF] hover:border-[#167A68] rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
         <div>
           <!-- Header Actions -->
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full">
-              💡 Error Trap #${index + 1}
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#15803D] bg-[#DCFCE7] border border-[#BBF7D0] px-3 py-1 rounded-full">
+              Error Trap #${index + 1}
             </span>
 
             <div class="flex items-center gap-1.5 shrink-0">
@@ -890,15 +890,15 @@ function renderErrorsCards(items) {
                 data-zf-action="save"
                 data-zf-kind="error"
                 data-index="${index}"
-                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
+                class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer border ${saved ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]' : 'bg-[#EDF1EE] text-[#64727D] border-[#DDE4DF]'}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-[#B58A43] fill-[#B58A43]' : 'text-[#64727D]'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                 </svg>
-                <span>${saved ? 'Saved ✓' : 'Save'}</span>
+                <span>${saved ? 'Saved' : 'Save'}</span>
               </button>
 
               <!-- Audio Button -->
-              <button type="button" data-zf-action="audio" data-zf-kind="error" data-index="${index}" class="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-colors cursor-pointer" title="Listen to Correct Sentence">
+              <button type="button" data-zf-action="audio" data-zf-kind="error" data-index="${index}" class="p-1.5 rounded-xl bg-[#EDF1EE] text-[#167A68] hover:bg-[#DDE4DF] transition-colors cursor-pointer" title="Listen to Correct Sentence">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -908,32 +908,32 @@ function renderErrorsCards(items) {
 
           <!-- Comparison Grid -->
           <div class="space-y-2 mb-3">
-            <div class="bg-red-50/80 dark:bg-red-950/30 border border-red-200 dark:border-red-500/30 rounded-2xl p-3 flex items-start gap-2">
-              <span class="text-red-500 font-bold text-sm shrink-0">❌</span>
+            <div class="bg-[#FEE2E2] border border-[#FECACA] rounded-2xl p-3 flex items-start gap-2">
+              <span class="text-[#B91C1C] font-bold text-xs shrink-0">Incorrect</span>
               <div>
-                <span class="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase block">Common Mistake:</span>
-                <p class="text-xs sm:text-sm font-semibold text-red-950 dark:text-red-200 line-through">"${escapeHtml(item.incorrect)}"</p>
+                <span class="text-[10px] font-bold text-[#991B1B] uppercase block">Common Mistake:</span>
+                <p class="text-xs sm:text-sm font-semibold text-[#7F1D1D] line-through">"${escapeHtml(item.incorrect)}"</p>
               </div>
             </div>
 
-            <div class="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-3 flex items-start gap-2">
-              <span class="text-emerald-500 font-bold text-sm shrink-0">✅</span>
+            <div class="bg-[#DCFCE7] border border-[#BBF7D0] rounded-2xl p-3 flex items-start gap-2">
+              <span class="text-[#15803D] font-bold text-xs shrink-0">Correct</span>
               <div>
-                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase block">Correct English:</span>
-                <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">"${escapeHtml(item.correct)}"</p>
+                <span class="text-[10px] font-bold text-[#15803D] uppercase block">Correct English:</span>
+                <p class="text-xs sm:text-sm font-bold text-[#14532D]">"${escapeHtml(item.correct)}"</p>
               </div>
             </div>
           </div>
 
           <!-- Roman Urdu Rule -->
-          <div class="bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3 mb-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5">🇵🇰 Roman Urdu Wajah (Why):</span>
-            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.explanationUrdu)}</p>
+          <div class="bg-[#F5F6F2] border border-[#DDE4DF] rounded-2xl p-3 mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#64727D] block mb-0.5">Roman Urdu Wajah (Why):</span>
+            <p class="text-xs font-semibold text-[#172B3A]">${escapeHtml(item.explanationUrdu)}</p>
           </div>
         </div>
 
-        <div class="text-xs text-indigo-700 dark:text-indigo-400 font-bold pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
-          <span>✨</span> <span>${escapeHtml(item.rule)}</span>
+        <div class="text-xs text-[#167A68] font-bold pt-1 border-t border-[#DDE4DF] flex items-center gap-1.5">
+          <span>Rule:</span> <span>${escapeHtml(item.rule)}</span>
         </div>
       </div>
     `;
@@ -1117,7 +1117,7 @@ Return strictly JSON in this format:
     if (story && story.title) saveSeenItem(LOCAL_STORAGE_KEYS.STORY, story.title);
 
     renderStoryCard(story);
-    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    const durationSeconds = Math.min(180, Math.max(1, Math.round((Date.now() - learningSessionStart) / 1000)));
     learningSessionStart = Date.now();
     recordActivity({
       kind: 'learning',
@@ -1147,22 +1147,22 @@ function renderStoryCard(story) {
   const paragraphs = Array.isArray(story.paragraphs) ? story.paragraphs : [];
 
   container.innerHTML = `
-    <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all duration-300 space-y-6 fade-in">
+    <div class="bg-white border border-[#DDE4DF] hover:border-[#167A68] rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all duration-300 space-y-6 fade-in">
       
       <!-- Story Header & Metadata -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DDE4DF] pb-5">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full uppercase tracking-wider">
+            <span class="text-xs font-bold text-[#8E692A] bg-[#F5EFE2] border border-[#E3D1AE] px-3 py-1 rounded-full uppercase tracking-wider">
               ${escapeHtml(story.category || 'Reading Story')}
             </span>
             <span class="text-xs font-bold px-3 py-1 rounded-full border ${diffConfig.badgeColor}">
               ${escapeHtml(diffConfig.label)}
             </span>
-            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${escapeHtml(String(story.wordCount || 540))} Words</span>
-            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${escapeHtml(story.readTime || '3 min read')}</span>
+            <span class="text-xs font-semibold text-[#64727D]">• ${escapeHtml(String(story.wordCount || 540))} Words</span>
+            <span class="text-xs font-semibold text-[#64727D]">• ${escapeHtml(story.readTime || '3 min read')}</span>
           </div>
-          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
+          <h3 class="text-2xl sm:text-3xl font-black text-[#172B3A] tracking-tight leading-snug">
             ${escapeHtml(story.title)}
           </h3>
         </div>
@@ -1176,32 +1176,32 @@ function renderStoryCard(story) {
             data-zf-action="save"
             data-zf-kind="story"
             data-index="0"
-            class="save-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-amber-50'}">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
+            class="save-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${saved ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]' : 'bg-[#EDF1EE] text-[#172B3A] border-[#DDE4DF] hover:bg-[#DDE4DF]'}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ${saved ? 'text-[#B58A43] fill-[#B58A43]' : 'text-[#64727D]'}" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
             </svg>
-            <span>${saved ? '⭐ Saved in Dashboard' : '⭐ Save Story'}</span>
+            <span>${saved ? 'Saved in Dashboard' : 'Save Story'}</span>
           </button>
 
           <!-- Audio Button -->
-          <button type="button" data-zf-action="audio" data-zf-kind="story-full" data-index="0" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-2xl transition-colors shadow-2xs flex items-center gap-2 text-xs cursor-pointer">
+          <button type="button" data-zf-action="audio" data-zf-kind="story-full" data-index="0" class="bg-[#167A68] hover:bg-[#105B50] text-white font-bold px-4 py-2.5 rounded-2xl transition-colors flex items-center gap-2 text-xs cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             </svg>
-            <span>🔊 Listen Full Story</span>
+            <span>Listen Full Story</span>
           </button>
         </div>
       </div>
 
       <!-- Story Paragraphs with Individual Audio Pronunciation -->
-      <div class="space-y-4 text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-sans">
+      <div class="space-y-4 text-[#172B3A] text-sm sm:text-base leading-relaxed font-sans">
         ${paragraphs.map((p, pIdx) => `
-          <div class="group/p bg-slate-50/70 dark:bg-slate-950/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-3 hover:border-indigo-200 dark:hover:border-indigo-800/50 transition-all">
+          <div class="group/p bg-[#F5F6F2] p-4 sm:p-5 rounded-2xl border border-[#DDE4DF] flex items-start justify-between gap-3 hover:border-[#167A68] transition-all">
             <div class="space-y-1">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Paragraph ${pIdx + 1}</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#64727D]">Paragraph ${pIdx + 1}</span>
               <p class="leading-relaxed font-normal">${escapeHtml(p)}</p>
             </div>
-            <button type="button" data-zf-action="audio" data-zf-kind="story-para" data-index="${pIdx}" class="shrink-0 p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/60 text-slate-400 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 transition-colors opacity-80 group-hover/p:opacity-100 cursor-pointer" title="Listen to this paragraph">
+            <button type="button" data-zf-action="audio" data-zf-kind="story-para" data-index="${pIdx}" class="shrink-0 p-2 rounded-xl bg-white hover:bg-[#EDF1EE] text-[#64727D] hover:text-[#167A68] border border-[#DDE4DF] transition-colors cursor-pointer" title="Listen to this paragraph">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
               </svg>
@@ -1212,11 +1212,11 @@ function renderStoryCard(story) {
 
       <!-- Roman Urdu Summary Box -->
       ${story.romanUrduSummary ? `
-        <div class="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-5 space-y-1.5">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
-            🇵🇰 Story Ka Khulasa (Roman Urdu Summary)
+        <div class="bg-[#F5EFE2] border border-[#E3D1AE] rounded-2xl p-5 space-y-1.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#8E692A] flex items-center gap-1.5">
+            Story Ka Khulasa (Roman Urdu Summary)
           </span>
-          <p class="text-sm font-semibold text-amber-950 dark:text-amber-200 leading-relaxed">
+          <p class="text-sm font-semibold text-[#172B3A] leading-relaxed">
             "${escapeHtml(story.romanUrduSummary)}"
           </p>
         </div>
@@ -1225,21 +1225,21 @@ function renderStoryCard(story) {
       <!-- Vocabulary Highlights Grid -->
       ${Array.isArray(story.keyVocab) && story.keyVocab.length > 0 ? `
         <div class="space-y-3 pt-2">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-            💡 Key Vocabulary Words Used in This Story
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#167A68] flex items-center gap-1.5">
+            Key Vocabulary Words Used in This Story
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${story.keyVocab.map((v, vIdx) => `
-              <div class="bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-500/20 rounded-2xl p-3.5 text-xs flex flex-col justify-between space-y-2">
+              <div class="bg-[#EDF1EE] border border-[#DDE4DF] rounded-2xl p-3.5 text-xs flex flex-col justify-between space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">${escapeHtml(v.word)}</span>
-                  <button type="button" data-zf-action="audio" data-zf-kind="story-vocab" data-index="${vIdx}" class="p-1 text-indigo-600 hover:text-indigo-800 cursor-pointer" title="Listen to word">
+                  <span class="font-extrabold text-[#172B3A] text-sm">${escapeHtml(v.word)}</span>
+                  <button type="button" data-zf-action="audio" data-zf-kind="story-vocab" data-index="${vIdx}" class="p-1 text-[#167A68] hover:text-[#105B50] cursor-pointer" title="Listen to word">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                     </svg>
                   </button>
                 </div>
-                <p class="text-indigo-800 dark:text-indigo-300 font-medium">${escapeHtml(v.meaning)}</p>
+                <p class="text-[#64727D] font-medium">${escapeHtml(v.meaning)}</p>
               </div>
             `).join('')}
           </div>
@@ -1248,33 +1248,33 @@ function renderStoryCard(story) {
 
       <!-- Key Moral Takeaway -->
       ${story.moral ? `
-        <div class="bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 flex items-start gap-3">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">🌟</div>
+        <div class="bg-[#DCFCE7] border border-[#BBF7D0] rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#15803D] text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">Key</div>
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 block">Key Learning Takeaway</span>
-            <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">${escapeHtml(story.moral)}</p>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#15803D] block">Key Learning Takeaway</span>
+            <p class="text-xs sm:text-sm font-bold text-[#14532D]">${escapeHtml(story.moral)}</p>
           </div>
         </div>
       ` : ''}
 
       <!-- Interactive Story Comprehension Check -->
       ${story.quizQuestion && Array.isArray(story.quizQuestion.options) ? `
-        <div class="bg-gradient-to-r from-indigo-900 to-purple-950 text-white rounded-2xl p-5 border border-indigo-500/30 space-y-3">
+        <div class="bg-[#EDF1EE] text-[#172B3A] rounded-2xl p-5 border border-[#DDE4DF] space-y-3">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-indigo-300 bg-white/10 px-2.5 py-0.5 rounded-full">🧠 Comprehension Check</span>
-            <span class="text-xs text-indigo-200">Test your understanding of this story</span>
+            <span class="text-xs font-black uppercase tracking-wider text-[#167A68] bg-white border border-[#DDE4DF] px-2.5 py-0.5 rounded-full">Comprehension Check</span>
+            <span class="text-xs text-[#64727D]">Test your understanding of this story</span>
           </div>
-          <p class="text-sm sm:text-base font-bold">${escapeHtml(story.quizQuestion.question)}</p>
+          <p class="text-sm sm:text-base font-bold text-[#172B3A]">${escapeHtml(story.quizQuestion.question)}</p>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" id="storyQuizOptions">
             ${story.quizQuestion.options.map((opt, idx) => `
               <button type="button" data-zf-action="story-quiz" data-index="${idx}"
-                class="story-quiz-btn text-left p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition-all cursor-pointer">
+                class="story-quiz-btn text-left p-3 rounded-xl bg-white hover:bg-[#F5F6F2] border border-[#DDE4DF] text-xs font-semibold text-[#172B3A] transition-all cursor-pointer">
                 ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
               </button>
             `).join('')}
           </div>
-          <div id="storyQuizFeedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+          <div id="storyQuizFeedback" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
         </div>
       ` : ''}
 
@@ -1287,21 +1287,24 @@ function checkStoryQuizAnswer(selectedIdx, correctIdx, explanation) {
   const buttons = document.querySelectorAll('.story-quiz-btn');
   buttons.forEach((b, i) => {
     b.disabled = true;
+    b.classList.remove('bg-white', 'text-[#172B3A]', 'border-[#DDE4DF]');
     if (i === correctIdx) {
-      b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+      b.classList.add('bg-[#DCFCE7]', 'border-[#BBF7D0]', 'text-[#15803D]');
     } else if (i === selectedIdx) {
-      b.classList.add('bg-red-600', 'border-red-400', 'text-white');
+      b.classList.add('bg-[#FEE2E2]', 'border-[#FECACA]', 'text-[#B91C1C]');
+    } else {
+      b.classList.add('bg-white', 'text-[#64727D]', 'border-[#DDE4DF]');
     }
   });
 
   if (feedback) {
     feedback.classList.remove('hidden');
     if (selectedIdx === correctIdx) {
-      feedback.className = 'p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
-      feedback.textContent = `🎉 Correct! ${explanation || ''}`;
+      feedback.className = 'p-3 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-xs font-bold';
+      feedback.textContent = `Correct! ${explanation || ''}`;
     } else {
-      feedback.className = 'p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
-      feedback.textContent = `❌ Not quite. ${explanation || ''}`;
+      feedback.className = 'p-3 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold';
+      feedback.textContent = `Not quite. ${explanation || ''}`;
     }
   }
 }
@@ -1372,13 +1375,13 @@ function buildQuizPool() {
   return questions;
 }
 
-let quizStartTime = Date.now();
+let quizStartTime = null;
 
 export function startZeroQuiz() {
   quizQuestions = buildQuizPool();
   currentQuizIdx = 0;
   userQuizScore = 0;
-  quizStartTime = Date.now();
+  quizStartTime = null;
   renderQuizCard();
 }
 
@@ -1388,7 +1391,10 @@ function renderQuizCard() {
 
   if (currentQuizIdx >= quizQuestions.length) {
     const finalPercentage = Math.round((userQuizScore / quizQuestions.length) * 100);
-    const durationSeconds = Math.max(10, Math.round((Date.now() - quizStartTime) / 1000));
+    const durationSeconds = quizStartTime
+      ? Math.min(1200, Math.max(1, Math.round((Date.now() - quizStartTime) / 1000)))
+      : 0;
+    quizStartTime = null;
     recordTestCompletion("Zero Foundation", finalPercentage, `Micro Quiz (${currentDifficulty})`, quizQuestions.length, {
       kind: 'practice',
       durationSeconds,
@@ -1402,20 +1408,20 @@ function renderQuizCard() {
 
     quizBox.innerHTML = `
       <div class="text-center py-6 space-y-4 fade-in">
-        <div class="text-5xl animate-bounce">
-          ${finalPercentage >= 70 ? '🏆' : '🌱'}
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#EDF1EE] border border-[#DDE4DF] text-2xl font-black text-[#167A68]">
+          ${finalPercentage >= 70 ? 'Pass' : 'Prep'}
         </div>
-        <h3 class="text-2xl font-black text-white">Quiz Completed!</h3>
-        <p class="text-indigo-200 text-sm font-medium">
-          You scored <strong class="text-amber-300 font-extrabold text-xl">${userQuizScore} / ${quizQuestions.length}</strong> (${finalPercentage}%)
+        <h3 class="text-2xl font-black text-[#172B3A]">Quiz Completed</h3>
+        <p class="text-[#64727D] text-sm font-medium">
+          You scored <strong class="text-[#167A68] font-extrabold text-xl">${userQuizScore} / ${quizQuestions.length}</strong> (${finalPercentage}%)
           on ${escapeHtml(DIFFICULTY_CONFIG[currentDifficulty].label)}.
         </p>
         <div class="flex items-center justify-center gap-3 pt-2">
-          <button type="button" data-zf-action="retake-quiz" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs cursor-pointer shadow-lg">
-            🔄 Retake Quiz
+          <button type="button" data-zf-action="retake-quiz" class="bg-[#167A68] hover:bg-[#105B50] text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs cursor-pointer">
+            Retake Quiz
           </button>
-          <a href="/dashboard.html" class="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs border border-white/20">
-            📊 View in Dashboard
+          <a href="/dashboard.html" class="bg-white hover:bg-[#EDF1EE] text-[#172B3A] font-bold px-6 py-2.5 rounded-xl transition-all text-xs border border-[#DDE4DF]">
+            View in Dashboard
           </a>
         </div>
       </div>
@@ -1427,31 +1433,34 @@ function renderQuizCard() {
 
   quizBox.innerHTML = `
     <div class="space-y-4 fade-in">
-      <div class="flex justify-between items-center text-xs text-indigo-300 font-bold border-b border-white/10 pb-2">
-        <span class="bg-white/10 px-2.5 py-0.5 rounded-full">${escapeHtml(q.type)}</span>
+      <div class="flex justify-between items-center text-xs text-[#64727D] font-bold border-b border-[#DDE4DF] pb-2">
+        <span class="bg-[#EDF1EE] text-[#167A68] px-2.5 py-0.5 rounded-full border border-[#DDE4DF]">${escapeHtml(q.type)}</span>
         <span>Question ${currentQuizIdx + 1} of ${quizQuestions.length}</span>
       </div>
 
       <div>
-        <h4 class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(q.prompt)}</h4>
-        ${q.urduHint ? `<p class="text-xs text-indigo-200 mt-1 font-medium italic">${escapeHtml(q.urduHint)}</p>` : ''}
+        <h4 class="text-base sm:text-lg font-black text-[#172B3A] leading-snug">${escapeHtml(q.prompt)}</h4>
+        ${q.urduHint ? `<p class="text-xs text-[#64727D] mt-1 font-medium italic">${escapeHtml(q.urduHint)}</p>` : ''}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         ${q.options.map((opt, idx) => `
-          <button type="button" data-zf-action="micro-quiz" data-index="${idx}" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-100 hover:text-white flex items-start gap-2">
-            <span class="font-mono text-indigo-300 font-bold">${String.fromCharCode(65 + idx)}.</span>
+          <button type="button" data-zf-action="micro-quiz" data-index="${idx}" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-white hover:bg-[#EDF1EE] border border-[#DDE4DF] text-xs sm:text-sm font-semibold transition-all cursor-pointer text-[#172B3A] flex items-start gap-2">
+            <span class="font-mono text-[#167A68] font-bold">${String.fromCharCode(65 + idx)}.</span>
             <span>${escapeHtml(opt)}</span>
           </button>
         `).join('')}
       </div>
 
-      <div id="quizQuestionFeedback" class="hidden p-3.5 rounded-xl text-xs font-bold"></div>
+      <div id="quizQuestionFeedback" class="hidden p-3.5 rounded-xl text-xs font-bold border"></div>
     </div>
   `;
 }
 
 function handleQuizSelect(selectedIdx, btnElement) {
+  if (!quizStartTime) {
+    quizStartTime = Date.now();
+  }
   const q = quizQuestions[currentQuizIdx];
   if (!q) return;
   const selectedOpt = q.options[selectedIdx];
@@ -1463,10 +1472,13 @@ function handleQuizSelect(selectedIdx, btnElement) {
   buttons.forEach(b => {
     b.disabled = true;
     const idx = Number(b.getAttribute('data-index'));
+    b.classList.remove('bg-white', 'text-[#172B3A]', 'border-[#DDE4DF]');
     if (q.options[idx] === q.correct) {
-      b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+      b.classList.add('bg-[#DCFCE7]', 'border-[#BBF7D0]', 'text-[#15803D]');
     } else if (b === btnElement && !isCorrect) {
-      b.classList.add('bg-red-600', 'border-red-400', 'text-white');
+      b.classList.add('bg-[#FEE2E2]', 'border-[#FECACA]', 'text-[#B91C1C]');
+    } else {
+      b.classList.add('bg-white', 'border-[#DDE4DF]', 'text-[#64727D]');
     }
   });
 
@@ -1475,11 +1487,11 @@ function handleQuizSelect(selectedIdx, btnElement) {
   if (feedback) {
     feedback.classList.remove('hidden');
     if (isCorrect) {
-      feedback.className = 'p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
-      feedback.textContent = `🎉 Correct! ${q.explanation}`;
+      feedback.className = 'p-3.5 rounded-xl bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-xs font-bold';
+      feedback.textContent = `Correct! ${q.explanation}`;
     } else {
-      feedback.className = 'p-3.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
-      feedback.textContent = `❌ Incorrect. ${q.explanation}`;
+      feedback.className = 'p-3.5 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] text-xs font-bold';
+      feedback.textContent = `Incorrect. ${q.explanation}`;
     }
   }
 

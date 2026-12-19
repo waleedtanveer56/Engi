@@ -11,10 +11,14 @@ export const STORAGE_KEYS = {
   SAVED_ITEMS: 'engi_saved_items_v2',
   LEGACY_FLASHCARDS: 'engi_custom_flashcards',
   MIGRATION_DONE: 'engi_migration_v2_done',
+  MIGRATION_SAVED_DONE: 'engi_migration_saved_v2_done',
+  MIGRATION_HISTORY_DONE: 'engi_migration_history_v2_done',
   MISTAKE_NOTEBOOK: 'engi_mistake_notebook_v1',
   SRS_CARDS: 'engi_srs_cards_v1',
   WORDS_MASTERED: 'engi_words_mastered_count',
   ACHIEVEMENTS: 'engi_unlocked_achievements_v1',
+  WRITING_HISTORY: 'engi_practice_writing_history_v1',
+  WRITING_DRAFTS: 'engi_writing_drafts_v1',
   USER_NAME: 'engi_user_name',
   USER_GENDER: 'engi_user_gender',
   USER_API_KEY: 'engi_user_api_key',
@@ -68,97 +72,146 @@ function extractSavedKey(item) {
   );
 }
 
+function classifyLegacyActivityKind(rawType, entry = {}) {
+  const normalized = normalizeIdentifier(rawType);
+  const isZeroGen =
+    normalized.includes('zero foundation') &&
+    (Number(entry.score) === 100 || entry.score == null) &&
+    (Number(entry.questionsAttempted) || 0) >= 1;
+  if (isZeroGen) return 'learning';
+
+  if (normalized === 'revision' || normalized.includes('spaced revision')) {
+    return 'revision';
+  }
+
+  const isLegacyExam =
+    normalized === 'exam' ||
+    normalized === 'exam simulator' ||
+    normalized === 'mock exam' ||
+    (normalized.includes('exam') && !normalized.includes('drill') && !normalized.includes('quick')) ||
+    (normalized.includes('mock') && !normalized.includes('drill') && !normalized.includes('quick'));
+
+  if (isLegacyExam) return 'assessment';
+  return 'practice';
+}
+
 export function migrateLegacyStorageIfNeeded() {
   if (!hasStorage()) return false;
-  if (localStorage.getItem(STORAGE_KEYS.MIGRATION_DONE) === '1') return true;
+  const savedDone = localStorage.getItem(STORAGE_KEYS.MIGRATION_SAVED_DONE) === '1';
+  const historyDone = localStorage.getItem(STORAGE_KEYS.MIGRATION_HISTORY_DONE) === '1';
+  const legacyGlobalDone = localStorage.getItem(STORAGE_KEYS.MIGRATION_DONE) === '1';
+  if (savedDone && historyDone && legacyGlobalDone) return true;
 
   try {
     // 1A. Migrate engi_custom_flashcards -> engi_saved_items_v2
-    const existingSavedRaw = localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS);
-    const existingSaved = Array.isArray(safeParse(existingSavedRaw, [])) ? safeParse(existingSavedRaw, []) : [];
-    const seenKeys = new Set(existingSaved.map((it) => `${it.type}:${extractSavedKey(it)}`));
+    if (!savedDone) {
+      const existingSavedRaw = localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS);
+      const existingSavedParsed = safeParse(existingSavedRaw, []);
+      const existingSaved = Array.isArray(existingSavedParsed) ? existingSavedParsed : [];
+      const seenKeys = new Set(existingSaved.map((it) => `${it.type}:${extractSavedKey(it)}`));
 
-    const legacyFlashcards = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_FLASHCARDS), []);
-    const migratedSaved = [...existingSaved];
+      const legacyFlashcards = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_FLASHCARDS), []);
+      const migratedSaved = [...existingSaved];
 
-    if (Array.isArray(legacyFlashcards)) {
-      legacyFlashcards.forEach((card, idx) => {
-        if (!card || !card.word) return;
-        const rawCat = String(card.category || '').toUpperCase();
-        const mappedType =
-          rawCat === 'GRAMMAR' ? 'error' :
-          rawCat === 'URDU' ? 'phrase' : 'vocab';
-        const dedupeKey = `${mappedType}:${normalizeIdentifier(card.word)}`;
-        if (seenKeys.has(dedupeKey)) return;
-        seenKeys.add(dedupeKey);
+      if (Array.isArray(legacyFlashcards)) {
+        legacyFlashcards.forEach((card, idx) => {
+          if (!card || !card.word) return;
+          const rawCat = String(card.category || '').toUpperCase();
+          const mappedType =
+            rawCat === 'GRAMMAR' ? 'error' :
+            rawCat === 'URDU' ? 'phrase' : 'vocab';
+          const dedupeKey = `${mappedType}:${normalizeIdentifier(card.word)}`;
+          if (seenKeys.has(dedupeKey)) return;
+          seenKeys.add(dedupeKey);
 
-        migratedSaved.push({
-          id: `save_mig_${Date.now()}_${idx}`,
-          type: mappedType,
-          title: String(card.word).trim(),
-          subtitle: String(card.urdu || card.category || 'Saved from Homepage').trim(),
-          category: String(card.category || 'General'),
-          difficulty: 'medium',
-          source: 'homepage-flashcard-migration',
-          dateSaved: card.savedAt || new Date().toISOString(),
-          savedAt: card.savedAt
-            ? new Date(card.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-            : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-          timestamp: card.savedAt ? new Date(card.savedAt).getTime() || Date.now() : Date.now(),
-          data: mappedType === 'phrase'
-            ? { english: card.word, thought: card.urdu || '', tip: 'Migrated from Quick Trainer' }
-            : mappedType === 'error'
-              ? { incorrect: card.word, correct: card.urdu || '', rule: 'Saved Grammar Note' }
-              : { word: card.word, romanUrdu: card.urdu || '', category: card.category || 'General', definition: card.urdu || '' }
+          migratedSaved.push({
+            id: `save_mig_${Date.now()}_${idx}`,
+            type: mappedType,
+            title: String(card.word).trim(),
+            subtitle: String(card.urdu || card.category || 'Saved from Homepage').trim(),
+            category: String(card.category || 'General'),
+            difficulty: 'medium',
+            source: 'homepage-flashcard-migration',
+            dateSaved: card.savedAt || new Date().toISOString(),
+            savedAt: card.savedAt
+              ? new Date(card.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+              : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            timestamp: card.savedAt ? new Date(card.savedAt).getTime() || Date.now() : Date.now(),
+            data: mappedType === 'phrase'
+              ? { english: card.word, thought: card.urdu || '', tip: 'Migrated from Quick Trainer' }
+              : mappedType === 'error'
+                ? { incorrect: card.word, correct: card.urdu || '', rule: 'Saved Grammar Note' }
+                : { word: card.word, romanUrdu: card.urdu || '', category: card.category || 'General', definition: card.urdu || '' }
+          });
         });
-      });
-    }
+      }
 
-    localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(migratedSaved));
-    const verifySaved = safeParse(localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS), null);
-    if (!Array.isArray(verifySaved)) {
-      return false;
+      localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(migratedSaved));
+      const verifySaved = safeParse(localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS), null);
+      if (!Array.isArray(verifySaved)) {
+        return false;
+      }
+      localStorage.setItem(STORAGE_KEYS.MIGRATION_SAVED_DONE, '1');
     }
 
     // 1B. Migrate legacy engi_test_history -> engi_activity_log_v2 (preserving old data cleanly)
-    const existingLog = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), []);
-    const logArr = Array.isArray(existingLog) ? existingLog : [];
-    const existingLogIds = new Set(logArr.map((r) => r.id));
-
-    const legacyHistory = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_HISTORY), []);
-    if (Array.isArray(legacyHistory)) {
-      legacyHistory.forEach((entry, idx) => {
-        if (!entry || typeof entry !== 'object') return;
-        const id = entry.id || `legacy_${idx}_${entry.timestamp || Date.now()}`;
-        if (existingLogIds.has(id)) return;
-        existingLogIds.add(id);
-
-        const rawType = String(entry.type || 'Practice');
-        const isZeroGen = rawType.toLowerCase().includes('zero foundation') && Number(entry.score) === 100 && (entry.questionsAttempted || 0) >= 1;
-        const kind =
-          rawType === 'Exam' ? 'assessment' :
-          isZeroGen ? 'learning' :
-          rawType === 'Revision' ? 'revision' : 'practice';
-
-        logArr.push({
-          id,
-          kind,
-          type: rawType,
-          section: entry.section || 'General',
-          date: entry.date || getTodayDateString(),
-          timestamp: entry.timestamp || new Date().toISOString(),
-          score: kind === 'learning' ? null : (typeof entry.score === 'number' ? Math.round(entry.score) : null),
-          questionsAttempted: Number(entry.questionsAttempted) || 1,
-          correctCount: typeof entry.correctCount === 'number' ? entry.correctCount : null,
-          durationSeconds: Number(entry.durationSeconds) || 0,
-          topicStats: entry.topicStats && typeof entry.topicStats === 'object' ? entry.topicStats : {},
-          isLegacy: true
-        });
+    if (!historyDone) {
+      const existingLog = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), []);
+      const logArr = (Array.isArray(existingLog) ? existingLog : []).map((entry) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        if (entry.isLegacy && entry.kind === 'practice') {
+          const reclassified = classifyLegacyActivityKind(entry.type, entry);
+          if (reclassified !== entry.kind) {
+            return { ...entry, kind: reclassified };
+          }
+        }
+        return entry;
       });
-    }
+      const existingLogIds = new Set(logArr.filter(Boolean).map((r) => r.id));
 
-    logArr.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
-    localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(logArr));
+      const legacyHistory = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_HISTORY), []);
+      if (Array.isArray(legacyHistory)) {
+        legacyHistory.forEach((entry, idx) => {
+          if (!entry || typeof entry !== 'object') return;
+          const id = entry.id || `legacy_${idx}_${entry.timestamp || Date.now()}`;
+          if (existingLogIds.has(id)) return;
+          existingLogIds.add(id);
+
+          const rawType = String(entry.type || 'Practice');
+          const kind = classifyLegacyActivityKind(rawType, entry);
+          const parsedTimestamp = entry.timestamp ? new Date(entry.timestamp) : null;
+          const validIso = parsedTimestamp && !Number.isNaN(parsedTimestamp.getTime())
+            ? parsedTimestamp.toISOString()
+            : new Date().toISOString();
+          const derivedDate = entry.date || validIso.slice(0, 10) || getTodayDateString();
+          const rawScore = Number(entry.score);
+          const hasValidScore = Number.isFinite(rawScore) && entry.score !== null && entry.score !== '';
+
+          logArr.push({
+            id,
+            kind,
+            type: rawType,
+            section: entry.section || 'General',
+            date: derivedDate,
+            timestamp: validIso,
+            score: kind === 'learning' ? null : (hasValidScore ? Math.max(0, Math.min(100, Math.round(rawScore))) : null),
+            questionsAttempted: Math.max(0, Number(entry.questionsAttempted) || 1),
+            correctCount: typeof entry.correctCount === 'number' && !Number.isNaN(entry.correctCount) ? entry.correctCount : null,
+            durationSeconds: Number.isFinite(Number(entry.durationSeconds)) ? Math.max(0, Math.round(Number(entry.durationSeconds))) : 0,
+            topicStats: entry.topicStats && typeof entry.topicStats === 'object' ? entry.topicStats : {},
+            isLegacy: true
+          });
+        });
+      }
+
+      logArr.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
+      localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(logArr));
+      const verifyLog = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), null);
+      if (!Array.isArray(verifyLog)) {
+        return false;
+      }
+      localStorage.setItem(STORAGE_KEYS.MIGRATION_HISTORY_DONE, '1');
+    }
 
     // 1C. Sync API key aliases if only one exists
     const keyPrimary = localStorage.getItem(STORAGE_KEYS.USER_API_KEY);
@@ -169,7 +222,12 @@ export function migrateLegacyStorageIfNeeded() {
       localStorage.setItem(STORAGE_KEYS.USER_API_KEY, keyAlt);
     }
 
-    localStorage.setItem(STORAGE_KEYS.MIGRATION_DONE, '1');
+    if (
+      localStorage.getItem(STORAGE_KEYS.MIGRATION_SAVED_DONE) === '1' &&
+      localStorage.getItem(STORAGE_KEYS.MIGRATION_HISTORY_DONE) === '1'
+    ) {
+      localStorage.setItem(STORAGE_KEYS.MIGRATION_DONE, '1');
+    }
     return true;
   } catch (err) {
     console.warn('Storage migration deferred:', err);
@@ -289,7 +347,7 @@ export function recordActivity({
  * Backward-compatible wrapper used by modules recording scored drills/exams/writing.
  */
 export function recordTestCompletion(type, score, section = 'General', questionsAttempted = 1, extra = {}) {
-  const kind = extra.kind || (type === 'Exam' ? 'assessment' : 'practice');
+  const kind = extra.kind || classifyLegacyActivityKind(type, { score, questionsAttempted });
   return recordActivity({
     kind,
     type,
@@ -398,6 +456,7 @@ export function clearStudentProgress() {
   localStorage.removeItem(STORAGE_KEYS.ACTIVITY_LOG);
   localStorage.removeItem(STORAGE_KEYS.ACHIEVEMENTS);
   localStorage.removeItem(STORAGE_KEYS.WORDS_MASTERED);
+  localStorage.removeItem(STORAGE_KEYS.WRITING_HISTORY);
 }
 
 // -------------------------------------------------------------
@@ -519,6 +578,7 @@ export function getMistakeNotebook() {
 }
 
 export function recordMistake({
+  questionId = '',
   section = 'Core Grammar',
   topic = 'General',
   question = '',
@@ -530,11 +590,16 @@ export function recordMistake({
 } = {}) {
   if (!hasStorage() || !question) return getMistakeNotebook();
   const list = getMistakeNotebook();
+  const normId = questionId ? normalizeIdentifier(questionId) : '';
   const key = normalizeIdentifier(question);
-  const existingIdx = list.findIndex((m) => normalizeIdentifier(m.question) === key);
+  const existingIdx = list.findIndex((m) =>
+    (normId && m.questionId && normalizeIdentifier(m.questionId) === normId) ||
+    normalizeIdentifier(m.question) === key
+  );
 
   const entry = {
     id: existingIdx >= 0 ? list[existingIdx].id : `mis_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    questionId: questionId ? String(questionId) : (existingIdx >= 0 ? list[existingIdx].questionId || '' : ''),
     section,
     topic,
     question: String(question),
@@ -715,17 +780,76 @@ export function reviewSrsCard(cardId, grade) {
 }
 
 // -------------------------------------------------------------
+// 6B. WRITING PRACTICE HISTORY & DRAFTS
+// -------------------------------------------------------------
+export function getWritingPracticeHistory() {
+  if (!hasStorage()) return [];
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.WRITING_HISTORY), []);
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+export function saveWritingPracticeRecord(record) {
+  if (!hasStorage() || !record || typeof record !== 'object') return getWritingPracticeHistory();
+  const list = getWritingPracticeHistory();
+  const entry = {
+    id: record.id || `wr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    part: String(record.part || 'P1'),
+    taskTitle: String(record.taskTitle || 'Writing Practice'),
+    promptText: String(record.promptText || ''),
+    responseText: String(record.responseText || ''),
+    preview: String(record.preview || record.responseText || '').slice(0, 90),
+    wordCount: Math.max(0, Number(record.wordCount) || 0),
+    score: typeof record.score === 'number' && !Number.isNaN(record.score) ? Math.max(0, Math.min(100, Math.round(record.score))) : null,
+    rubric: record.rubric && typeof record.rubric === 'object' ? record.rubric : null,
+    feedback: String(record.feedback || ''),
+    aiMode: String(record.aiMode || 'self-check'),
+    timestamp: record.timestamp || new Date().toISOString(),
+    date: record.date || getTodayDateString()
+  };
+  list.unshift(entry);
+  localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(list.slice(0, 60)));
+  return list;
+}
+
+export function getWritingDrafts() {
+  if (!hasStorage()) return {};
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.WRITING_DRAFTS), {});
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+}
+
+export function saveWritingDraft(draftKey, draftPayload) {
+  if (!hasStorage() || !draftKey) return {};
+  const drafts = getWritingDrafts();
+  drafts[String(draftKey)] = {
+    ...(draftPayload && typeof draftPayload === 'object' ? draftPayload : {}),
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, JSON.stringify(drafts));
+  return drafts;
+}
+
+export function clearWritingDraft(draftKey) {
+  if (!hasStorage() || !draftKey) return {};
+  const drafts = getWritingDrafts();
+  delete drafts[String(draftKey)];
+  localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, JSON.stringify(drafts));
+  return drafts;
+}
+
+// -------------------------------------------------------------
 // 7. JSON EXPORT & IMPORT (WITH VALIDATION)
 // -------------------------------------------------------------
 export function exportStudentBundle() {
   return JSON.stringify(
     {
-      schemaVersion: 2,
+      schemaVersion: 3,
       exportedAt: new Date().toISOString(),
       savedItems: getSavedItems(),
       mistakes: getMistakeNotebook(),
       srsCards: getSrsStates(),
       activityLogs: getActivityLogs(),
+      writingHistory: getWritingPracticeHistory(),
+      writingDrafts: getWritingDrafts(),
       streak: getStreakData()
     },
     null,
@@ -753,6 +877,18 @@ export function importStudentBundle(jsonText, mode = 'merge') {
     if (parsed.srsCards && typeof parsed.srsCards === 'object' && !Array.isArray(parsed.srsCards)) {
       localStorage.setItem(STORAGE_KEYS.SRS_CARDS, JSON.stringify(parsed.srsCards));
     }
+    if (Array.isArray(parsed.activityLogs)) {
+      localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(parsed.activityLogs));
+    }
+    if (Array.isArray(parsed.writingHistory)) {
+      localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(parsed.writingHistory));
+    }
+    if (parsed.writingDrafts && typeof parsed.writingDrafts === 'object' && !Array.isArray(parsed.writingDrafts)) {
+      localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, JSON.stringify(parsed.writingDrafts));
+    }
+    if (parsed.streak && typeof parsed.streak === 'object') {
+      localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(parsed.streak));
+    }
   } else {
     const existing = getSavedItems();
     const seen = new Set(existing.map((it) => `${it.type}:${extractSavedKey(it)}`));
@@ -771,15 +907,53 @@ export function importStudentBundle(jsonText, mode = 'merge') {
 
     if (Array.isArray(parsed.mistakes)) {
       const existingM = getMistakeNotebook();
-      const seenQ = new Set(existingM.map((m) => normalizeIdentifier(m.question)));
+      const seenQ = new Set(existingM.map((m) => normalizeIdentifier(m.questionId || m.question)));
       const mergedM = [...existingM];
       parsed.mistakes.forEach((m) => {
-        if (m && m.question && !seenQ.has(normalizeIdentifier(m.question))) {
-          seenQ.add(normalizeIdentifier(m.question));
+        const key = normalizeIdentifier(m?.questionId || m?.question);
+        if (m && m.question && key && !seenQ.has(key)) {
+          seenQ.add(key);
           mergedM.push(m);
         }
       });
       localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(mergedM));
+    }
+
+    if (parsed.srsCards && typeof parsed.srsCards === 'object' && !Array.isArray(parsed.srsCards)) {
+      const mergedSrs = { ...parsed.srsCards, ...getSrsStates() };
+      localStorage.setItem(STORAGE_KEYS.SRS_CARDS, JSON.stringify(mergedSrs));
+    }
+
+    if (Array.isArray(parsed.activityLogs)) {
+      const existingLogs = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), []);
+      const logList = Array.isArray(existingLogs) ? [...existingLogs] : [];
+      const seenIds = new Set(logList.map((l) => l?.id).filter(Boolean));
+      parsed.activityLogs.forEach((l) => {
+        if (l && typeof l === 'object' && l.id && !seenIds.has(l.id)) {
+          seenIds.add(l.id);
+          logList.push(l);
+        }
+      });
+      logList.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
+      localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(logList.slice(0, 500)));
+    }
+
+    if (Array.isArray(parsed.writingHistory)) {
+      const existingW = getWritingPracticeHistory();
+      const seenW = new Set(existingW.map((w) => w?.id).filter(Boolean));
+      const mergedW = [...existingW];
+      parsed.writingHistory.forEach((w) => {
+        if (w && typeof w === 'object' && (!w.id || !seenW.has(w.id))) {
+          if (w.id) seenW.add(w.id);
+          mergedW.push(w);
+        }
+      });
+      localStorage.setItem(STORAGE_KEYS.WRITING_HISTORY, JSON.stringify(mergedW.slice(0, 60)));
+    }
+
+    if (parsed.writingDrafts && typeof parsed.writingDrafts === 'object' && !Array.isArray(parsed.writingDrafts)) {
+      const mergedDrafts = { ...parsed.writingDrafts, ...getWritingDrafts() };
+      localStorage.setItem(STORAGE_KEYS.WRITING_DRAFTS, JSON.stringify(mergedDrafts));
     }
   }
 
@@ -1120,6 +1294,11 @@ if (typeof window !== 'undefined') {
   window.removeMistakeItem = removeMistakeItem;
   window.getRevisionDeck = getRevisionDeck;
   window.reviewSrsCard = reviewSrsCard;
+  window.getWritingPracticeHistory = getWritingPracticeHistory;
+  window.saveWritingPracticeRecord = saveWritingPracticeRecord;
+  window.getWritingDrafts = getWritingDrafts;
+  window.saveWritingDraft = saveWritingDraft;
+  window.clearWritingDraft = clearWritingDraft;
   window.exportStudentBundle = exportStudentBundle;
   window.importStudentBundle = importStudentBundle;
 }

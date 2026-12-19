@@ -84,19 +84,19 @@ export function showConfirmModal({
   return new Promise((resolve) => {
     const previouslyFocused = document.activeElement;
     const overlay = document.createElement('div');
-    overlay.className = 'fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4';
+    overlay.className = 'fixed inset-0 z-[10050] flex items-center justify-center bg-[#172B3A]/60 backdrop-blur-xs p-4';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
 
     const card = document.createElement('div');
-    card.className = 'w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4';
+    card.className = 'w-full max-w-md rounded-3xl bg-white border border-[#DDE4DF] shadow-2xl p-6 space-y-4';
 
     const titleEl = document.createElement('h3');
-    titleEl.className = 'text-lg font-black text-slate-900 dark:text-white';
+    titleEl.className = 'text-lg font-black text-[#172B3A] font-display-serif';
     titleEl.textContent = title;
 
     const msgEl = document.createElement('p');
-    msgEl.className = 'text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line';
+    msgEl.className = 'text-sm text-[#64727D] leading-relaxed whitespace-pre-line';
     msgEl.textContent = message;
 
     const actions = document.createElement('div');
@@ -121,7 +121,7 @@ export function showConfirmModal({
     if (!hideCancel) {
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
-      cancelBtn.className = 'px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer';
+      cancelBtn.className = 'px-4 py-2.5 rounded-xl border border-[#DDE4DF] text-sm font-bold text-[#172B3A] bg-[#EDF1EE] hover:bg-[#DDE4DF] transition-colors cursor-pointer';
       cancelBtn.textContent = cancelText;
       cancelBtn.addEventListener('click', () => cleanup(false));
       actions.appendChild(cancelBtn);
@@ -130,8 +130,8 @@ export function showConfirmModal({
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
     confirmBtn.className = danger
-      ? 'px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer'
-      : 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer';
+      ? 'px-5 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer'
+      : 'px-5 py-2.5 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer';
     confirmBtn.textContent = confirmText;
     confirmBtn.addEventListener('click', () => cleanup(true));
     actions.appendChild(confirmBtn);
@@ -151,7 +151,7 @@ export function showConfirmModal({
 }
 
 /**
- * Accessible, dark-mode-aware in-app text input modal (replaces window.prompt).
+ * Accessible in-app text input modal (replaces window.prompt).
  * @returns {Promise<string|null>}
  */
 export function showInputModal({
@@ -168,21 +168,21 @@ export function showInputModal({
   return new Promise((resolve) => {
     const previouslyFocused = document.activeElement;
     const overlay = document.createElement('div');
-    overlay.className = 'fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4';
+    overlay.className = 'fixed inset-0 z-[10050] flex items-center justify-center bg-[#172B3A]/60 backdrop-blur-xs p-4';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
 
     const card = document.createElement('form');
-    card.className = 'w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4';
+    card.className = 'w-full max-w-md rounded-3xl bg-white border border-[#DDE4DF] shadow-2xl p-6 space-y-4';
 
     const titleEl = document.createElement('h3');
-    titleEl.className = 'text-lg font-black text-slate-900 dark:text-white';
+    titleEl.className = 'text-lg font-black text-[#172B3A] font-display-serif';
     titleEl.textContent = title;
     card.appendChild(titleEl);
 
     if (message) {
       const msgEl = document.createElement('p');
-      msgEl.className = 'text-sm text-slate-600 dark:text-slate-300';
+      msgEl.className = 'text-sm text-[#64727D]';
       msgEl.textContent = message;
       card.appendChild(msgEl);
     }
@@ -191,11 +191,11 @@ export function showInputModal({
     input.type = 'text';
     input.value = defaultValue;
     input.placeholder = placeholder;
-    input.className = 'w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+    input.className = 'w-full px-4 py-3 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-sm text-[#172B3A] focus:outline-none focus:ring-2 focus:ring-[#167A68]';
     card.appendChild(input);
 
     const errEl = document.createElement('p');
-    errEl.className = 'hidden text-xs font-semibold text-red-600 dark:text-red-400';
+    errEl.className = 'hidden text-xs font-semibold text-[#B91C1C]';
     card.appendChild(errEl);
 
     const actions = document.createElement('div');
@@ -219,13 +219,13 @@ export function showInputModal({
 
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
-    cancelBtn.className = 'px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer';
+    cancelBtn.className = 'px-4 py-2.5 rounded-xl border border-[#DDE4DF] text-sm font-bold text-[#172B3A] bg-[#EDF1EE] hover:bg-[#DDE4DF] transition-colors cursor-pointer';
     cancelBtn.textContent = cancelText;
     cancelBtn.addEventListener('click', () => cleanup(null));
 
     const submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
-    submitBtn.className = 'px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer';
+    submitBtn.className = 'px-5 py-2.5 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer';
     submitBtn.textContent = confirmText;
 
     actions.appendChild(cancelBtn);

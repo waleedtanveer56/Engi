@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- SEO Primary Meta Tags -->
-  <title>Student Dashboard - Engi | English Learning Analytics & ICAP CA Flashcards</title>
-  <meta name="title" content="Student Dashboard - Engi | English Learning Analytics & ICAP CA Flashcards">
+  <title>Student Dashboard - Engi | English Learning Analytics &amp; ICAP CA Flashcards</title>
+  <meta name="title" content="Student Dashboard - Engi | English Learning Analytics &amp; ICAP CA Flashcards">
   <meta name="description"
     content="Track your daily ICAP Chartered Accountancy study streak, English learning progress, diagnostic writing heatmaps, exam scores, and business vocabulary flashcards on Engi.">
   <meta name="keywords"
     content="English Learning, ICAP, Chartered Accountancy, Engi Student Dashboard, ICAP Analytics, Study Streak Tracker, Diagnostic Heatmap CA, Business Vocab Flashcards, Engi Pakistan">
   <meta name="author" content="Waleed Tanveer">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#167A68">
   <link rel="canonical" href="https://engi-icap.vercel.app/dashboard.html">
 
   <!-- Favicon & Manifest -->
@@ -22,6 +22,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/engi-theme.css">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -89,92 +90,39 @@
     ]
   }
   </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class' }
-  </script>
-  <style>
-    .perspective-1000 {
-      perspective: 1000px;
-    }
-
-    .transform-style-3d {
-      transform-style: preserve-3d;
-      transition: transform 0.6s;
-    }
-
-    .backface-hidden {
-      backface-visibility: hidden;
-    }
-
-    .rotate-y-180 {
-      transform: rotateY(180deg);
-    }
-
-    .flipped {
-      transform: rotateY(180deg);
-    }
-
-    .progress-bar {
-      transition: width 1s ease-out;
-    }
-  </style>
 </head>
 
-<body
-  class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300 relative overflow-x-hidden">
+<body class="bg-[#F5F6F2] text-[#172B3A] font-sans min-h-screen flex flex-col antialiased">
 
-  <!-- Ambient Background Glowing Orbs -->
-  <div
-    class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/15 to-pink-600/15 rounded-full blur-[140px] pointer-events-none -z-0">
-  </div>
-  <div
-    class="fixed top-1/3 right-10 w-[350px] h-[350px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none -z-0">
-  </div>
-
-  <!-- STANDARD 8-LINK NAVBAR -->
-  <nav
-    class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800/80 shadow-sm transition-colors">
+  <!-- SINGLE-ROW ACADEMIC NAVBAR -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DDE4DF] shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between h-16 items-center gap-2 sm:gap-4">
-        <a href="/" class="flex-shrink-0 flex items-center gap-2.5 sm:gap-3 group">
-          <img src="/favicon.svg" alt="Engi Logo" class="w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform">
+      <div class="flex justify-between h-16 items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <img src="/favicon.svg" alt="Engi Logo" class="w-8 h-8">
           <div class="flex flex-col">
-            <span
-              class="font-black text-xl sm:text-2xl text-indigo-700 dark:text-indigo-400 tracking-tight leading-none">Engi</span>
-            <span
-              class="text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">Dashboard</span>
+            <span class="font-display-serif font-black text-lg leading-none text-[#172B3A]">Engi</span>
+            <span class="text-[9px] font-bold text-[#167A68] uppercase tracking-widest mt-0.5">Dashboard</span>
           </div>
         </a>
 
         <!-- Desktop 8-Link Nav -->
-        <div class="hidden xl:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <a href="/" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Home</a>
-          <a href="/zero-foundation.html" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-xl transition-colors">Zero Foundation</a>
-          <a href="/practice-centre.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">ECS Practice Centre</a>
-          <a href="/exam.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Exam Engine</a>
-          <a href="/writing-lab.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Writing Lab</a>
-          <a href="/free-resources.html" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition-colors">Free Resources</a>
-          <a href="/dashboard.html" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-xl shadow-xs">Student Dashboard</a>
-          <button type="button" data-open-settings class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer">Settings</button>
+        <div class="hidden xl:flex items-center gap-1 bg-[#EDF1EE] p-1 rounded-xl border border-[#DDE4DF]">
+          <a href="/" class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors whitespace-nowrap">Home</a>
+          <a href="/zero-foundation.html" class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors whitespace-nowrap">Zero Foundation</a>
+          <a href="/practice-centre.html" class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors whitespace-nowrap">ECS Practice Centre</a>
+          <a href="/exam.html" class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors whitespace-nowrap">Exam Engine</a>
+          <a href="/writing-lab.html" class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors whitespace-nowrap">Writing Lab</a>
+          <a href="/free-resources.html" class="px-3 py-1.5 text-xs font-semibold text-[#8E692A] hover:bg-[#F5EFE2] rounded-lg transition-colors whitespace-nowrap">Free Resources</a>
+          <a href="/dashboard.html" class="px-3 py-1.5 text-xs font-bold bg-[#167A68] text-white rounded-lg whitespace-nowrap">Student Dashboard</a>
+          <button type="button" data-open-settings class="px-3 py-1.5 text-xs font-semibold text-[#172B3A] hover:text-[#167A68] hover:bg-white rounded-lg transition-colors cursor-pointer whitespace-nowrap">Settings</button>
         </div>
 
-        <!-- Right Side Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <button id="themeToggleBtn" aria-label="Toggle Dark and Light Theme"
-            class="theme-toggle-btn p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-2xs">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-          </button>
-
-          <button id="mobileMenuBtn" aria-label="Open Navigation Menu" aria-expanded="false"
-            class="xl:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 focus:outline-none transition-all cursor-pointer shadow-2xs">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-open-settings class="xl:hidden px-3 py-1.5 rounded-xl bg-[#EDF1EE] border border-[#DDE4DF] text-[#172B3A] text-xs font-bold cursor-pointer">Settings</button>
+          <button id="mobileMenuBtn" type="button" aria-label="Open Navigation Menu" aria-expanded="false"
+            class="xl:hidden p-2 rounded-xl border border-[#DDE4DF] bg-[#EDF1EE] text-[#172B3A] hover:text-[#167A68] transition-colors cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
@@ -183,58 +131,53 @@
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div id="mobileMenu"
-      class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/98 backdrop-blur-xl">
+    <div id="mobileMenu" class="hidden xl:hidden border-t border-[#DDE4DF] bg-white">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1.5">
-        <a href="/" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Home</a>
-        <a href="/zero-foundation.html" class="px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">Zero Foundation</a>
-        <a href="/practice-centre.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">ECS Practice Centre</a>
-        <a href="/exam.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Exam Engine</a>
-        <a href="/writing-lab.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Writing Lab</a>
-        <a href="/free-resources.html" class="px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-xl transition-colors">Free Resources</a>
-        <a href="/dashboard.html" class="px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl shadow-xs">Student Dashboard</a>
-        <button type="button" data-open-settings class="w-full text-left px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-500/20 mt-1 cursor-pointer">Settings</button>
+        <a href="/" class="px-4 py-2.5 text-sm font-semibold text-[#172B3A] hover:bg-[#EDF1EE] rounded-xl transition-colors">Home</a>
+        <a href="/zero-foundation.html" class="px-4 py-2.5 text-sm font-semibold text-[#172B3A] hover:bg-[#EDF1EE] rounded-xl transition-colors">Zero Foundation</a>
+        <a href="/practice-centre.html" class="px-4 py-2.5 text-sm font-semibold text-[#172B3A] hover:bg-[#EDF1EE] rounded-xl transition-colors">ECS Practice Centre</a>
+        <a href="/exam.html" class="px-4 py-2.5 text-sm font-semibold text-[#172B3A] hover:bg-[#EDF1EE] rounded-xl transition-colors">Exam Engine</a>
+        <a href="/writing-lab.html" class="px-4 py-2.5 text-sm font-semibold text-[#172B3A] hover:bg-[#EDF1EE] rounded-xl transition-colors">Writing Lab</a>
+        <a href="/free-resources.html" class="px-4 py-2.5 text-sm font-semibold text-[#8E692A] bg-[#F5EFE2] rounded-xl transition-colors">Free Resources</a>
+        <a href="/dashboard.html" class="px-4 py-2.5 text-sm font-bold text-white bg-[#167A68] rounded-xl">Student Dashboard</a>
+        <button type="button" data-open-settings class="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#167A68] bg-[#E8F3F0] rounded-xl border border-[#BFDAD2] mt-1 cursor-pointer">Settings</button>
       </div>
     </div>
   </nav>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8 relative z-10">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
 
-    <!-- PERSONALIZED WELCOME BANNER & STREAK / READINESS BADGES -->
-    <div
-      class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border border-indigo-700/50">
-      <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none">
-      </div>
-      <div class="relative z-10 space-y-2">
-        <span
-          class="text-xs font-bold uppercase tracking-widest text-indigo-300 bg-white/10 px-3 py-1 rounded-full backdrop-blur-sm border border-white/10">Personalized
-          Workspace</span>
-        <h1 id="userSpaceTitle" class="text-3xl sm:text-4xl font-black tracking-tight">Student's ICAP Learning Space
+    <!-- PERSONALIZED WELCOME BANNER & STREAK / BENCHMARK BADGES -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#DDE4DF] shadow-2xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div class="space-y-2">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-[#105B50] bg-[#E8F3F0] px-3 py-1 rounded-lg border border-[#BFDAD2]">
+          Personalized Workspace
+        </span>
+        <h1 id="userSpaceTitle" class="font-display-serif text-3xl sm:text-4xl font-black tracking-tight text-[#172B3A]">
+          Student's ICAP Learning Space
         </h1>
-        <p id="userGreeting" class="text-indigo-100 text-sm sm:text-base font-medium">Welcome back! Track your daily
-          study streak, practice scores, and diagnostic heatmaps.</p>
+        <p id="userGreeting" class="text-[#64727D] text-sm sm:text-base font-medium">
+          Welcome back! Track your daily study streak, practice scores, and diagnostic heatmaps.
+        </p>
       </div>
 
       <!-- BADGES CONTAINER -->
-      <div class="relative z-10 flex-shrink-0 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-        <!-- STREAK BADGE -->
-        <div
-          class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center flex items-center gap-4 shadow-lg flex-1 sm:flex-none">
-          <div class="text-3xl sm:text-4xl animate-bounce">🔥</div>
+      <div class="flex-shrink-0 flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+        <div class="bg-[#F5EFE2] border border-[#E3D1AE] rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 flex-1 sm:flex-none">
+          <div class="w-10 h-10 rounded-xl bg-white border border-[#E3D1AE] flex items-center justify-center text-xl shrink-0">🔥</div>
           <div class="text-left">
-            <span class="block text-xs uppercase font-bold tracking-wider text-indigo-200">Daily Study Streak</span>
-            <span id="streakDisplayBadge" class="text-xl sm:text-2xl font-black text-amber-300">0 Day Streak</span>
+            <span class="block text-[11px] uppercase font-bold tracking-wider text-[#8E692A]">Daily Study Streak</span>
+            <span id="streakDisplayBadge" class="text-xl font-black text-[#172B3A] tabular-nums">0 Day Streak</span>
           </div>
         </div>
 
-        <!-- PRACTICE ESTIMATE BADGE -->
-        <div
-          class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-center flex items-center gap-3 shadow-lg flex-1 sm:flex-none">
+        <div class="bg-[#E8F3F0] border border-[#BFDAD2] rounded-2xl p-4 sm:p-5 flex items-center gap-3 flex-1 sm:flex-none">
           <div class="text-left">
-            <span class="block text-xs uppercase font-bold tracking-wider text-indigo-200">Practice Benchmark</span>
-            <span id="readinessDisplayBadge"
-              class="text-sm sm:text-base font-black text-white flex items-center gap-1.5 mt-0.5">Building Baseline</span>
-            <span class="block text-[10px] text-indigo-200/80 mt-0.5">Practice estimate only</span>
+            <span class="block text-[11px] uppercase font-bold tracking-wider text-[#105B50]">Practice Benchmark</span>
+            <span id="readinessDisplayBadge" class="text-sm sm:text-base font-black text-[#172B3A] flex items-center gap-1.5 mt-0.5">
+              Building Baseline
+            </span>
+            <span class="block text-[10px] text-[#64727D] mt-0.5">Practice estimate only</span>
           </div>
         </div>
       </div>
@@ -242,101 +185,74 @@
 
     <!-- STATS OVERVIEW GRID -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <!-- Monthly Avg Score -->
-      <div
-        class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 shadow-sm space-y-3 backdrop-blur-md">
-        <div
-          class="flex justify-between items-center text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
+      <div class="bg-white rounded-2xl border border-[#DDE4DF] p-5 shadow-2xs space-y-3">
+        <div class="flex justify-between items-center text-[#64727D] text-xs font-bold uppercase tracking-wider">
           <span>Monthly Average</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#167A68]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
           </svg>
         </div>
         <div class="flex items-baseline justify-between">
-          <span id="monthlyAvgDisplay" class="text-3xl font-black text-slate-900 dark:text-white">0%</span>
-          <span id="monthlyStatusBadge"
-            class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">No Practice Yet</span>
+          <span id="monthlyAvgDisplay" class="text-3xl font-black text-[#172B3A] tabular-nums">0%</span>
+          <span id="monthlyStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EDF1EE] text-[#64727D] border border-[#DDE4DF]">No Practice Yet</span>
         </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-          <div id="monthlyProgressBar" class="bg-indigo-600 dark:bg-indigo-500 h-full progress-bar" style="width: 0%">
-          </div>
+        <div class="w-full bg-[#EDF1EE] h-2.5 rounded-full overflow-hidden">
+          <div id="monthlyProgressBar" class="bg-[#167A68] h-full progress-bar" style="width: 0%"></div>
         </div>
-        <p id="avgBreakdownDisplay" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Exam Avg: — • Drill Avg: —</p>
+        <p id="avgBreakdownDisplay" class="text-[11px] text-[#64727D] font-medium">Exam Avg: — • Drill Avg: —</p>
       </div>
 
-      <!-- Total Tests Completed -->
-      <div
-        class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 shadow-sm space-y-3 backdrop-blur-md">
-        <div
-          class="flex justify-between items-center text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
+      <div class="bg-white rounded-2xl border border-[#DDE4DF] p-5 shadow-2xs space-y-3">
+        <div class="flex justify-between items-center text-[#64727D] text-xs font-bold uppercase tracking-wider">
           <span>Tests Completed</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-500" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#15803D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
-        <span id="totalTestsDisplay" class="text-3xl font-black text-slate-900 dark:text-white block">0</span>
-        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Exams & writing lab submissions</p>
+        <span id="totalTestsDisplay" class="text-3xl font-black text-[#172B3A] block tabular-nums">0</span>
+        <p class="text-xs text-[#64727D] font-medium">Exams, drills &amp; evaluated writing</p>
       </div>
 
-      <!-- Questions Attempted -->
-      <div
-        class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 shadow-sm space-y-3 backdrop-blur-md">
-        <div
-          class="flex justify-between items-center text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
+      <div class="bg-white rounded-2xl border border-[#DDE4DF] p-5 shadow-2xs space-y-3">
+        <div class="flex justify-between items-center text-[#64727D] text-xs font-bold uppercase tracking-wider">
           <span>Questions Attempted</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#167A68]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
-        <span id="totalQuestionsDisplay" class="text-3xl font-black text-slate-900 dark:text-white block">0</span>
-        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">MCQs & interactive exercises</p>
+        <span id="totalQuestionsDisplay" class="text-3xl font-black text-[#172B3A] block tabular-nums">0</span>
+        <p class="text-xs text-[#64727D] font-medium">MCQs &amp; interactive exercises</p>
       </div>
 
-      <!-- Estimated Practice Time -->
-      <div
-        class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 shadow-sm space-y-3 backdrop-blur-md">
-        <div
-          class="flex justify-between items-center text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
+      <div class="bg-white rounded-2xl border border-[#DDE4DF] p-5 shadow-2xs space-y-3">
+        <div class="flex justify-between items-center text-[#64727D] text-xs font-bold uppercase tracking-wider">
           <span>Practice Time</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-500" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#B58A43]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
-        <span id="practiceTimeDisplay" class="text-3xl font-black text-slate-900 dark:text-white block">0 min</span>
-        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Active engagement time</p>
+        <span id="practiceTimeDisplay" class="text-3xl font-black text-[#172B3A] block tabular-nums">0 min</span>
+        <p class="text-xs text-[#64727D] font-medium">Active engagement time</p>
       </div>
     </div>
 
     <!-- QUICK ACTION LAUNCHPAD STRIP -->
-    <div
-      class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-md">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse"></span>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Quick Practice
-          Launchpad:</span>
+        <span class="w-2 h-2 rounded-full bg-[#167A68]"></span>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#172B3A]">Quick Practice Launchpad:</span>
       </div>
-      <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-        <a href="/practice-centre.html#quick"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-2xs">
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <a href="/practice-centre.html#quick" class="flex-1 sm:flex-none inline-flex items-center justify-center bg-[#167A68] hover:bg-[#105B50] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors">
           Launch 5-Min Quick Drill
         </a>
-        <a href="/exam.html"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-2xs">
+        <a href="/exam.html" class="flex-1 sm:flex-none inline-flex items-center justify-center bg-[#172B3A] hover:bg-[#0F1E2A] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors">
           110-Min Mock Exam
         </a>
-        <a href="/writing-lab.html"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-2xs">
-          Submit Email for Review
+        <a href="/writing-lab.html" class="flex-1 sm:flex-none inline-flex items-center justify-center bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] border border-[#DDE4DF] font-bold px-4 py-2.5 rounded-xl text-xs transition-colors">
+          AI Writing Lab
         </a>
-        <a href="/zero-foundation.html"
-          class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-2xs">
+        <a href="/zero-foundation.html" class="flex-1 sm:flex-none inline-flex items-center justify-center bg-[#F5EFE2] hover:bg-[#EFE3C8] text-[#8E692A] border border-[#E3D1AE] font-bold px-4 py-2.5 rounded-xl text-xs transition-colors">
           Zero Foundation Vocab
         </a>
       </div>
@@ -344,67 +260,59 @@
 
     <!-- MISTAKE NOTEBOOK & SPACED REVISION SUMMARY STRIP -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div class="bg-white dark:bg-slate-900/70 rounded-2xl border border-amber-200 dark:border-amber-800/60 p-5 shadow-xs flex items-center justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-[#FDE68A] p-5 shadow-2xs flex items-center justify-between gap-4">
         <div class="space-y-1">
-          <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">Error Correction Loop</span>
-          <h3 class="text-base font-black text-slate-900 dark:text-white">Mistake Notebook</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Active unresolved errors: <strong id="mistakeCountSummary" class="text-amber-600 dark:text-amber-400">0</strong></p>
+          <span class="text-[10px] font-black uppercase tracking-wider text-[#B45309]">Error Correction Loop</span>
+          <h3 class="text-base font-black text-[#172B3A]">Mistake Notebook</h3>
+          <p class="text-xs text-[#64727D]">Active unresolved errors: <strong id="mistakeCountSummary" class="text-[#B45309] tabular-nums">0</strong></p>
         </div>
-        <a href="/practice-centre.html#mistakes" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold whitespace-nowrap transition-colors shadow-xs">
+        <a href="/practice-centre.html#mistakes" class="px-4 py-2.5 rounded-xl bg-[#B58A43] hover:bg-[#8E692A] text-white text-xs font-bold whitespace-nowrap transition-colors">
           Review Mistakes →
         </a>
       </div>
 
-      <div class="bg-white dark:bg-slate-900/70 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 p-5 shadow-xs flex items-center justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-[#BFDAD2] p-5 shadow-2xs flex items-center justify-between gap-4">
         <div class="space-y-1">
-          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Spaced Recall (SM-2)</span>
-          <h3 class="text-base font-black text-slate-900 dark:text-white">Spaced Revision Queue</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Cards due today: <strong id="revisionDueSummary" class="text-emerald-600 dark:text-emerald-400">0</strong></p>
+          <span class="text-[10px] font-black uppercase tracking-wider text-[#105B50]">Spaced Recall (SM-2)</span>
+          <h3 class="text-base font-black text-[#172B3A]">Spaced Revision Queue</h3>
+          <p class="text-xs text-[#64727D]">Cards due today: <strong id="revisionDueSummary" class="text-[#167A68] tabular-nums">0</strong></p>
         </div>
-        <a href="/practice-centre.html#revision" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap transition-colors shadow-xs">
+        <a href="/practice-centre.html#revision" class="px-4 py-2.5 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-xs font-bold whitespace-nowrap transition-colors">
           Start Revision →
         </a>
       </div>
     </div>
 
-    <!-- 🏆 ACHIEVEMENTS & UNLOCKABLE DIGITAL BADGES SECTION -->
-    <section id="achievements-section"
-      class="bg-white dark:bg-slate-900/70 rounded-3xl border border-slate-200 dark:border-slate-800/80 p-6 sm:p-8 shadow-md hover:shadow-lg transition-all backdrop-blur-md space-y-6 relative overflow-hidden">
-      
-      <!-- Subtle Ambient Badge Glows -->
-      <div class="absolute -top-12 -right-12 w-64 h-64 bg-amber-500/10 dark:bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-12 -left-12 w-64 h-64 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
-
-      <!-- Header & Rank Level Indicator -->
-      <div class="border-b border-slate-100 dark:border-slate-800 pb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+    <!-- ACHIEVEMENTS & UNLOCKABLE DIGITAL BADGES SECTION -->
+    <section id="achievements-section" class="bg-white rounded-3xl border border-[#DDE4DF] p-6 sm:p-8 shadow-2xs space-y-6">
+      <div class="border-b border-[#DDE4DF] pb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="space-y-1.5 max-w-2xl">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/80 px-3 py-1 rounded-full border border-amber-200 dark:border-amber-800/80">
-              <span>🏆</span>
-              <span>Milestone Rewards</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#8E692A] bg-[#F5EFE2] px-3 py-1 rounded-lg border border-[#E3D1AE]">
+              Milestone Rewards
             </span>
-            <span id="rankBadgePill" class="text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-xs">
-              🎖️ Rank: Novice Scholar
+            <span id="rankBadgePill" class="text-xs font-black px-3 py-1 rounded-full bg-[#167A68] text-white">
+              Rank: Novice Scholar
             </span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Achievements & Digital Badges
+          <h2 class="font-display-serif text-2xl sm:text-3xl font-black text-[#172B3A] tracking-tight">
+            Achievements &amp; Digital Badges
           </h2>
-          <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
-            Unlock prestige credentials for hitting daily study streaks, mastering vocabulary words, and proving ICAP exam competency.
+          <p class="text-[#64727D] text-xs sm:text-sm leading-relaxed">
+            Unlock milestone credentials for maintaining daily study streaks, mastering vocabulary cards, and completing practice exams.
           </p>
         </div>
 
         <!-- Overall Badge Progress Gauge -->
-        <div class="bg-slate-50 dark:bg-slate-950/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-800/80 flex flex-col gap-2 min-w-[260px] lg:min-w-[280px]">
+        <div class="bg-[#F5F6F2] p-4 rounded-2xl border border-[#DDE4DF] flex flex-col gap-2 min-w-[260px] lg:min-w-[280px]">
           <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-slate-600 dark:text-slate-300">Badges Unlocked:</span>
-            <span id="badgeProgressCount" class="text-indigo-600 dark:text-indigo-400 font-extrabold">0 of 13 (0%)</span>
+            <span class="text-[#64727D]">Badges Unlocked:</span>
+            <span id="badgeProgressCount" class="text-[#167A68] font-extrabold tabular-nums">0 of 13 (0%)</span>
           </div>
-          <div class="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-            <div id="badgeOverallProgressBar" class="bg-gradient-to-r from-amber-500 via-indigo-500 to-emerald-500 h-full progress-bar rounded-full" style="width: 0%"></div>
+          <div class="w-full bg-[#DDE4DF] h-2.5 rounded-full overflow-hidden">
+            <div id="badgeOverallProgressBar" class="bg-[#167A68] h-full progress-bar rounded-full" style="width: 0%"></div>
           </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex items-center justify-between text-[11px] text-[#64727D]">
             <span id="wordsMasteredCounter">💎 0 Words Mastered</span>
             <span id="streakDaysCounter">🔥 0 Days Streak</span>
           </div>
@@ -412,110 +320,88 @@
       </div>
 
       <!-- Filter Controls & Search -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 relative z-10">
-        <!-- Category Filter Tabs -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold" id="achievementFilterTabs">
-          <button type="button" data-filter="all" class="badge-tab active px-3.5 py-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-xs transition-all cursor-pointer whitespace-nowrap">
-            🌟 All Badges (<span id="tabCountAll">13</span>)
+          <button type="button" data-filter="all" class="badge-tab active px-3.5 py-2 rounded-xl border border-[#167A68] bg-[#167A68] text-white transition-colors cursor-pointer whitespace-nowrap">
+            All Badges (<span id="tabCountAll">13</span>)
           </button>
-          <button type="button" data-filter="unlocked" class="badge-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer whitespace-nowrap">
-            🔓 Unlocked (<span id="tabCountUnlocked">0</span>)
+          <button type="button" data-filter="unlocked" class="badge-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+            Unlocked (<span id="tabCountUnlocked">0</span>)
           </button>
-          <button type="button" data-filter="in_progress" class="badge-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer whitespace-nowrap">
-            ⏳ In Progress (<span id="tabCountInProgress">13</span>)
+          <button type="button" data-filter="in_progress" class="badge-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+            In Progress (<span id="tabCountInProgress">13</span>)
           </button>
-          <button type="button" data-filter="streak" class="badge-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer whitespace-nowrap">
-            🔥 Streaks (<span id="tabCountStreak">4</span>)
+          <button type="button" data-filter="streak" class="badge-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+            Streaks (<span id="tabCountStreak">4</span>)
           </button>
-          <button type="button" data-filter="vocab" class="badge-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer whitespace-nowrap">
-            💎 Vocab (<span id="tabCountVocab">3</span>)
+          <button type="button" data-filter="vocab" class="badge-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+            Vocab (<span id="tabCountVocab">3</span>)
           </button>
-          <button type="button" data-filter="exam" class="badge-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer whitespace-nowrap">
-            🎯 Exams & Skills (<span id="tabCountExam">6</span>)
+          <button type="button" data-filter="exam" class="badge-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+            Exams &amp; Skills (<span id="tabCountExam">6</span>)
           </button>
         </div>
 
-        <!-- Search & Word Increment Shortcut -->
         <div class="flex items-center gap-2 shrink-0">
           <div class="relative w-full sm:w-56">
             <input id="achievementSearchInput" type="text" placeholder="Search badges..."
-              class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="w-full bg-[#F5F6F2] border border-[#DDE4DF] rounded-xl px-3.5 py-2 text-xs text-[#172B3A] placeholder-[#64727D] focus:outline-none focus:ring-2 focus:ring-[#167A68]" />
           </div>
           <a href="/practice-centre.html#revision"
-            class="px-3 py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 border border-indigo-200 dark:border-indigo-800 rounded-xl transition-all whitespace-nowrap flex items-center gap-1">
-            <span>Review Due Cards →</span>
+            class="px-3 py-2 text-xs font-bold text-[#105B50] bg-[#E8F3F0] hover:bg-[#D5EAE4] border border-[#BFDAD2] rounded-xl transition-colors whitespace-nowrap">
+            Review Due Cards →
           </a>
         </div>
       </div>
 
-      <!-- BADGES CARDS GRID -->
-      <div id="achievementsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 relative z-10">
-        <!-- Dynamically rendered via dashboard.js -->
-      </div>
+      <div id="achievementsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
     </section>
 
     <!-- MAIN TWO COLUMN CONTENT -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-      <!-- Left Column: Heatmap & History Table & System Settings -->
+      <!-- Left Column: Heatmap, Saved Bank, History, Settings -->
       <div class="lg:col-span-7 space-y-8">
 
         <!-- 1. Weak Point Diagnostic Heatmap -->
-        <section
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 hover:shadow-md transition-all backdrop-blur-md">
-          <div class="mb-6 border-b border-slate-100 dark:border-slate-800 pb-4 flex justify-between items-center">
-            <div>
-              <h2 class="text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600 dark:text-indigo-400" fill="none"
-                  viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                Diagnostic Heatmap
-              </h2>
-              <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Performance across key ICAP grammatical and
-                writing criteria.</p>
-            </div>
+        <section class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8">
+          <div class="mb-6 border-b border-[#DDE4DF] pb-4">
+            <h2 class="font-display-serif text-xl font-bold flex items-center gap-2 text-[#172B3A]">
+              Diagnostic Heatmap
+            </h2>
+            <p class="text-[#64727D] text-sm mt-1">Performance across key ICAP grammatical, reading, and writing criteria.</p>
           </div>
-
-          <div id="heatmapContainer" class="space-y-6">
-            <!-- Dynamic progress bars injected here -->
-          </div>
+          <div id="heatmapContainer" class="space-y-6"></div>
         </section>
 
         <!-- 2. Saved Items & Revision Bank Section -->
-        <section id="saved-section"
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 hover:shadow-md transition-all backdrop-blur-md space-y-6">
-          <div class="border-b border-slate-100 dark:border-slate-800 pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section id="saved-section" class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8 space-y-6">
+          <div class="border-b border-[#DDE4DF] pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-2.5 py-1 rounded-full border border-amber-200 dark:border-amber-800">
-                  ⭐ Local Bookmark Storage
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#8E692A] bg-[#F5EFE2] px-2.5 py-1 rounded-lg border border-[#E3D1AE]">
+                  Local Bookmark Storage
                 </span>
-                <span id="savedTotalBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                <span id="savedTotalBadge" class="text-xs font-black px-2.5 py-1 rounded-full bg-[#EDF1EE] text-[#172B3A] tabular-nums">
                   0 Items Saved
                 </span>
               </div>
-              <h2 class="text-2xl font-black flex items-center gap-2 text-slate-900 dark:text-white mt-1.5">
-                Saved Items & Revision Bank
+              <h2 class="font-display-serif text-2xl font-black text-[#172B3A] mt-1.5">
+                Saved Items &amp; Revision Bank
               </h2>
-              <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Revise all vocabulary words, natural spoken expressions, grammar fixes, and reading stories you bookmarked during practice.
+              <p class="text-[#64727D] text-sm mt-1">
+                Revise vocabulary words, spoken expressions, grammar fixes, and reading stories bookmarked during practice.
               </p>
             </div>
 
-            <!-- Export / Clear Action Buttons -->
             <div class="flex items-center gap-2 flex-wrap self-start md:self-center">
               <button id="exportSavedNotesBtn" type="button"
-                class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-2xs">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
+                class="inline-flex items-center gap-1.5 text-xs font-bold bg-[#E8F3F0] hover:bg-[#D5EAE4] text-[#105B50] border border-[#BFDAD2] px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
                 <span>Export Revision Sheet</span>
               </button>
               <button id="clearAllSavedBtn" type="button"
-                class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer">
-                <span>🗑️ Clear Bank</span>
+                class="inline-flex items-center gap-1 text-xs font-bold text-[#64727D] hover:text-[#B91C1C] px-3 py-2 rounded-xl hover:bg-[#FEE2E2] border border-[#DDE4DF] transition-colors cursor-pointer">
+                <span>Clear Bank</span>
               </button>
             </div>
           </div>
@@ -523,56 +409,48 @@
           <!-- Filter Tabs & Search Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold" id="savedFilterTabs">
-              <button type="button" data-filter="all" class="saved-tab active px-3.5 py-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-xs transition-all cursor-pointer">
+              <button type="button" data-filter="all" class="saved-tab active px-3.5 py-2 rounded-xl border border-[#167A68] bg-[#167A68] text-white transition-colors cursor-pointer whitespace-nowrap">
                 All (<span id="savedTabCountAll">0</span>)
               </button>
-              <button type="button" data-filter="vocab" class="saved-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer">
-                📚 Vocab (<span id="savedTabCountVocab">0</span>)
+              <button type="button" data-filter="vocab" class="saved-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+                Vocab (<span id="savedTabCountVocab">0</span>)
               </button>
-              <button type="button" data-filter="phrase" class="saved-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer">
-                🗣️ Expressions (<span id="savedTabCountPhrase">0</span>)
+              <button type="button" data-filter="phrase" class="saved-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+                Expressions (<span id="savedTabCountPhrase">0</span>)
               </button>
-              <button type="button" data-filter="error" class="saved-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer">
-                💡 Fixes (<span id="savedTabCountError">0</span>)
+              <button type="button" data-filter="error" class="saved-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+                Fixes (<span id="savedTabCountError">0</span>)
               </button>
-              <button type="button" data-filter="story" class="saved-tab px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition-all cursor-pointer">
-                📖 Stories (<span id="savedTabCountStory">0</span>)
+              <button type="button" data-filter="story" class="saved-tab px-3.5 py-2 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-[#172B3A] hover:border-[#167A68] transition-colors cursor-pointer whitespace-nowrap">
+                Stories (<span id="savedTabCountStory">0</span>)
               </button>
             </div>
 
             <div class="relative w-full sm:w-64 shrink-0">
               <input id="savedSearchInput" type="text" placeholder="Search saved items..."
-                class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                class="w-full bg-[#F5F6F2] border border-[#DDE4DF] rounded-xl px-3.5 py-2 text-xs text-[#172B3A] placeholder-[#64727D] focus:outline-none focus:ring-2 focus:ring-[#167A68]" />
             </div>
           </div>
 
-          <!-- Saved Items Grid -->
-          <div id="savedItemsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Dynamically populated via JS -->
-          </div>
+          <div id="savedItemsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- 3. Recent Test Records & History Table -->
-        <section
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 hover:shadow-md transition-all backdrop-blur-md">
-          <div class="mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <h2 class="text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600 dark:text-indigo-400" fill="none"
-                viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Test History & Evaluations
-            </h2>
-            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Last 10 completed practice exams and writing lab
-              evaluations.</p>
+        <section class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8">
+          <div class="mb-6 border-b border-[#DDE4DF] pb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display-serif text-xl font-bold text-[#172B3A]">Test History &amp; Evaluations</h2>
+              <p class="text-[#64727D] text-sm mt-1">Last 10 completed practice exams, drills, and writing evaluations.</p>
+            </div>
+            <span id="writingHistorySummaryBadge" class="text-xs font-bold px-3 py-1 rounded-lg bg-[#EDF1EE] text-[#172B3A] border border-[#DDE4DF] tabular-nums">
+              0 Writing Submissions
+            </span>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr
-                  class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60">
+                <tr class="text-xs font-bold uppercase tracking-wider text-[#64727D] border-b border-[#DDE4DF] bg-[#F5F6F2]">
                   <th class="py-3 px-4">Date</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Section</th>
@@ -580,56 +458,35 @@
                   <th class="py-3 px-4 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody id="testHistoryTableBody"
-                class="divide-y divide-slate-100 dark:divide-slate-800/60 text-sm font-medium">
-                <!-- Injected via JS -->
-              </tbody>
+              <tbody id="testHistoryTableBody" class="divide-y divide-[#DDE4DF] text-sm font-medium"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- Creator Profile & WhatsApp Contact Card -->
-        <section
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 hover:shadow-md transition-all backdrop-blur-md space-y-6">
+        <!-- Creator Profile & Contact Card -->
+        <section class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8 space-y-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="space-y-3">
-              <span
-                class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/60">
-                DEVELOPER & FOUNDER
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#105B50] bg-[#E8F3F0] px-3 py-1 rounded-lg border border-[#BFDAD2]">
+                Developer &amp; Founder
               </span>
-              <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-                Built for ICAP CA Students by Waleed Tanveer
-              </h2>
-              <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed max-w-2xl">
-                Engi was created to help CA students master business English, grammar, and exam communication skills
-                from scratch. If you have questions, need guidance, or spot any bugs/errors on the platform, feel free
-                to reach out directly!
+              <h2 class="text-xl font-bold text-[#172B3A]">Built for ICAP CA Students by Waleed Tanveer</h2>
+              <p class="text-[#64727D] text-sm leading-relaxed max-w-2xl">
+                Engi was created to help CA students master business English, grammar, and exam communication skills from scratch. If you have questions or spot any issues, reach out directly.
               </p>
 
-              <!-- Highlights -->
-              <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-700 dark:text-slate-200 pt-1">
-                <span
-                  class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                  💬 Direct Student Support
-                </span>
-                <span
-                  class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                  🐛 Report Errors & Feedback
-                </span>
-                <span
-                  class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
-                  💡 Feature Requests & Suggestions
-                </span>
+              <div class="flex flex-wrap gap-2.5 text-xs font-semibold text-[#172B3A] pt-1">
+                <span class="bg-[#F5F6F2] px-3 py-1.5 rounded-lg border border-[#DDE4DF]">Direct Student Support</span>
+                <span class="bg-[#F5F6F2] px-3 py-1.5 rounded-lg border border-[#DDE4DF]">Report Errors &amp; Feedback</span>
+                <span class="bg-[#F5F6F2] px-3 py-1.5 rounded-lg border border-[#DDE4DF]">Feature Suggestions</span>
               </div>
             </div>
 
-            <!-- CTA Button -->
             <div class="flex-shrink-0 self-start md:self-center">
               <a href="https://wa.me/923256146706" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-all duration-200 shadow-md hover:shadow-lg shadow-emerald-900/20">
+                class="inline-flex items-center justify-center gap-2.5 bg-[#167A68] hover:bg-[#105B50] text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-colors">
                 <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                  <path
-                    d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                 </svg>
                 Chat on WhatsApp
               </a>
@@ -637,55 +494,42 @@
           </div>
         </section>
 
-        <!-- 3. System Data & API Key Manager -->
-        <section
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 hover:shadow-md transition-all backdrop-blur-md">
-          <div class="mb-6 border-b border-slate-100 dark:border-slate-800 pb-4 flex justify-between items-center">
-            <h2 class="text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-600 dark:text-slate-400" fill="none"
-                viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              System & Account Controls
-            </h2>
+        <!-- 4. System Data & API Key Manager -->
+        <section class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8">
+          <div class="mb-6 border-b border-[#DDE4DF] pb-4 flex justify-between items-center gap-3 flex-wrap">
+            <h2 class="text-xl font-bold text-[#172B3A]">System &amp; Account Controls</h2>
             <button type="button" data-open-settings
-              class="text-xs font-bold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800/60 transition-colors cursor-pointer">
+              class="text-xs font-bold text-[#105B50] bg-[#E8F3F0] hover:bg-[#D5EAE4] px-3 py-1.5 rounded-lg border border-[#BFDAD2] transition-colors cursor-pointer">
               Edit Account &amp; AI Key
             </button>
           </div>
 
           <div class="space-y-4">
-            <!-- Export & Restore JSON Bundle -->
-            <div class="bg-slate-50 dark:bg-slate-950/60 p-5 border border-slate-200 dark:border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-[#F5F6F2] p-5 border border-[#DDE4DF] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 class="font-bold text-slate-900 dark:text-white text-sm">Backup &amp; Restore Progress (JSON)</h3>
-                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Export saved words, mistake notebook, SRS schedules, and practice logs or restore from a backup file.</p>
+                <h3 class="font-bold text-[#172B3A] text-sm">Backup &amp; Restore Progress (JSON)</h3>
+                <p class="text-[#64727D] text-xs mt-1">Export saved words, mistake notebook, SRS schedules, and practice logs or restore from a backup file.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button id="exportBundleBtn" type="button"
-                  class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors text-xs cursor-pointer shadow-xs">
+                  class="bg-[#167A68] hover:bg-[#105B50] text-white font-semibold py-2 px-4 rounded-lg transition-colors text-xs cursor-pointer">
                   Export Backup
                 </button>
                 <label for="importBundleInput"
-                  class="bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold py-2 px-4 rounded-lg transition-colors text-xs cursor-pointer">
+                  class="bg-white hover:bg-[#EDF1EE] text-[#172B3A] border border-[#DDE4DF] font-semibold py-2 px-4 rounded-lg transition-colors text-xs cursor-pointer">
                   Restore JSON
                 </label>
                 <input id="importBundleInput" type="file" accept=".json,application/json" class="hidden" />
               </div>
             </div>
 
-            <div
-              class="bg-red-50 dark:bg-red-950/40 p-5 border border-red-200 dark:border-red-800/50 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-[#FEE2E2] p-5 border border-[#FECACA] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 class="font-bold text-red-800 dark:text-red-300 text-sm">Reset Student Progress &amp; History</h3>
-                <p class="text-red-600 dark:text-red-400 text-xs mt-1">Permanently clear your study streak, test scores,
-                  and diagnostic heatmaps.</p>
+                <h3 class="font-bold text-[#B91C1C] text-sm">Reset Student Progress &amp; History</h3>
+                <p class="text-[#B91C1C] text-xs mt-1">Permanently clear your study streak, test scores, and diagnostic heatmaps.</p>
               </div>
               <button id="resetDataBtn" type="button"
-                class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors text-sm whitespace-nowrap shadow-sm focus:ring-4 focus:ring-red-100 cursor-pointer">
+                class="bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold py-2 px-6 rounded-lg transition-colors text-sm whitespace-nowrap cursor-pointer">
                 Clear All Data
               </button>
             </div>
@@ -695,98 +539,53 @@
 
       <!-- Right Column: Priority Action & Flashcard Engine -->
       <div class="lg:col-span-5 space-y-8">
-
-        <!-- Priority Target Widget -->
-        <section id="priorityActionWidget"
-          class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/60 dark:to-purple-950/60 rounded-2xl border border-indigo-100 dark:border-indigo-800/60 p-6 shadow-sm backdrop-blur-md">
+        <section id="priorityActionWidget" class="bg-[#E8F3F0] rounded-2xl border border-[#BFDAD2] p-6 shadow-2xs">
           <div class="flex items-center gap-2 mb-3">
-            <span class="text-lg">⚡</span>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Priority Action Area</h2>
+            <h2 class="text-base font-bold text-[#105B50]">Priority Action Area</h2>
           </div>
-          <div id="priorityContent" class="space-y-3">
-            <!-- Dynamic Priority Content Injected via JS -->
-          </div>
+          <div id="priorityContent" class="space-y-3"></div>
         </section>
 
         <!-- Business Vocab Flashcards -->
-        <section
-          class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm p-6 md:p-8 flex flex-col hover:shadow-md transition-all backdrop-blur-md">
-          <div class="mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
-            <h2 class="text-xl font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600 dark:text-emerald-400" fill="none"
-                viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              Business Vocab Flashcards
-            </h2>
-            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Master key ICAP accounting collocations. Click
-              the card to flip.</p>
+        <section class="bg-white rounded-2xl border border-[#DDE4DF] shadow-2xs p-6 md:p-8 flex flex-col">
+          <div class="mb-6 border-b border-[#DDE4DF] pb-4">
+            <h2 class="font-display-serif text-xl font-bold text-[#172B3A]">Business Vocab Flashcards</h2>
+            <p class="text-[#64727D] text-sm mt-1">Master key ICAP accounting collocations. Click the card to flip.</p>
           </div>
 
-          <!-- Interactive Flashcard -->
           <div class="flex-grow flex flex-col justify-center perspective-1000 w-full mb-8 relative">
-            <div id="flashcard"
-              class="w-full h-80 relative transform-style-3d cursor-pointer shadow-lg hover:shadow-xl transition-shadow rounded-2xl group">
-
+            <div id="flashcard" class="w-full h-80 relative transform-style-3d cursor-pointer shadow-xs hover:shadow-md transition-shadow rounded-2xl">
               <!-- Front of Card -->
-              <div
-                class="absolute inset-0 w-full h-full bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-2xl backface-hidden flex flex-col items-center justify-center p-8 text-center border border-indigo-400">
-                <span class="absolute top-4 right-4 text-white/50">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M13 5l7 7-7 7M5 5l7 7-7 7" />
-                  </svg>
-                </span>
-                <h3 id="cardPhrase" class="text-3xl font-extrabold tracking-tight mb-4 drop-shadow-md">Mitigate Risk
-                </h3>
-                <p id="cardPronunciation" class="text-blue-100 font-mono text-lg bg-black/20 px-4 py-1.5 rounded-full">
-                  /ˈmɪtɪɡeɪt rɪsk/</p>
+              <div class="absolute inset-0 w-full h-full bg-[#167A68] text-white rounded-2xl backface-hidden flex flex-col items-center justify-center p-8 text-center border border-[#105B50]">
+                <span class="absolute top-4 right-4 text-white/70 text-xs font-bold uppercase tracking-wider">Flip</span>
+                <h3 id="cardPhrase" class="font-display-serif text-3xl font-black tracking-tight mb-4">Mitigate Risk</h3>
+                <p id="cardPronunciation" class="text-white font-mono text-base bg-black/20 px-4 py-1.5 rounded-full">/ˈmɪtɪɡeɪt rɪsk/</p>
               </div>
 
               <!-- Back of Card -->
-              <div
-                class="absolute inset-0 w-full h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl backface-hidden rotate-y-180 flex flex-col items-center justify-center p-8 text-center border-2 border-indigo-100 dark:border-indigo-900/60 overflow-y-auto">
-                <span class="absolute top-4 right-4 text-slate-300 dark:text-slate-600">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                </span>
+              <div class="absolute inset-0 w-full h-full bg-white text-[#172B3A] rounded-2xl backface-hidden rotate-y-180 flex flex-col items-center justify-center p-8 text-center border-2 border-[#DDE4DF] overflow-y-auto">
+                <h4 class="text-xs font-bold text-[#167A68] uppercase tracking-widest mb-2">Definition</h4>
+                <p id="cardDefinition" class="font-medium text-[#172B3A] mb-6 px-4">To reduce the severity, seriousness, or painfulness of something.</p>
 
-                <h4 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2">
-                  Definition</h4>
-                <p id="cardDefinition" class="font-medium text-slate-800 dark:text-slate-200 mb-6 px-4">To reduce the
-                  severity, seriousness, or painfulness of something.</p>
+                <h4 class="text-xs font-bold text-[#167A68] uppercase tracking-widest mb-2">Example</h4>
+                <p id="cardExample" class="text-sm text-[#64727D] italic bg-[#F5F6F2] p-4 rounded-xl border border-[#DDE4DF] w-full mb-6">
+                  "The auditor recommended new internal controls to mitigate risk."
+                </p>
 
-                <h4 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-2">
-                  Example</h4>
-                <p id="cardExample"
-                  class="text-sm text-slate-600 dark:text-slate-300 italic bg-slate-50 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 w-full mb-6">
-                  "The auditor recommended new internal controls to mitigate risk."</p>
-
-                <h4 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">Urdu
-                  Meaning</h4>
-                <p id="cardUrdu"
-                  class="font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-5 py-2 rounded-xl border border-emerald-100 dark:border-emerald-800/60">
-                  Khatray ko kam karna</p>
+                <h4 class="text-xs font-bold text-[#15803D] uppercase tracking-widest mb-2">Urdu Meaning</h4>
+                <p id="cardUrdu" class="font-bold text-[#15803D] bg-[#DCFCE7] px-5 py-2 rounded-xl border border-[#BBF7D0]">Khatray ko kam karna</p>
               </div>
             </div>
           </div>
 
-          <!-- Controls -->
           <div class="flex items-center justify-between mt-auto">
-            <button id="prevCardBtn"
-              class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-5 py-2.5 rounded-lg font-bold transition-colors border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-slate-100">
+            <button id="prevCardBtn" type="button"
+              class="bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] px-5 py-2.5 rounded-lg font-bold transition-colors border border-[#DDE4DF] cursor-pointer">
               &larr; Previous
             </button>
-            <span id="cardCounter"
-              class="text-sm font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700">1
-              / 5</span>
-            <button id="nextCardBtn"
-              class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-5 py-2.5 rounded-lg font-bold transition-colors border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-slate-100">
+            <span id="cardCounter" class="text-sm font-bold text-[#64727D] bg-[#F5F6F2] px-3 py-1 rounded-full border border-[#DDE4DF] tabular-nums">1 / 5</span>
+            <button id="nextCardBtn" type="button"
+              class="bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] px-5 py-2.5 rounded-lg font-bold transition-colors border border-[#DDE4DF] cursor-pointer">
               Next &rarr;
             </button>
           </div>
@@ -795,112 +594,84 @@
     </div>
   </main>
 
-  <!-- ACHIEVEMENT DETAILS & DIGITAL BADGE CERTIFICATE MODAL -->
-  <div id="achievementModal"
-    class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-    <div
-      class="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden my-8 space-y-6">
-      
-      <!-- Top Decorative Glow Orb -->
-      <div id="modalGlowOrb" class="absolute -top-16 -right-16 w-56 h-56 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      <!-- Close Button -->
+  <!-- ACHIEVEMENT DETAILS & DIGITAL BADGE MODAL -->
+  <div id="achievementModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-[#DDE4DF] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative my-8 space-y-6">
       <button id="closeAchievementModalBtn" type="button" aria-label="Close Modal"
-        class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white bg-slate-100 dark:bg-slate-800/80 transition-colors cursor-pointer z-10">
+        class="absolute top-5 right-5 p-2 rounded-xl text-[#64727D] hover:text-[#172B3A] bg-[#EDF1EE] transition-colors cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
 
-      <!-- Digital Badge Emblem Display -->
-      <div class="text-center space-y-3 pt-2 relative z-10">
+      <div class="text-center space-y-3 pt-2">
         <div id="modalBadgeIconContainer"
-          class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-amber-500/20 via-indigo-500/20 to-purple-500/20 border-2 border-amber-400 flex items-center justify-center text-5xl shadow-xl shadow-amber-500/10">
+          class="w-24 h-24 mx-auto rounded-3xl bg-[#F5EFE2] border-2 border-[#E3D1AE] flex items-center justify-center text-5xl">
           <span id="modalBadgeIcon">🏆</span>
         </div>
         <div>
-          <span id="modalBadgeRarity"
-            class="text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+          <span id="modalBadgeRarity" class="text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#F5EFE2] text-[#8E692A] border border-[#E3D1AE]">
             Gold Milestone
           </span>
-          <h3 id="modalBadgeTitle" class="text-2xl font-black text-slate-900 dark:text-white mt-2">
-            7-Day Streak Achiever
-          </h3>
-          <p id="modalBadgeDescription" class="text-slate-600 dark:text-slate-300 text-sm mt-1 max-w-sm mx-auto">
+          <h3 id="modalBadgeTitle" class="text-2xl font-black text-[#172B3A] mt-2">7-Day Streak Achiever</h3>
+          <p id="modalBadgeDescription" class="text-[#64727D] text-sm mt-1 max-w-sm mx-auto">
             Maintain a 7-day uninterrupted daily study streak on Engi.
           </p>
         </div>
       </div>
 
-      <!-- Milestone Metrics Card -->
-      <div class="bg-slate-50 dark:bg-slate-900/80 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 relative z-10">
+      <div class="bg-[#F5F6F2] p-4 rounded-2xl border border-[#DDE4DF] space-y-3">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-slate-500 dark:text-slate-400">Milestone Progress:</span>
-          <span id="modalBadgeProgressText" class="text-indigo-600 dark:text-indigo-400 font-extrabold">7 / 7 days (100%)</span>
+          <span class="text-[#64727D]">Milestone Progress:</span>
+          <span id="modalBadgeProgressText" class="text-[#167A68] font-extrabold tabular-nums">7 / 7 days (100%)</span>
         </div>
-        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-          <div id="modalBadgeProgressBar" class="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full" style="width: 100%"></div>
+        <div class="w-full bg-[#DDE4DF] h-2.5 rounded-full overflow-hidden">
+          <div id="modalBadgeProgressBar" class="bg-[#167A68] h-full rounded-full" style="width: 100%"></div>
         </div>
-        <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200 dark:border-slate-800">
-          <span class="text-slate-500 dark:text-slate-400">Status:</span>
-          <span id="modalBadgeStatusText" class="font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <span>✨ Unlocked</span>
-          </span>
+        <div class="flex items-center justify-between text-xs pt-1 border-t border-[#DDE4DF]">
+          <span class="text-[#64727D]">Status:</span>
+          <span id="modalBadgeStatusText" class="font-extrabold text-[#15803D]">Unlocked</span>
         </div>
       </div>
 
-      <!-- Examiner Preparation Tip -->
-      <div class="p-3.5 bg-indigo-50/70 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 flex items-start gap-2.5 relative z-10">
-        <span class="text-lg">💡</span>
-        <div class="space-y-0.5 text-xs text-indigo-950 dark:text-indigo-200">
-          <strong class="font-bold">Next Recommended Action:</strong>
-          <p id="modalBadgeTip" class="leading-relaxed font-medium">
-            Practice daily for 5-10 minutes across any module to maintain your streak.
-          </p>
-        </div>
+      <div class="p-3.5 bg-[#E8F3F0] rounded-2xl border border-[#BFDAD2] text-xs text-[#172B3A]">
+        <strong class="font-bold text-[#105B50]">Next Recommended Action:</strong>
+        <p id="modalBadgeTip" class="leading-relaxed font-medium mt-0.5">
+          Practice daily for 5-10 minutes across any module to maintain your streak.
+        </p>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row gap-3 pt-2 relative z-10">
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
         <button id="modalShareBadgeBtn" type="button"
-          class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-          </svg>
-          <span>Copy Badge Summary</span>
+          class="flex-1 py-3 px-4 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-xs font-bold transition-colors cursor-pointer">
+          Copy Badge Summary
         </button>
         <button id="modalPracticeBadgeBtn" type="button"
-          class="flex-1 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer text-center">
+          class="flex-1 py-3 px-4 rounded-xl bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] text-xs font-bold transition-colors cursor-pointer text-center">
           Practice Related Module →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ACHIEVEMENT UNLOCKED CELEBRATION TOAST -->
-  <div id="achievementToastContainer" class="fixed bottom-6 left-6 z-50 pointer-events-none space-y-2">
-    <!-- Dynamically appended unlock notification cards -->
-  </div>
+  <!-- ACHIEVEMENT UNLOCKED TOAST -->
+  <div id="achievementToastContainer" class="fixed bottom-6 left-6 z-50 pointer-events-none space-y-2"></div>
 
   <!-- GLOBAL FOOTER -->
-  <footer class="bg-slate-950 border-t border-slate-800/80 pt-10 pb-8 mt-auto relative overflow-hidden">
-    <div
-      class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-50">
-    </div>
-    <div
-      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
-      <div class="text-slate-400 text-sm text-center md:text-left">
-        <p class="font-medium text-slate-300">Developed & Designed with excellence by Waleed Tanveer</p>
-        <p class="mt-1 opacity-75">Engi ICAP CA Learning Initiative</p>
+  <footer class="bg-white border-t border-[#DDE4DF] pt-10 pb-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="text-[#64727D] text-sm text-center md:text-left">
+        <p class="font-semibold text-[#172B3A]">Developed &amp; Designed by Waleed Tanveer</p>
+        <p class="mt-1 text-xs">Engi ICAP CA Learning Initiative</p>
       </div>
-      <div class="flex flex-wrap justify-center gap-6 text-sm">
-        <a href="/" class="text-slate-400 hover:text-white transition-colors">Home</a>
-        <a href="/zero-foundation.html" class="text-slate-400 hover:text-white transition-colors">Zero Foundation</a>
-        <a href="/practice-centre.html" class="text-slate-400 hover:text-white transition-colors">ECS Practice Centre</a>
-        <a href="/exam.html" class="text-slate-400 hover:text-white transition-colors">Exam Engine</a>
-        <a href="/writing-lab.html" class="text-slate-400 hover:text-white transition-colors">Writing Lab</a>
-        <a href="/free-resources.html" class="text-slate-400 hover:text-white transition-colors">Free Resources</a>
-        <a href="/dashboard.html" class="text-white font-bold transition-colors">Student Dashboard</a>
+      <div class="flex flex-wrap justify-center gap-5 text-xs font-semibold text-[#64727D]">
+        <a href="/" class="hover:text-[#167A68] transition-colors">Home</a>
+        <a href="/zero-foundation.html" class="hover:text-[#167A68] transition-colors">Zero Foundation</a>
+        <a href="/practice-centre.html" class="hover:text-[#167A68] transition-colors">ECS Practice Centre</a>
+        <a href="/exam.html" class="hover:text-[#167A68] transition-colors">Exam Engine</a>
+        <a href="/writing-lab.html" class="hover:text-[#167A68] transition-colors">Writing Lab</a>
+        <a href="/free-resources.html" class="hover:text-[#167A68] transition-colors">Free Resources</a>
+        <a href="/dashboard.html" class="text-[#167A68] font-bold">Student Dashboard</a>
       </div>
     </div>
   </footer>

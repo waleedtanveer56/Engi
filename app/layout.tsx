@@ -1,22 +1,9 @@
 import type { Metadata } from 'next';
-import { Outfit, Inter } from 'next/font/google';
 import './globals.css';
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-outfit',
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
 
 export const metadata: Metadata = {
   title: 'Engi - Free ICAP CA English Communication Skills Prep & AI Simulator',
-  description: 'Master CA English Communication Skills with Engi. Practice dynamic AI MCQs, writing labs, interactive ECS practice workspaces, and 110-minute mock tests built for zero-level students.',
+  description: 'Master CA English Communication Skills with Engi. Practice structured ECS modules, writing labs, 110-minute timed mock exams, and Zero Foundation Roman Urdu lessons.',
   keywords: [
     'ICAP',
     'CA Pakistan',
@@ -31,7 +18,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   openGraph: {
     title: 'Engi - Master ICAP CA English Communication Skills',
-    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 110-minute exam simulations, AI writing labs, and focused ECS practice workspaces.',
+    description: 'Master ICAP CA English Communication Skills with structured Roman Urdu bridges, 110-minute mock exams, writing labs, and focused ECS practice workspaces.',
     images: [
       {
         url: '/banner-image.png',
@@ -47,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Engi - Master ICAP CA English Communication Skills',
-    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 110-minute exam simulations, AI writing labs, and focused ECS practice workspaces.',
+    description: 'Master ICAP CA English Communication Skills with structured Roman Urdu bridges, 110-minute mock exams, writing labs, and focused ECS practice workspaces.',
     images: ['/banner-image.png'],
   },
   icons: {
@@ -61,33 +48,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`scroll-smooth ${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth">
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var saved = localStorage.getItem('engi_theme');
-                  if (saved === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
+        <meta name="theme-color" content="#167A68" />
       </head>
-      <body className="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300">
+      <body className="bg-[#F5F6F2] text-[#172B3A] font-sans antialiased selection:bg-[#167A68] selection:text-white">
         {children}
       </body>
     </html>
   );
 }
-

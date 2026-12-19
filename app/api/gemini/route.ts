@@ -9,16 +9,26 @@ const ALLOWED_MODELS = [
   "gemini-2.5-flash-lite",
 ] as const;
 
+const ALLOWED_REQUEST_FIELDS = new Set([
+  "systemPrompt",
+  "userPrompt",
+  "apiKey",
+  "model",
+  "temperature",
+  "responseMimeType",
+]);
+
 const DEFAULT_MODEL_CHAIN = ["gemini-helium", "gemini-3.5-flash-lite"] as const;
 const MAX_BODY_BYTES = 100 * 1024;
 const MAX_SYSTEM_PROMPT_CHARS = 12000;
 const MAX_USER_PROMPT_CHARS = 24000;
-const UPSTREAM_TIMEOUT_MS = 25000;
+const MAX_CLIENT_API_KEY_CHARS = 256;
+const TOTAL_UPSTREAM_DEADLINE_MS = 24000;
 
 /**
  * In-memory per-IP rate limiter (30 requests per 60 seconds).
- * Note: Effective per Node.js server instance; multi-instance serverless deployments
- * should back this limiter with a shared store such as Redis/Upstash.
+ * Note: Enforced per single Node.js instance; multi-instance serverless deployments
+ * should replace this Map with a shared store such as Redis/Upstash.
  */
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
@@ -55,20 +65,65 @@ function checkRateLimit(clientId: string): { allowed: boolean; retryAfterSeconds
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+function isSameOriginIfPresent(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true;
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (!host) return true;
+  try {
+    const originHost = new URL(origin).host;
+    return originHost === host;
+  } catch {
+    return false;
+  }
+}
+
+function validateClientApiKey(value: unknown): { valid: boolean; key: string } {
+  if (value === undefined) return { valid: true, key: "" };
+  if (typeof value !== "string") return { valid: false, key: "" };
+  const trimmed = value.trim();
+  if (!trimmed) return { valid: true, key: "" };
+  if (trimmed.length > MAX_CLIENT_API_KEY_CHARS || !/^[\x21-\x7E]+$/.test(trimmed)) {
+    return { valid: false, key: "" };
+  }
+  return { valid: true, key: trimmed };
+}
+
+async function runWithAbortDeadline<T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  remainingMs: number,
+  parentSignal?: AbortSignal
+): Promise<T> {
+  if (remainingMs <= 0) {
+    const err = new Error("Upstream Gemini request timed out.");
+    (err as Error & { status?: number }).status = 504;
+    throw err;
+  }
+
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  if (parentSignal) {
+    if (parentSignal.aborted) controller.abort();
+    else parentSignal.addEventListener("abort", onParentAbort, { once: true });
+  }
+
+  return await new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
+      controller.abort();
       const err = new Error("Upstream Gemini request timed out.");
       (err as Error & { status?: number }).status = 504;
       reject(err);
-    }, ms);
-    promise
+    }, remainingMs);
+
+    operation(controller.signal)
       .then((val) => {
         clearTimeout(timer);
+        parentSignal?.removeEventListener("abort", onParentAbort);
         resolve(val);
       })
       .catch((err) => {
         clearTimeout(timer);
+        parentSignal?.removeEventListener("abort", onParentAbort);
         reject(err);
       });
   });
@@ -85,6 +140,13 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isSameOriginIfPresent(req)) {
+      return NextResponse.json(
+        { error: "Cross-origin requests to this endpoint are not permitted." },
+        { status: 403 }
+      );
+    }
+
     const clientId = getClientIdentifier(req);
     const rate = checkRateLimit(clientId);
     if (!rate.allowed) {
@@ -122,6 +184,15 @@ export async function POST(req: NextRequest) {
 
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "Request body must be a JSON object." }, { status: 400 });
+    }
+
+    for (const field of Object.keys(body)) {
+      if (!ALLOWED_REQUEST_FIELDS.has(field)) {
+        return NextResponse.json(
+          { error: `Unsupported request field: ${field}` },
+          { status: 400 }
+        );
+      }
     }
 
     const {
@@ -189,13 +260,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const resolvedClientKey =
-      typeof requestApiKey === "string" && requestApiKey.trim()
-        ? requestApiKey.trim()
-        : (req.headers.get("x-api-key") || "").trim();
+    const bodyKeyCheck = validateClientApiKey(requestApiKey);
+    const headerKeyCheck = validateClientApiKey(req.headers.get("x-api-key") ?? undefined);
+    if (!bodyKeyCheck.valid || !headerKeyCheck.valid) {
+      return NextResponse.json(
+        { error: "Invalid API key format." },
+        { status: 400 }
+      );
+    }
 
     const apiKey =
-      resolvedClientKey ||
+      bodyKeyCheck.key ||
+      headerKeyCheck.key ||
       (process.env.GEMINI_API_KEY || "").trim() ||
       (process.env.GEMINI_API_KEY_ICAP || "").trim();
 
@@ -215,44 +291,53 @@ export async function POST(req: NextRequest) {
       ? [model, ...DEFAULT_MODEL_CHAIN.filter((m) => m !== model)]
       : [...DEFAULT_MODEL_CHAIN];
 
+    const deadlineAt = Date.now() + TOTAL_UPSTREAM_DEADLINE_MS;
     let lastError: unknown = null;
     let responseText: string | undefined;
 
     for (const currentModel of candidateModels) {
+      const remainingMs = deadlineAt - Date.now();
+      if (remainingMs <= 400) break;
+
       try {
         const useLegacyGenerateContent =
           currentModel === "gemini-2.5-flash" || currentModel === "gemini-2.5-flash-lite";
 
         if (useLegacyGenerateContent) {
-          const result = await withTimeout(
-            ai.models.generateContent({
-              model: currentModel,
-              contents: trimmedUser,
-              config: {
-                systemInstruction: trimmedSystem,
-                responseMimeType: mimeType,
-                temperature: typeof temperature === "number" ? temperature : 0.7,
-              },
-            }),
-            UPSTREAM_TIMEOUT_MS
+          const result = await runWithAbortDeadline(
+            (abortSignal) =>
+              ai.models.generateContent({
+                model: currentModel,
+                contents: trimmedUser,
+                config: {
+                  abortSignal,
+                  systemInstruction: trimmedSystem,
+                  responseMimeType: mimeType,
+                  temperature: typeof temperature === "number" ? temperature : 0.7,
+                },
+              }),
+            remainingMs,
+            req.signal
           );
           if (result && typeof result.text === "string" && result.text.trim()) {
             responseText = result.text;
             break;
           }
         } else {
-          const interaction = await withTimeout(
-            ai.interactions.create({
-              model: currentModel,
-              input: trimmedUser,
-              system_instruction: trimmedSystem,
-              store: false,
-              response_format:
-                mimeType === "application/json"
-                  ? { type: "text", mime_type: "application/json" }
-                  : { type: "text" },
-            }),
-            UPSTREAM_TIMEOUT_MS
+          const interaction = await runWithAbortDeadline(
+            () =>
+              ai.interactions.create({
+                model: currentModel,
+                input: trimmedUser,
+                system_instruction: trimmedSystem,
+                store: false,
+                response_format:
+                  mimeType === "application/json"
+                    ? { type: "text", mime_type: "application/json" }
+                    : { type: "text" },
+              }),
+            remainingMs,
+            req.signal
           );
 
           if (interaction && typeof interaction.output_text === "string" && interaction.output_text.trim()) {
@@ -266,7 +351,7 @@ export async function POST(req: NextRequest) {
           typeof err === "object" && err !== null && "status" in err
             ? Number((err as { status?: number }).status)
             : 0;
-        if (errStatus === 401 || errStatus === 403) {
+        if (errStatus === 401 || errStatus === 403 || req.signal.aborted) {
           break;
         }
       }

@@ -7,6 +7,8 @@ export const ENGI_KEYS = {
   SAVED_ITEMS: 'engi_saved_items_v2',
   LEGACY_FLASHCARDS: 'engi_custom_flashcards',
   MIGRATION_DONE: 'engi_migration_v2_done',
+  MIGRATION_SAVED_DONE: 'engi_migration_saved_v2_done',
+  MIGRATION_HISTORY_DONE: 'engi_migration_history_v2_done',
   USER_NAME: 'engi_user_name',
   USER_GENDER: 'engi_user_gender',
   USER_API_KEY: 'engi_user_api_key',
@@ -31,13 +33,17 @@ export interface SavedItemRecord {
 
 export function migrateNextStorageIfNeeded(): void {
   if (typeof window === 'undefined') return;
-  if (localStorage.getItem(ENGI_KEYS.MIGRATION_DONE) === '1') return;
+  if (localStorage.getItem(ENGI_KEYS.MIGRATION_SAVED_DONE) === '1') return;
 
   try {
     const existingRaw = localStorage.getItem(ENGI_KEYS.SAVED_ITEMS);
     const existing: SavedItemRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
     const safeExisting = Array.isArray(existing) ? existing : [];
-    const seen = new Set(safeExisting.map((item) => `${item.type}:${item.title.trim().toLowerCase()}`));
+    const seen = new Set(
+      safeExisting
+        .filter((item) => item && typeof item.title === 'string')
+        .map((item) => `${item.type}:${item.title.trim().toLowerCase()}`)
+    );
 
     const legacyRaw = localStorage.getItem(ENGI_KEYS.LEGACY_FLASHCARDS);
     const legacy = legacyRaw ? JSON.parse(legacyRaw) : [];
@@ -83,7 +89,10 @@ export function migrateNextStorageIfNeeded(): void {
       const k2 = localStorage.getItem(ENGI_KEYS.GEMINI_KEY_ALT);
       if (k1 && !k2) localStorage.setItem(ENGI_KEYS.GEMINI_KEY_ALT, k1);
       if (!k1 && k2) localStorage.setItem(ENGI_KEYS.USER_API_KEY, k2);
-      localStorage.setItem(ENGI_KEYS.MIGRATION_DONE, '1');
+      localStorage.setItem(ENGI_KEYS.MIGRATION_SAVED_DONE, '1');
+      if (localStorage.getItem(ENGI_KEYS.MIGRATION_HISTORY_DONE) === '1') {
+        localStorage.setItem(ENGI_KEYS.MIGRATION_DONE, '1');
+      }
     }
   } catch {
     // Non-fatal: retry next load

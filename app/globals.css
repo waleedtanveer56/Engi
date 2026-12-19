@@ -1,31 +1,23 @@
 @import "tailwindcss";
 
-/* Enable class-based dark mode for Tailwind v4 */
-@custom-variant dark (&:where(.dark, .dark *));
-
+@theme {
+  --font-display: Georgia, "Cambria", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
 
 @layer utilities {
-  .glow-purple {
-    filter: drop-shadow(0 0 25px rgba(168, 85, 247, 0.35));
+  .font-display-serif {
+    font-family: Georgia, "Cambria", "Times New Roman", serif;
+    letter-spacing: -0.02em;
   }
-  .glow-indigo {
-    filter: drop-shadow(0 0 25px rgba(99, 102, 241, 0.35));
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
-  .glow-emerald {
-    filter: drop-shadow(0 0 25px rgba(16, 185, 129, 0.35));
-  }
-  .glass-panel {
-    background: rgba(15, 23, 42, 0.7);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .glass-card-hover {
-    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .glass-card-hover:hover {
-    transform: translateY(-6px);
-    border-color: rgba(99, 102, 241, 0.4);
-    box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.25);
+
+  .academic-card {
+    background-color: #FFFFFF;
+    border: 1px solid #DDE4DF;
+    box-shadow: 0 1px 2px rgba(23, 43, 58, 0.04);
   }
 }

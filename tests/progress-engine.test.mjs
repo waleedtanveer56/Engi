@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 // Lightweight localStorage mock for Node unit tests
 const store = new Map();
@@ -25,7 +27,80 @@ test('Shared utilities escape HTML and sanitize untrusted URLs', () => {
   assert.equal(utils.countWords('  One   two\nthree  '), 3);
 });
 
-test('Legacy storage migration preserves items non-destructively and syncs API keys', () => {
+test('Split migration markers prevent homepage migration from blocking legacy history migration', () => {
+  globalThis.localStorage.clear();
+
+  // Simulate homepage helper running first and setting only MIGRATION_SAVED_DONE
+  globalThis.localStorage.setItem(progress.STORAGE_KEYS.MIGRATION_SAVED_DONE, '1');
+  globalThis.localStorage.setItem(
+    progress.STORAGE_KEYS.LEGACY_HISTORY,
+    JSON.stringify([
+      {
+        id: 'old_exam_1',
+        type: 'Exam Simulator',
+        section: 'Full Mock',
+        score: 76,
+        questionsAttempted: 79,
+        durationSeconds: 3600,
+        timestamp: '2026-02-10T10:00:00.000Z',
+      },
+      {
+        id: 'old_zf_1',
+        type: 'Zero Foundation Study',
+        section: 'Tenses',
+        score: 100,
+        questionsAttempted: 5,
+        durationSeconds: 240,
+        timestamp: '2026-02-11T10:00:00.000Z',
+      },
+    ])
+  );
+
+  const ok = progress.migrateLegacyStorageIfNeeded();
+  assert.equal(ok, true);
+  assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.MIGRATION_HISTORY_DONE), '1');
+  assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.MIGRATION_DONE), '1');
+
+  const analytics = progress.getDashboardAnalytics();
+  assert.equal(analytics.totalAssessments, 1);
+  assert.equal(analytics.assessmentAverage, 76);
+  assert.equal(analytics.totalLearningSessions, 1);
+});
+
+test('Existing misclassified Exam Simulator legacy record is reclassified to assessment', () => {
+  globalThis.localStorage.clear();
+  globalThis.localStorage.setItem(
+    progress.STORAGE_KEYS.ACTIVITY_LOG,
+    JSON.stringify([
+      {
+        id: 'mis_1',
+        kind: 'practice',
+        isLegacy: true,
+        type: 'Exam Simulator',
+        section: 'Full Mock',
+        score: 84,
+        questionsAttempted: 79,
+        durationSeconds: 4200,
+        date: '2026-02-12',
+        timestamp: '2026-02-12T10:00:00.000Z',
+      },
+    ])
+  );
+
+  const ok = progress.migrateLegacyStorageIfNeeded();
+  assert.equal(ok, true);
+  const analytics = progress.getDashboardAnalytics();
+  assert.equal(analytics.totalAssessments, 1);
+  assert.equal(analytics.assessmentAverage, 84);
+});
+
+test('lib/engi-storage.ts uses split MIGRATION_SAVED_DONE marker matching progress-engine.js', () => {
+  const tsContent = fs.readFileSync(path.join(process.cwd(), 'lib/engi-storage.ts'), 'utf8');
+  assert.match(tsContent, /MIGRATION_SAVED_DONE:\s*'engi_migration_saved_v2_done'/);
+  assert.match(tsContent, /MIGRATION_HISTORY_DONE:\s*'engi_migration_history_v2_done'/);
+});
+
+test('Legacy storage migration preserves saved items non-destructively and syncs API keys', () => {
   globalThis.localStorage.clear();
   globalThis.localStorage.setItem(
     progress.STORAGE_KEYS.LEGACY_FLASHCARDS,
@@ -38,6 +113,8 @@ test('Legacy storage migration preserves items non-destructively and syncs API k
 
   const ok = progress.migrateLegacyStorageIfNeeded();
   assert.equal(ok, true);
+  assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.MIGRATION_SAVED_DONE), '1');
+  assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.MIGRATION_HISTORY_DONE), '1');
   assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.MIGRATION_DONE), '1');
   assert.equal(globalThis.localStorage.getItem(progress.STORAGE_KEYS.USER_API_KEY), 'AIzaSyTestKey123456');
 
@@ -84,7 +161,7 @@ test('Learning completions do not inflate assessed exam/test averages', () => {
   assert.equal(byTopic.prepositions.accuracy, 60);
 });
 
-test('Mistake notebook, SM-2 spaced revision, and export/import bundle work cleanly', () => {
+test('Mistake notebook deduplicates by questionId, SM-2 works, and Writing history/drafts roundtrip in schema v3 backup', () => {
   globalThis.localStorage.clear();
   progress.saveStudentItem({
     type: 'vocab',
@@ -93,7 +170,6 @@ test('Mistake notebook, SM-2 spaced revision, and export/import bundle work clea
     category: 'Audit',
     data: { word: 'Reconciliation', romanUrdu: 'Mutabiqat' },
   });
-  // Duplicate prevention returns unchanged 1-item array
   const afterDup = progress.saveStudentItem({
     type: 'vocab',
     title: 'reconciliation',
@@ -102,7 +178,6 @@ test('Mistake notebook, SM-2 spaced revision, and export/import bundle work clea
     data: {},
   });
   assert.equal(afterDup.length, 1);
-  assert.equal(progress.getSavedItems().length, 1);
 
   const deckBefore = progress.getRevisionDeck();
   assert.equal(deckBefore.length, 1);
@@ -112,7 +187,9 @@ test('Mistake notebook, SM-2 spaced revision, and export/import bundle work clea
   assert.equal(srsUpdated.repetitions, 1);
   assert.equal(srsUpdated.intervalDays, 1);
 
-  const mistakes = progress.recordMistake({
+  // Deduplicate mistake by questionId even if question text varies slightly
+  progress.recordMistake({
+    questionId: 'gram_01',
     topic: 'Prepositions & Particles',
     question: 'We discussed about the invoice.',
     selectedAnswer: 'discussed about',
@@ -120,18 +197,50 @@ test('Mistake notebook, SM-2 spaced revision, and export/import bundle work clea
     explanation: 'Discuss is transitive and takes no preposition.',
     source: 'Quick Drill',
   });
+  const mistakes = progress.recordMistake({
+    questionId: 'gram_01',
+    topic: 'Prepositions & Particles',
+    question: 'We discussed about the invoice.',
+    selectedAnswer: 'discussed on',
+    correctAnswer: 'discussed',
+    explanation: 'Discuss is transitive and takes no preposition.',
+    source: 'Exam Engine',
+  });
   assert.equal(mistakes.length, 1);
-  assert.ok(mistakes[0].id);
-  assert.equal(progress.getMistakeNotebook().length, 1);
+  assert.equal(mistakes[0].attemptsCount, 2);
 
   progress.toggleMistakeUnderstood(mistakes[0].id, true);
   assert.equal(progress.getMistakeNotebook()[0].understood, true);
 
+  // Writing Practice History & Drafts
+  progress.saveWritingDraft('write_set_1_P4_FORMAL', { text: 'Dear Coordinator, I write to request...' });
+  assert.equal(progress.getWritingDrafts().write_set_1_P4_FORMAL.text.startsWith('Dear'), true);
+  progress.clearWritingDraft('write_set_1_P4_FORMAL');
+  assert.equal(progress.getWritingDrafts().write_set_1_P4_FORMAL, undefined);
+
+  progress.saveWritingDraft('write_set_2_P2', { text: 'Saved unfinished draft' });
+  progress.saveWritingPracticeRecord({
+    part: 'P4_FORMAL',
+    taskTitle: 'Formal Email',
+    responseText: 'Dear Ms. Mahmood, thank you for reviewing this request...',
+    wordCount: 124,
+    score: 80,
+    aiMode: 'ai-reviewed',
+  });
+  assert.equal(progress.getWritingPracticeHistory().length, 1);
+
   const exported = progress.exportStudentBundle();
+  const parsedBundle = JSON.parse(exported);
+  assert.equal(parsedBundle.schemaVersion, 3);
+  assert.equal(parsedBundle.writingHistory.length, 1);
+  assert.ok(parsedBundle.writingDrafts.write_set_2_P2);
+
   globalThis.localStorage.clear();
   const imported = progress.importStudentBundle(exported, 'replace');
   assert.equal(imported.ok, true);
   assert.equal(imported.importedCount, 1);
   assert.equal(progress.getSavedItems().length, 1);
   assert.equal(progress.getMistakeNotebook().length, 1);
+  assert.equal(progress.getWritingPracticeHistory().length, 1);
+  assert.equal(progress.getWritingDrafts().write_set_2_P2.text, 'Saved unfinished draft');
 });

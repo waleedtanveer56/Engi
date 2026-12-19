@@ -22,7 +22,7 @@ export const DIFFICULTY_CONFIG = {
     targetWords: 100,
     maxWords: 120,
     rangeLabel: '80 – 120 Words',
-    badgeClass: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+    badgeClass: 'bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]'
   },
   intermediate: {
     name: 'Intermediate (CAF Functional English)',
@@ -31,7 +31,7 @@ export const DIFFICULTY_CONFIG = {
     targetWords: 140,
     maxWords: 160,
     rangeLabel: '120 – 160 Words',
-    badgeClass: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+    badgeClass: 'bg-[#EDF1EE] text-[#167A68] border-[#DDE4DF]'
   },
   advanced: {
     name: 'Advanced (CAF-08 Audit & Assurance)',
@@ -40,7 +40,7 @@ export const DIFFICULTY_CONFIG = {
     targetWords: 190,
     maxWords: 220,
     rangeLabel: '160 – 220 Words',
-    badgeClass: 'bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800'
+    badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
   },
   mastery: {
     name: 'Mastery (CFAP / C-Suite & Partner)',
@@ -49,7 +49,7 @@ export const DIFFICULTY_CONFIG = {
     targetWords: 250,
     maxWords: 300,
     rangeLabel: '200 – 300 Words',
-    badgeClass: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+    badgeClass: 'bg-[#F5EFE2] text-[#8E692A] border-[#E3D1AE]'
   }
 };
 
@@ -377,11 +377,74 @@ export const CONNECTORS_LIST = [
 // -------------------------------------------------------------
 // 5. APPLICATION STATE
 // -------------------------------------------------------------
+const WRITING_LAB_DRAFT_KEY = 'engi_writing_lab_draft_v1';
 let currentFormat = 'email';
 let currentDifficulty = 'intermediate';
 let activeScenarioData = null;
 let lastAnalyzedDraft = '';
-let draftStartTime = Date.now();
+let draftStartTime = null;
+let isRestoringDraft = false;
+
+function saveLabDraft() {
+  if (isRestoringDraft || typeof localStorage === 'undefined' || !writingArea) return;
+  try {
+    const bodyText = (writingArea.innerText || '').replace(/\u00a0/g, ' ');
+    const payload = {
+      format: currentFormat,
+      difficulty: currentDifficulty,
+      recipient: inputRecipientTo ? inputRecipientTo.value : '',
+      secondary: inputSecondaryField ? inputSecondaryField.value : '',
+      subject: inputSubject ? inputSubject.value : '',
+      bodyText,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(WRITING_LAB_DRAFT_KEY, JSON.stringify(payload));
+  } catch {
+    // ignore storage quota errors cleanly
+  }
+}
+
+function clearLabDraft() {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(WRITING_LAB_DRAFT_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function restoreLabDraft() {
+  if (typeof localStorage === 'undefined' || !writingArea) return;
+  try {
+    const raw = localStorage.getItem(WRITING_LAB_DRAFT_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+    isRestoringDraft = true;
+    if (saved.format && FORMAT_CONFIG[saved.format]) {
+      setFormat(saved.format, { preserveInputs: true });
+    }
+    if (saved.difficulty && DIFFICULTY_CONFIG[saved.difficulty]) {
+      setDifficulty(saved.difficulty);
+    }
+    if (inputRecipientTo && typeof saved.recipient === 'string' && saved.recipient.trim()) {
+      inputRecipientTo.value = saved.recipient;
+    }
+    if (inputSecondaryField && typeof saved.secondary === 'string' && saved.secondary.trim()) {
+      inputSecondaryField.value = saved.secondary;
+    }
+    if (inputSubject && typeof saved.subject === 'string' && saved.subject.trim()) {
+      inputSubject.value = saved.subject;
+    }
+    if (typeof saved.bodyText === 'string' && saved.bodyText.trim()) {
+      writingArea.innerText = saved.bodyText;
+    }
+    isRestoringDraft = false;
+    writingArea.dispatchEvent(new Event('input'));
+  } catch {
+    isRestoringDraft = false;
+  }
+}
 
 // -------------------------------------------------------------
 // 6. DOM ELEMENTS
@@ -469,7 +532,7 @@ const templateFilterTabs = document.getElementById('templateFilterTabs');
 // -------------------------------------------------------------
 // 7. FORMAT & DIFFICULTY CONTROLLER
 // -------------------------------------------------------------
-function setFormat(formatKey) {
+function setFormat(formatKey, options = {}) {
   if (!FORMAT_CONFIG[formatKey]) return;
   currentFormat = formatKey;
 
@@ -477,29 +540,33 @@ function setFormat(formatKey) {
   formatPills.forEach(pill => {
     const isTarget = pill.getAttribute('data-format') === formatKey;
     pill.classList.toggle('active', isTarget);
-    pill.classList.toggle('border-indigo-600', isTarget);
-    pill.classList.toggle('bg-indigo-50', isTarget);
-    pill.classList.toggle('dark:bg-indigo-950/70', isTarget);
-    pill.classList.toggle('text-indigo-700', isTarget);
-    pill.classList.toggle('dark:text-indigo-300', isTarget);
+    pill.classList.toggle('border-[#167A68]', isTarget);
+    pill.classList.toggle('bg-[#EDF1EE]', isTarget);
+    pill.classList.toggle('text-[#105B50]', isTarget);
+    pill.classList.toggle('border-[#DDE4DF]', !isTarget);
+    pill.classList.toggle('bg-white', !isTarget);
+    pill.classList.toggle('text-[#172B3A]', !isTarget);
   });
 
   const cfg = FORMAT_CONFIG[formatKey];
   workspaceHeaderIcon.textContent = cfg.icon;
   workspaceHeaderLabel.textContent = cfg.headerTitle;
   fieldLabelTo.textContent = cfg.labelTo;
-  inputRecipientTo.value = cfg.defaultTo;
   fieldLabelSecondary.textContent = cfg.labelSecondary;
-  inputSecondaryField.value = cfg.defaultSecondary;
   fieldLabelSubject.textContent = cfg.labelSubject;
-  inputSubject.value = cfg.defaultSubject;
+  if (!options.preserveInputs) {
+    inputRecipientTo.value = cfg.defaultTo;
+    inputSecondaryField.value = cfg.defaultSecondary;
+    inputSubject.value = cfg.defaultSubject;
+  }
   writingArea.setAttribute('data-placeholder', cfg.placeholder);
 
   // Update Badges
   scenarioFormatBadge.textContent = cfg.name;
-  
+
   // Reload scenario for this format & difficulty
   loadScenario(currentFormat, currentDifficulty);
+  saveLabDraft();
 }
 
 function setDifficulty(diffKey) {
@@ -509,11 +576,12 @@ function setDifficulty(diffKey) {
   difficultyPills.forEach(pill => {
     const isTarget = pill.getAttribute('data-difficulty') === diffKey;
     pill.classList.toggle('active', isTarget);
-    pill.classList.toggle('border-indigo-600', isTarget);
-    pill.classList.toggle('bg-indigo-50', isTarget);
-    pill.classList.toggle('dark:bg-indigo-950/70', isTarget);
-    pill.classList.toggle('text-indigo-700', isTarget);
-    pill.classList.toggle('dark:text-indigo-300', isTarget);
+    pill.classList.toggle('border-[#167A68]', isTarget);
+    pill.classList.toggle('bg-[#EDF1EE]', isTarget);
+    pill.classList.toggle('text-[#105B50]', isTarget);
+    pill.classList.toggle('border-[#DDE4DF]', !isTarget);
+    pill.classList.toggle('bg-white', !isTarget);
+    pill.classList.toggle('text-[#172B3A]', !isTarget);
   });
 
   const diffCfg = DIFFICULTY_CONFIG[diffKey];
@@ -521,10 +589,13 @@ function setDifficulty(diffKey) {
   targetWordRange.textContent = diffCfg.rangeLabel;
 
   // Trigger input re-check for length warning
-  writingArea.dispatchEvent(new Event('input'));
+  if (!isRestoringDraft) {
+    writingArea.dispatchEvent(new Event('input'));
+  }
 
   // Reload scenario
   loadScenario(currentFormat, currentDifficulty);
+  saveLabDraft();
 }
 
 // -------------------------------------------------------------
@@ -533,15 +604,16 @@ function setDifficulty(diffKey) {
 function loadScenario(formatKey, diffKey) {
   const fallbackList = CURATED_SCENARIOS[formatKey]?.[diffKey] || CURATED_SCENARIOS.email.intermediate;
   activeScenarioData = fallbackList;
-  draftStartTime = Date.now();
+  const hasDraftText = writingArea && (writingArea.innerText || '').trim().length > 0;
+  if (!hasDraftText) draftStartTime = null;
 
   scenarioTaskText.textContent = fallbackList.task;
 
   // Render suggested vocabulary chips safely
   if (fallbackList.vocab && fallbackList.vocab.length > 0) {
     scenarioVocabSection.innerHTML = `
-      <span class="font-bold text-slate-500 dark:text-slate-400">Recommended Accounting Register:</span>
-      ${fallbackList.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
+      <span class="font-bold text-[#64727D]">Recommended Accounting Register:</span>
+      ${fallbackList.vocab.map(v => `<span class="px-2.5 py-1 bg-white border border-[#DDE4DF] text-[#172B3A] rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
     `;
     scenarioVocabSection.classList.remove('hidden');
   } else {
@@ -589,13 +661,14 @@ Return strictly JSON in this schema:
     const res = await callGeminiAPI(sysPrompt, userPrompt, null, { temperature: 0.7 });
     if (res && res.task) {
       activeScenarioData = res;
-      draftStartTime = Date.now();
+      const hasDraftText = writingArea && (writingArea.innerText || '').trim().length > 0;
+      if (!hasDraftText) draftStartTime = null;
       scenarioTaskText.textContent = res.task;
 
       if (Array.isArray(res.vocab) && res.vocab.length > 0) {
         scenarioVocabSection.innerHTML = `
-          <span class="font-bold text-slate-500 dark:text-slate-400">Recommended Accounting Register:</span>
-          ${res.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
+          <span class="font-bold text-[#64727D]">Recommended Accounting Register:</span>
+          ${res.vocab.map(v => `<span class="px-2.5 py-1 bg-white border border-[#DDE4DF] text-[#172B3A] rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
         `;
         scenarioVocabSection.classList.remove('hidden');
       }
@@ -636,23 +709,29 @@ function handleWritingInput() {
   if (count === 0) {
     wordWarningEl.classList.add('hidden');
     analyzeBtn.disabled = true;
+    draftStartTime = null;
   } else {
+    if (!draftStartTime && !isRestoringDraft) {
+      draftStartTime = Date.now();
+    }
     wordWarningEl.classList.remove('hidden');
     analyzeBtn.disabled = false;
 
-    wordWarningEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-colors';
+    wordWarningEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-colors border';
 
     if (count < diffCfg.minWords) {
       wordWarningEl.textContent = `Too Short (Min ${diffCfg.minWords})`;
-      wordWarningEl.classList.add('bg-amber-100', 'dark:bg-amber-950/80', 'text-amber-800', 'dark:text-amber-300');
+      wordWarningEl.classList.add('bg-[#FEF3C7]', 'text-[#B45309]', 'border-[#FDE68A]');
     } else if (count > diffCfg.maxWords) {
       wordWarningEl.textContent = `Too Long (Max ${diffCfg.maxWords})`;
-      wordWarningEl.classList.add('bg-red-100', 'dark:bg-red-950/80', 'text-red-800', 'dark:text-red-300');
+      wordWarningEl.classList.add('bg-[#FEE2E2]', 'text-[#B91C1C]', 'border-[#FECACA]');
     } else {
       wordWarningEl.textContent = `Target Met (${diffCfg.rangeLabel})`;
-      wordWarningEl.classList.add('bg-emerald-100', 'dark:bg-emerald-950/80', 'text-emerald-800', 'dark:text-emerald-300');
+      wordWarningEl.classList.add('bg-[#DCFCE7]', 'text-[#15803D]', 'border-[#BBF7D0]');
     }
   }
+
+  saveLabDraft();
 }
 
 // -------------------------------------------------------------
@@ -775,7 +854,10 @@ function renderDiagnosticDashboard(data) {
   lastAnalyzedDraft = data.executivePolish || '';
 
   const score = Math.max(0, Math.min(100, Math.round(Number(data.score) || 0)));
-  const durationSeconds = Math.max(10, Math.round((Date.now() - draftStartTime) / 1000));
+  const durationSeconds = draftStartTime
+    ? Math.min(2400, Math.max(1, Math.round((Date.now() - draftStartTime) / 1000)))
+    : 0;
+  draftStartTime = null;
 
   // Record genuinely evaluated submission as practice
   recordTestCompletion("Writing", score, `Business Writing (${FORMAT_CONFIG[currentFormat].name})`, 1, {
@@ -793,14 +875,14 @@ function renderDiagnosticDashboard(data) {
   scoreValue.textContent = score;
   scoreCircle.style.strokeDasharray = `${score}, 100`;
 
-  let bandColorClass = 'text-amber-500';
-  let bandTextClass = 'text-amber-600 dark:text-amber-400';
+  let bandColorClass = 'text-[#B58A43]';
+  let bandTextClass = 'text-[#B45309]';
   if (score >= 80) {
-    bandColorClass = 'text-emerald-500';
-    bandTextClass = 'text-emerald-600 dark:text-emerald-400';
+    bandColorClass = 'text-[#15803D]';
+    bandTextClass = 'text-[#15803D]';
   } else if (score >= 60) {
-    bandColorClass = 'text-indigo-500';
-    bandTextClass = 'text-indigo-600 dark:text-indigo-400';
+    bandColorClass = 'text-[#167A68]';
+    bandTextClass = 'text-[#167A68]';
   }
 
   scoreCircle.className.baseVal = `transition-all duration-1000 ease-out ${bandColorClass}`;
@@ -841,29 +923,29 @@ function renderDiagnosticDashboard(data) {
     const errType = String(row.errorType || 'Review');
     const isError = !errType.toLowerCase().includes('none') && !errType.toLowerCase().includes('perfect');
     const origBg = isError
-      ? 'bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-200 border border-red-200 dark:border-red-900/50'
-      : 'text-slate-800 dark:text-slate-200';
+      ? 'bg-[#FEE2E2] text-[#991B1B] border border-[#FECACA]'
+      : 'text-[#172B3A]';
     const corrBg = isError
-      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-900/50 font-medium'
-      : 'text-slate-800 dark:text-slate-200';
+      ? 'bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0] font-medium'
+      : 'text-[#172B3A]';
     const badgeColor = isError
-      ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-      : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      ? 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
+      : 'bg-[#DCFCE7] text-[#15803D] border-[#BBF7D0]';
 
     return `
       <tr class="heatmap-row transition-colors">
-        <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
+        <td class="px-6 py-4 border-b border-[#DDE4DF] align-top">
           <div class="p-2.5 rounded-xl ${origBg}">${escapeHtml(row.original)}</div>
         </td>
-        <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
+        <td class="px-6 py-4 border-b border-[#DDE4DF] align-top">
           <div class="p-2.5 rounded-xl ${corrBg}">${escapeHtml(row.corrected)}</div>
         </td>
-        <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
+        <td class="px-6 py-4 border-b border-[#DDE4DF] align-top">
           <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-extrabold border ${badgeColor}">
             ${escapeHtml(errType)}
           </span>
         </td>
-        <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+        <td class="px-6 py-4 border-b border-[#DDE4DF] align-top text-[#64727D] text-xs leading-relaxed">
           ${escapeHtml(row.explanation)}
         </td>
       </tr>
@@ -876,7 +958,7 @@ function renderDiagnosticDashboard(data) {
   if (Array.isArray(data.actionPlan) && data.actionPlan.length > 0) {
     examinerActionPlanList.innerHTML = data.actionPlan.map(item => `
       <div class="flex items-start gap-2">
-        <span class="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
+        <span class="text-[#167A68] font-bold">•</span>
         <span>${escapeHtml(item)}</span>
       </div>
     `).join('');
@@ -907,10 +989,10 @@ function renderTemplatesGrid(filter = 'all') {
     const diffInfo = DIFFICULTY_CONFIG[item.difficulty] || DIFFICULTY_CONFIG.intermediate;
 
     return `
-      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+      <div class="bg-white rounded-3xl border border-[#DDE4DF] p-6 space-y-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EDF1EE] text-[#167A68] border border-[#DDE4DF] flex items-center gap-1">
               <span>${formatInfo.icon}</span>
               <span>${formatInfo.name}</span>
             </span>
@@ -919,22 +1001,22 @@ function renderTemplatesGrid(filter = 'all') {
             </span>
           </div>
 
-          <h3 class="text-base font-black text-slate-900 dark:text-white leading-snug">
+          <h3 class="text-base font-black text-[#172B3A] leading-snug">
             ${item.title}
           </h3>
 
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-xs text-[#64727D] leading-relaxed">
             ${item.description}
           </p>
 
-          <div class="p-3 bg-slate-50 dark:bg-slate-950/70 rounded-xl border border-slate-100 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400 line-clamp-3">
+          <div class="p-3 bg-[#EDF1EE] rounded-xl border border-[#DDE4DF] text-[11px] font-mono text-[#172B3A] line-clamp-3">
             ${item.preview}
           </div>
         </div>
 
-        <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+        <div class="pt-4 border-t border-[#DDE4DF] flex items-center gap-2">
           <button type="button" data-template-id="${item.id}"
-            class="load-template-btn flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
+            class="load-template-btn flex-1 py-2 px-3 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5">
             <span>📝 Load in Workspace</span>
           </button>
         </div>
@@ -978,12 +1060,10 @@ function switchLabTab(tabKey) {
   labModeTabs.forEach(tab => {
     const isTarget = tab.getAttribute('data-tab') === tabKey;
     tab.classList.toggle('active', isTarget);
-    tab.classList.toggle('bg-indigo-600', isTarget);
+    tab.classList.toggle('bg-[#167A68]', isTarget);
     tab.classList.toggle('text-white', isTarget);
     tab.classList.toggle('bg-white', !isTarget);
-    tab.classList.toggle('dark:bg-slate-900', !isTarget);
-    tab.classList.toggle('text-slate-700', !isTarget);
-    tab.classList.toggle('dark:text-slate-300', !isTarget);
+    tab.classList.toggle('text-[#172B3A]', !isTarget);
   });
 
   viewWorkspace.classList.toggle('hidden', tabKey !== 'workspace');
@@ -1001,11 +1081,11 @@ function switchLabTab(tabKey) {
 function renderConnectorModalList() {
   connectorListContainer.innerHTML = CONNECTORS_LIST.map(group => `
     <div class="space-y-1.5">
-      <span class="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${group.group}</span>
+      <span class="text-[11px] font-black uppercase tracking-wider text-[#167A68]">${group.group}</span>
       <div class="flex flex-wrap gap-1.5">
         ${group.items.map(item => `
           <button type="button" data-connector="${item}"
-            class="insert-single-connector-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer">
+            class="insert-single-connector-btn px-2.5 py-1 rounded-lg bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] text-xs font-semibold border border-[#DDE4DF] transition-colors cursor-pointer">
             ${item}
           </button>
         `).join('')}
@@ -1115,6 +1195,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (writingArea) {
     writingArea.addEventListener('input', handleWritingInput);
   }
+  [inputRecipientTo, inputSecondaryField, inputSubject].forEach(el => {
+    if (el) el.addEventListener('input', saveLabDraft);
+  });
 
   if (clearWorkspaceBtn) {
     clearWorkspaceBtn.addEventListener('click', async () => {
@@ -1126,11 +1209,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (confirmed) {
         writingArea.innerHTML = '';
+        clearLabDraft();
+        draftStartTime = null;
         writingArea.dispatchEvent(new Event('input'));
         feedbackDashboard.classList.add('hidden');
         const aiUnavailablePanel = document.getElementById('aiUnavailablePanel');
         if (aiUnavailablePanel) aiUnavailablePanel.classList.add('hidden');
-        draftStartTime = Date.now();
       }
     });
   }
@@ -1185,11 +1269,11 @@ document.addEventListener('DOMContentLoaded', () => {
     tTabs.forEach(btn => {
       btn.addEventListener('click', () => {
         tTabs.forEach(b => {
-          b.classList.remove('bg-indigo-600', 'text-white', 'active');
-          b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+          b.classList.remove('bg-[#167A68]', 'text-white', 'active');
+          b.classList.add('bg-[#EDF1EE]', 'text-[#172B3A]');
         });
-        btn.classList.add('bg-indigo-600', 'text-white', 'active');
-        btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        btn.classList.add('bg-[#167A68]', 'text-white', 'active');
+        btn.classList.remove('bg-[#EDF1EE]', 'text-[#172B3A]');
 
         const filter = btn.getAttribute('data-filter');
         renderTemplatesGrid(filter);
@@ -1197,7 +1281,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initial Load
+  // Initial Load & Restore Saved Lab Draft
   setFormat('email');
   setDifficulty('intermediate');
+  restoreLabDraft();
 });

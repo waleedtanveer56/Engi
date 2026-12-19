@@ -1,21 +1,25 @@
 /**
  * exam.js
- * Official 110-Minute ICAP ECS Exam Engine:
+ * 110-Minute ICAP ECS Exam Engine:
  *  - Pre-start instruction screen (timer does NOT start automatically)
- *  - Persistent timestamp-based countdown across reloads
+ *  - Persistent timestamp-based countdown across reloads with Pause/Resume support
+ *  - Balanced non-repeating mock generation (questionSnapshot persisted per session)
+ *  - Explicit per-component status & accurate Reading Part 2 completion tracking
  *  - Core (25 Grammar 3-opt + 25 Vocab 4 subtypes)
  *  - Reading (Part 1 5x3-opt, Part 2 2x6-sentence cohesion w/ accessible controls + DnD,
- *             Part 3 4 speakers / 7 statements, Part 4 ~750w / 7 paras / 8 headings)
+ *             Part 3 4 speakers / 7 statements, Part 4 ~700-750w / 7 paras / 8 headings)
  *  - Writing (Part 1 5 word-level, Part 2 20-30w, Part 3 3x 30-40w, Part 4 informal 40-50w + formal 120-150w)
- *  - Duplicate submission lock, honest AI unavailable handling (never fakes numeric scores),
- *    Practice Estimate disclosure, and Mistake Notebook capture.
+ *  - Duplicate submission lock, honest AI unavailable handling, Mistake Notebook capture across ALL 6 objective sections
  */
 
 import {
   GRAMMAR_BANK,
   VOCAB_EXAM_BANK,
+  READING_SETS,
+  WRITING_SETS,
   READING_EXAM_SET,
-  WRITING_EXAM_SET
+  WRITING_EXAM_SET,
+  buildBalancedMockExam
 } from './ecs-data.js';
 import {
   recordActivity,
@@ -31,9 +35,9 @@ import {
 } from './shared-utils.js';
 
 const ACTIVE_EXAM_KEY = 'engi_active_exam_v2';
+const RECENT_EXAM_QIDS_KEY = 'engi_recent_exam_qids_v1';
+const EXAM_SET_CURSOR_KEY = 'engi_exam_set_cursor_v1';
 const TOTAL_EXAM_SECONDS = 110 * 60; // 110 minutes
-const CORE_QUESTIONS = GRAMMAR_BANK.slice(0, 25);
-const VOCAB_QUESTIONS = VOCAB_EXAM_BANK.slice(0, 25);
 
 let examState = null;
 let timerIntervalId = null;
@@ -43,23 +47,115 @@ const instructionView = document.getElementById('examInstructionView');
 const activeView = document.getElementById('examActiveView');
 const resultsView = document.getElementById('examResultsView');
 
+function readRecentQuestionIds() {
+  try {
+    const raw = localStorage.getItem(RECENT_EXAM_QIDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentQuestionIds(ids) {
+  try {
+    const existing = readRecentQuestionIds();
+    const combined = [...ids, ...existing.filter((id) => !ids.includes(id))].slice(0, 100);
+    localStorage.setItem(RECENT_EXAM_QIDS_KEY, JSON.stringify(combined));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function nextSetCursor() {
+  try {
+    const current = parseInt(localStorage.getItem(EXAM_SET_CURSOR_KEY) || '0', 10) || 0;
+    const next = (current + 1) % READING_SETS.length;
+    localStorage.setItem(EXAM_SET_CURSOR_KEY, String(next));
+    return current;
+  } catch {
+    return 0;
+  }
+}
+
+function getActiveExamPaper(state) {
+  const snap = state?.questionSnapshot;
+  if (!snap) {
+    return {
+      grammar: GRAMMAR_BANK.slice(0, 25),
+      vocab: VOCAB_EXAM_BANK.slice(0, 25),
+      reading: READING_EXAM_SET,
+      writing: WRITING_EXAM_SET
+    };
+  }
+
+  const gramMap = new Map(GRAMMAR_BANK.map((q) => [q.id, q]));
+  const vocabMap = new Map(VOCAB_EXAM_BANK.map((q) => [q.id, q]));
+
+  const grammar = Array.isArray(snap.grammarIds)
+    ? snap.grammarIds.map((id) => gramMap.get(id)).filter(Boolean)
+    : GRAMMAR_BANK.slice(0, 25);
+  const vocab = Array.isArray(snap.vocabIds)
+    ? snap.vocabIds.map((id) => vocabMap.get(id)).filter(Boolean)
+    : VOCAB_EXAM_BANK.slice(0, 25);
+  const reading = READING_SETS.find((s) => s.id === snap.readingSetId) || READING_EXAM_SET;
+  const writing = WRITING_SETS.find((s) => s.id === snap.writingSetId) || WRITING_EXAM_SET;
+
+  return {
+    grammar: grammar.length === 25 ? grammar : GRAMMAR_BANK.slice(0, 25),
+    vocab: vocab.length === 25 ? vocab : VOCAB_EXAM_BANK.slice(0, 25),
+    reading,
+    writing
+  };
+}
+
 function createInitialState() {
-  const orderA = READING_EXAM_SET.part2.tasks[0].sentences.map((s) => s.id);
-  const orderB = READING_EXAM_SET.part2.tasks[1].sentences.map((s) => s.id);
+  const cursor = nextSetCursor();
+  const recentIds = readRecentQuestionIds();
+  const paper = buildBalancedMockExam({ recentQuestionIds: recentIds, preferredSetIndex: cursor });
+
+  const taskA = paper.reading.part2.tasks[0];
+  const taskB = paper.reading.part2.tasks[1];
+  const orderA = taskA.sentences.map((s) => s.id);
+  const orderB = taskB.sentences.map((s) => s.id);
+
+  saveRecentQuestionIds([
+    ...paper.grammar.map((q) => q.id),
+    ...paper.vocab.map((q) => q.id)
+  ]);
 
   return {
     examId: `exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     startedAtMs: Date.now(),
+    paused: false,
+    pausedAtMs: null,
+    accumulatedPausedMs: 0,
     durationSeconds: TOTAL_EXAM_SECONDS,
     activeComponent: 'core',
     submitted: false,
+    reviewed: false,
+    componentStatus: {
+      core: 'not_started',
+      reading: 'not_started',
+      writing: 'not_started'
+    },
+    questionSnapshot: {
+      grammarIds: paper.grammar.map((q) => q.id),
+      vocabIds: paper.vocab.map((q) => q.id),
+      readingSetId: paper.reading.id || 'read_set_1',
+      writingSetId: paper.writing.id || 'write_set_1'
+    },
     answers: {
       grammar: {},
       vocab: {},
       readingP1: {},
       readingP2: {
-        [READING_EXAM_SET.part2.tasks[0].id]: orderA,
-        [READING_EXAM_SET.part2.tasks[1].id]: orderB
+        [taskA.id]: orderA,
+        [taskB.id]: orderB
+      },
+      readingP2Touched: {
+        [taskA.id]: false,
+        [taskB.id]: false
       },
       readingP3: {},
       readingP4: {},
@@ -80,6 +176,13 @@ function loadSavedSession() {
     if (!parsed || typeof parsed !== 'object' || parsed.submitted || !parsed.startedAtMs) {
       return null;
     }
+    if (!parsed.answers) return null;
+    if (!parsed.answers.readingP2Touched) {
+      parsed.answers.readingP2Touched = {};
+    }
+    if (!parsed.componentStatus) {
+      parsed.componentStatus = { core: 'in_progress', reading: 'not_started', writing: 'not_started' };
+    }
     return parsed;
   } catch {
     return null;
@@ -92,16 +195,26 @@ function persistExamState() {
     localStorage.setItem(ACTIVE_EXAM_KEY, JSON.stringify(examState));
     const statusEl = document.getElementById('autosaveStatus');
     if (statusEl) {
-      statusEl.textContent = `Saved locally (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+      const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = examState.paused
+        ? `Timer paused • Saved (${timeLabel})`
+        : `Saved locally (${timeLabel})`;
     }
   } catch {
     // ignore quota errors silently
   }
 }
 
+function getElapsedActiveMs(state) {
+  if (!state || !state.startedAtMs) return 0;
+  const pausedOffset = Number(state.accumulatedPausedMs) || 0;
+  const effectiveNow = state.paused && state.pausedAtMs ? state.pausedAtMs : Date.now();
+  return Math.max(0, effectiveNow - state.startedAtMs - pausedOffset);
+}
+
 function getRemainingSeconds(state) {
   if (!state) return 0;
-  const elapsed = Math.floor((Date.now() - state.startedAtMs) / 1000);
+  const elapsed = Math.floor(getElapsedActiveMs(state) / 1000);
   return Math.max(0, state.durationSeconds - elapsed);
 }
 
@@ -113,6 +226,47 @@ function formatHHMMSS(seconds) {
   return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function syncPauseUI() {
+  if (!examState) return;
+  const pauseBtn = document.getElementById('pauseExamBtn');
+  const pausedBanner = document.getElementById('examPausedBanner');
+  const panels = [
+    document.getElementById('componentPanelCore'),
+    document.getElementById('componentPanelReading'),
+    document.getElementById('componentPanelWriting')
+  ];
+
+  if (pauseBtn) {
+    pauseBtn.textContent = examState.paused ? 'Resume Timer' : 'Pause Timer';
+    pauseBtn.setAttribute('aria-pressed', examState.paused ? 'true' : 'false');
+  }
+  if (pausedBanner) {
+    pausedBanner.classList.toggle('hidden', !examState.paused);
+  }
+  panels.forEach((p) => {
+    if (!p) return;
+    p.classList.toggle('pointer-events-none', Boolean(examState.paused));
+    p.classList.toggle('opacity-50', Boolean(examState.paused));
+  });
+}
+
+function togglePauseExam() {
+  if (!examState || examState.submitted) return;
+  if (!examState.paused) {
+    examState.paused = true;
+    examState.pausedAtMs = Date.now();
+    showToast('Exam timer paused. Inputs are locked until you resume.', 'info');
+  } else {
+    const pausedDuration = examState.pausedAtMs ? Math.max(0, Date.now() - examState.pausedAtMs) : 0;
+    examState.accumulatedPausedMs = (Number(examState.accumulatedPausedMs) || 0) + pausedDuration;
+    examState.paused = false;
+    examState.pausedAtMs = null;
+    showToast('Exam timer resumed.', 'success');
+  }
+  persistExamState();
+  syncPauseUI();
+}
+
 function startTimerLoop() {
   if (timerIntervalId) clearInterval(timerIntervalId);
   const tick = () => {
@@ -120,13 +274,16 @@ function startTimerLoop() {
     const rem = getRemainingSeconds(examState);
     const display = document.getElementById('globalTimerDisplay');
     if (display) {
-      display.textContent = formatHHMMSS(rem);
+      display.textContent = examState.paused ? `${formatHHMMSS(rem)} (Paused)` : formatHHMMSS(rem);
       if (rem <= 300) {
-        display.classList.remove('text-indigo-600', 'dark:text-indigo-400');
-        display.classList.add('text-red-600', 'dark:text-red-400');
+        display.classList.remove('text-[#167A68]', 'text-[#172B3A]');
+        display.classList.add('text-[#B91C1C]');
+      } else {
+        display.classList.remove('text-[#B91C1C]');
+        display.classList.add('text-[#167A68]');
       }
     }
-    if (rem <= 0) {
+    if (!examState.paused && rem <= 0) {
       clearInterval(timerIntervalId);
       timerIntervalId = null;
       if (!isSubmitting && !examState.submitted) {
@@ -146,13 +303,12 @@ function switchComponent(comp) {
 
   document.querySelectorAll('.exam-tab-btn').forEach((btn) => {
     const isTarget = btn.getAttribute('data-component-tab') === comp;
-    btn.classList.toggle('bg-indigo-600', isTarget);
+    btn.classList.toggle('bg-[#167A68]', isTarget);
     btn.classList.toggle('text-white', isTarget);
-    btn.classList.toggle('shadow-xs', isTarget);
-    btn.classList.toggle('bg-slate-100', !isTarget);
-    btn.classList.toggle('dark:bg-slate-800', !isTarget);
-    btn.classList.toggle('text-slate-700', !isTarget);
-    btn.classList.toggle('dark:text-slate-300', !isTarget);
+    btn.classList.toggle('border-[#167A68]', isTarget);
+    btn.classList.toggle('bg-white', !isTarget);
+    btn.classList.toggle('text-[#172B3A]', !isTarget);
+    btn.classList.toggle('border-[#DDE4DF]', !isTarget);
   });
 
   document.getElementById('componentPanelCore')?.classList.toggle('hidden', comp !== 'core');
@@ -161,28 +317,45 @@ function switchComponent(comp) {
 
   const pacingEl = document.getElementById('sectionPacingNote');
   if (pacingEl) {
+    const paper = getActiveExamPaper(examState);
     if (comp === 'core') pacingEl.textContent = 'Component A: Core — Recommended 25 minutes (25 Grammar + 25 Vocabulary)';
-    if (comp === 'reading') pacingEl.textContent = 'Component B: Reading — Recommended 35 minutes (Parts 1–4)';
-    if (comp === 'writing') pacingEl.textContent = 'Component C: Writing — Recommended 50 minutes (Parts 1–4)';
+    if (comp === 'reading') pacingEl.textContent = `Component B: Reading (${paper.reading.label || 'Parts 1–4'}) — Recommended 35 minutes`;
+    if (comp === 'writing') pacingEl.textContent = `Component C: Writing (${paper.writing.label || 'Parts 1–4'}) — Recommended 50 minutes`;
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function computeStatusLabel(done, total) {
+  if (done <= 0) return 'not_started';
+  if (done >= total) return 'answered';
+  return 'in_progress';
+}
+
 function updateProgressBadges() {
   if (!examState) return;
+  const paper = getActiveExamPaper(examState);
   const a = examState.answers;
   const coreDone = Object.keys(a.grammar).length + Object.keys(a.vocab).length;
+
   const r1Done = Object.keys(a.readingP1).length;
-  const r2Done = READING_EXAM_SET.part2.tasks.length * 5; // ordered list always initialized (10 slots)
+  const r2Done = paper.reading.part2.tasks.reduce((sum, task) => {
+    return sum + (a.readingP2Touched?.[task.id] ? task.sentences.length : 0);
+  }, 0);
   const r3Done = Object.keys(a.readingP3).length;
   const r4Done = Object.keys(a.readingP4).length;
   const readingDone = r1Done + r2Done + r3Done + r4Done;
 
-  const w1Done = WRITING_EXAM_SET.part1.prompts.filter((p) => countWords(a.writingP1[p.id] || '') > 0).length;
+  const w1Done = paper.writing.part1.prompts.filter((p) => countWords(a.writingP1[p.id] || '') > 0).length;
   const w2Done = countWords(a.writingP2 || '') > 0 ? 1 : 0;
-  const w3Done = WRITING_EXAM_SET.part3.prompts.filter((p) => countWords(a.writingP3[p.id] || '') > 0).length;
+  const w3Done = paper.writing.part3.prompts.filter((p) => countWords(a.writingP3[p.id] || '') > 0).length;
   const w4Done = (countWords(a.writingP4Informal || '') > 0 ? 1 : 0) + (countWords(a.writingP4Formal || '') > 0 ? 1 : 0);
   const writingDone = w1Done + w2Done + w3Done + w4Done;
+
+  examState.componentStatus = {
+    core: examState.submitted ? 'submitted' : computeStatusLabel(coreDone, 50),
+    reading: examState.submitted ? 'submitted' : computeStatusLabel(readingDone, 29),
+    writing: examState.submitted ? 'submitted' : computeStatusLabel(writingDone, 11)
+  };
 
   const coreEl = document.getElementById('coreProgressBadge');
   const readEl = document.getElementById('readingProgressBadge');
@@ -193,28 +366,30 @@ function updateProgressBadges() {
 }
 
 // -------------------------------------------------------------
-// RENDERERS FOR CORE, READING, WRITING
+// RENDERERS FOR CORE, READING, WRITING (LIGHT ACADEMIC)
 // -------------------------------------------------------------
 function renderCoreSection() {
   const gramContainer = document.getElementById('examGrammarContainer');
   const vocabContainer = document.getElementById('examVocabContainer');
-  if (!gramContainer || !vocabContainer) return;
+  if (!gramContainer || !vocabContainer || !examState) return;
 
-  gramContainer.innerHTML = CORE_QUESTIONS.map((q, idx) => {
+  const paper = getActiveExamPaper(examState);
+
+  gramContainer.innerHTML = paper.grammar.map((q, idx) => {
     const selected = examState.answers.grammar[q.id];
     return `
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5 space-y-3">
+      <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Grammar Q${idx + 1} of 25</span>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(q.topic)}</span>
+          <span class="text-xs font-extrabold text-[#167A68] tabular-nums">Grammar Q${idx + 1} of 25</span>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-white border border-[#DDE4DF] text-[#64727D]">${escapeHtml(q.topic)}</span>
         </div>
-        <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(q.prompt)}</p>
+        <p class="text-sm font-semibold text-[#172B3A] leading-relaxed">${escapeHtml(q.prompt)}</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           ${q.options.map((opt, optIdx) => {
             const checked = selected === optIdx;
             return `
-              <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border ${checked ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'} text-xs sm:text-sm font-medium cursor-pointer transition-colors">
-                <input type="radio" name="gram_${escapeHtml(q.id)}" value="${optIdx}" data-section="grammar" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="text-indigo-600 focus:ring-indigo-500">
+              <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border ${checked ? 'border-[#167A68] bg-[#E8F3F0] text-[#105B50] font-semibold' : 'border-[#DDE4DF] bg-white text-[#172B3A]'} text-xs sm:text-sm cursor-pointer transition-colors">
+                <input type="radio" name="gram_${escapeHtml(q.id)}" value="${optIdx}" data-section="grammar" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="accent-[#167A68]">
                 <span>${escapeHtml(opt)}</span>
               </label>
             `;
@@ -227,26 +402,26 @@ function renderCoreSection() {
   const groupedSubtypes = ['Word Matching', 'Word Definitions', 'Word Usage', 'Collocations & Pairs'];
   let runningIdx = 0;
   vocabContainer.innerHTML = groupedSubtypes.map((subtype) => {
-    const items = VOCAB_QUESTIONS.filter((v) => v.subtype === subtype);
+    const items = paper.vocab.filter((v) => v.subtype === subtype);
     return `
       <div class="space-y-3 pt-2">
-        <h3 class="text-sm font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">${escapeHtml(subtype)}</h3>
+        <h3 class="text-xs font-black uppercase tracking-wider text-[#B58A43] border-b border-[#DDE4DF] pb-1.5">${escapeHtml(subtype)}</h3>
         ${items.map((q) => {
           runningIdx += 1;
           const selected = examState.answers.vocab[q.id];
           return `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5 space-y-3">
+            <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-4 sm:p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-purple-600 dark:text-purple-400">Vocabulary Q${runningIdx} of 25</span>
-                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(q.subtype)}</span>
+                <span class="text-xs font-extrabold text-[#167A68] tabular-nums">Vocabulary Q${runningIdx} of 25</span>
+                <span class="text-[11px] font-semibold text-[#64727D]">${escapeHtml(q.subtype)}</span>
               </div>
-              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(q.prompt)}</p>
+              <p class="text-sm font-semibold text-[#172B3A] leading-relaxed">${escapeHtml(q.prompt)}</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${q.options.map((opt, optIdx) => {
                   const checked = selected === optIdx;
                   return `
-                    <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border ${checked ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/60 text-purple-900 dark:text-purple-200' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'} text-xs sm:text-sm font-medium cursor-pointer transition-colors">
-                      <input type="radio" name="vocab_${escapeHtml(q.id)}" value="${optIdx}" data-section="vocab" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="text-purple-600 focus:ring-purple-500">
+                    <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border ${checked ? 'border-[#167A68] bg-[#E8F3F0] text-[#105B50] font-semibold' : 'border-[#DDE4DF] bg-white text-[#172B3A]'} text-xs sm:text-sm cursor-pointer transition-colors">
+                      <input type="radio" name="vocab_${escapeHtml(q.id)}" value="${optIdx}" data-section="vocab" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="accent-[#167A68]">
                       <span>${escapeHtml(opt)}</span>
                     </label>
                   `;
@@ -263,33 +438,47 @@ function renderCoreSection() {
 function renderReadingPart2TaskHTML(task) {
   const orderIds = examState.answers.readingP2[task.id] || task.sentences.map((s) => s.id);
   const sentenceMap = Object.fromEntries(task.sentences.map((s) => [s.id, s]));
+  const isTouched = Boolean(examState.answers.readingP2Touched?.[task.id]);
 
   return `
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-3" data-cohesion-task="${escapeHtml(task.id)}">
-      <h3 class="text-sm font-black text-slate-900 dark:text-white">${escapeHtml(task.title)}</h3>
-      <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm font-semibold text-emerald-950 dark:text-emerald-200">
-        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block mb-0.5">Fixed Sentence 1</span>
+    <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-5 space-y-3" data-cohesion-task="${escapeHtml(task.id)}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-black text-[#172B3A]">${escapeHtml(task.title)}</h3>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${isTouched ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#15803D]' : 'bg-[#FEF3C7] border-[#FDE68A] text-[#B45309]'}">
+            ${isTouched ? 'Sequence Reviewed' : 'Not Reviewed Yet'}
+          </span>
+          ${!isTouched ? `
+            <button type="button" data-confirm-cohesion="${escapeHtml(task.id)}"
+              class="px-2.5 py-1 rounded-lg bg-[#167A68] hover:bg-[#105B50] text-white text-[11px] font-bold cursor-pointer">
+              Confirm Current Order
+            </button>
+          ` : ''}
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#E8F3F0] border border-[#167A68]/30 text-xs sm:text-sm font-semibold text-[#105B50]">
+        <span class="text-[10px] font-black uppercase tracking-wider text-[#167A68] block mb-0.5">Fixed Sentence 1</span>
         ${escapeHtml(task.fixedFirstSentence)}
       </div>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Reorder sentences 2–6 using Move Up / Move Down buttons, keyboard ArrowUp / ArrowDown when focused, or drag-and-drop.</p>
+      <p class="text-[11px] text-[#64727D]">Reorder sentences 2–6 using Move Up / Move Down buttons, keyboard ArrowUp / ArrowDown when focused, or drag-and-drop.</p>
       <ol class="space-y-2 cohesion-list" data-task-id="${escapeHtml(task.id)}">
         ${orderIds.map((sid, idx) => {
           const item = sentenceMap[sid];
           if (!item) return '';
           return `
             <li draggable="true" tabindex="0" data-task-id="${escapeHtml(task.id)}" data-sentence-id="${escapeHtml(sid)}" data-index="${idx}"
-              class="cohesion-item flex items-start justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xs cursor-grab focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              class="cohesion-item flex items-start justify-between gap-3 p-3.5 rounded-xl bg-white border border-[#DDE4DF] cursor-grab focus:outline-none focus:ring-2 focus:ring-[#167A68]">
               <div class="flex items-start gap-3">
-                <span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${idx + 2}</span>
-                <span class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${escapeHtml(item.text)}</span>
+                <span class="w-6 h-6 rounded-lg bg-[#EDF1EE] border border-[#DDE4DF] text-[#167A68] text-xs font-black flex items-center justify-center shrink-0 mt-0.5 tabular-nums">${idx + 2}</span>
+                <span class="text-xs sm:text-sm text-[#172B3A] leading-relaxed">${escapeHtml(item.text)}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" data-move="up" data-task-id="${escapeHtml(task.id)}" data-index="${idx}" ${idx === 0 ? 'disabled' : ''}
                   aria-label="Move sentence ${idx + 2} up"
-                  class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">↑</button>
+                  class="px-2.5 py-1 rounded-lg border border-[#DDE4DF] bg-[#F5F6F2] text-xs font-bold text-[#172B3A] hover:bg-[#EDF1EE] disabled:opacity-40 cursor-pointer">↑</button>
                 <button type="button" data-move="down" data-task-id="${escapeHtml(task.id)}" data-index="${idx}" ${idx === orderIds.length - 1 ? 'disabled' : ''}
                   aria-label="Move sentence ${idx + 2} down"
-                  class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer">↓</button>
+                  class="px-2.5 py-1 rounded-lg border border-[#DDE4DF] bg-[#F5F6F2] text-xs font-bold text-[#172B3A] hover:bg-[#EDF1EE] disabled:opacity-40 cursor-pointer">↓</button>
               </div>
             </li>
           `;
@@ -301,30 +490,31 @@ function renderReadingPart2TaskHTML(task) {
 
 function renderReadingSection() {
   const container = document.getElementById('examReadingContainer');
-  if (!container) return;
+  if (!container || !examState) return;
 
-  const p1 = READING_EXAM_SET.part1;
-  const p2 = READING_EXAM_SET.part2;
-  const p3 = READING_EXAM_SET.part3;
-  const p4 = READING_EXAM_SET.part4;
+  const paper = getActiveExamPaper(examState);
+  const p1 = paper.reading.part1;
+  const p2 = paper.reading.part2;
+  const p3 = paper.reading.part3;
+  const p4 = paper.reading.part4;
 
   container.innerHTML = `
     <!-- Reading Part 1 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-4">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(p1.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p1.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(p1.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(p1.instructions)}</p>
       </div>
       <div class="space-y-4">
         ${p1.questions.map((q, idx) => {
           const selected = examState.answers.readingP1[q.id];
           return `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 space-y-2.5">
-              <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${idx + 1}. ${escapeHtml(q.prompt)}</p>
+            <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-4 space-y-2.5">
+              <p class="text-sm font-semibold text-[#172B3A]">${idx + 1}. ${escapeHtml(q.prompt)}</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 ${q.options.map((opt, optIdx) => `
-                  <label class="flex items-center gap-2 px-3 py-2 rounded-xl border ${selected === optIdx ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} text-xs sm:text-sm font-medium cursor-pointer">
-                    <input type="radio" name="rp1_${escapeHtml(q.id)}" value="${optIdx}" data-section="readingP1" data-qid="${escapeHtml(q.id)}" ${selected === optIdx ? 'checked' : ''} class="text-emerald-600">
+                  <label class="flex items-center gap-2 px-3 py-2 rounded-xl border ${selected === optIdx ? 'border-[#167A68] bg-[#E8F3F0] text-[#105B50] font-semibold' : 'border-[#DDE4DF] bg-white text-[#172B3A]'} text-xs sm:text-sm cursor-pointer">
+                    <input type="radio" name="rp1_${escapeHtml(q.id)}" value="${optIdx}" data-section="readingP1" data-qid="${escapeHtml(q.id)}" ${selected === optIdx ? 'checked' : ''} class="accent-[#167A68]">
                     <span>${escapeHtml(opt)}</span>
                   </label>
                 `).join('')}
@@ -336,10 +526,10 @@ function renderReadingSection() {
     </div>
 
     <!-- Reading Part 2 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-5">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(p2.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p2.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(p2.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(p2.instructions)}</p>
       </div>
       <div id="readingPart2Wrapper" class="space-y-5">
         ${p2.tasks.map((task) => renderReadingPart2TaskHTML(task)).join('')}
@@ -347,29 +537,29 @@ function renderReadingSection() {
     </div>
 
     <!-- Reading Part 3 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-5">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(p3.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p3.instructions)}</p>
-        <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">${escapeHtml(p3.topic)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(p3.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(p3.instructions)}</p>
+        <p class="text-xs font-bold text-[#167A68] mt-1">${escapeHtml(p3.topic)}</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         ${p3.people.map((person) => `
-          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-2">
-            <h3 class="text-sm font-black text-indigo-700 dark:text-indigo-300">${escapeHtml(person.name)}</h3>
-            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(person.text)}</p>
+          <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-4 space-y-2">
+            <h3 class="text-sm font-black text-[#167A68]">${escapeHtml(person.name)}</h3>
+            <p class="text-xs sm:text-sm text-[#172B3A] leading-relaxed">${escapeHtml(person.text)}</p>
           </div>
         `).join('')}
       </div>
       <div class="space-y-3 pt-2">
-        <h3 class="text-sm font-black text-slate-900 dark:text-white">Match All 7 Statements</h3>
+        <h3 class="text-sm font-black text-[#172B3A]">Match All 7 Statements</h3>
         ${p3.statements.map((st, idx) => {
           const val = examState.answers.readingP3[st.id] || '';
           return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
-              <span class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">${idx + 1}. ${escapeHtml(st.statement)}</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50">
+              <span class="text-xs sm:text-sm font-medium text-[#172B3A]">${idx + 1}. ${escapeHtml(st.statement)}</span>
               <select data-section="readingP3" data-qid="${escapeHtml(st.id)}" aria-label="Select speaker for statement ${idx + 1}"
-                class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 shrink-0">
+                class="px-3 py-2 rounded-xl border border-[#DDE4DF] bg-white text-xs font-bold text-[#172B3A] shrink-0">
                 <option value="">-- Choose Person --</option>
                 ${['A', 'B', 'C', 'D'].map((letter) => `<option value="${letter}" ${val === letter ? 'selected' : ''}>Person ${letter}</option>`).join('')}
               </select>
@@ -380,34 +570,34 @@ function renderReadingSection() {
     </div>
 
     <!-- Reading Part 4 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-5">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(p4.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p4.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(p4.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(p4.instructions)}</p>
       </div>
 
-      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 space-y-2">
-        <h3 class="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Available Headings (8 Headings — 1 Is Unused)</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-800 dark:text-slate-200">
+      <div class="rounded-xl border border-[#167A68]/30 bg-[#E8F3F0] p-4 space-y-2">
+        <h3 class="text-xs font-black uppercase tracking-wider text-[#167A68]">Available Headings (8 Headings — 1 Is Unused)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#172B3A]">
           ${p4.headings.map((h) => `<div><strong>${escapeHtml(h.id)}:</strong> ${escapeHtml(h.text)}</div>`).join('')}
         </div>
       </div>
 
       <div class="space-y-4">
-        <h3 class="text-lg font-black text-slate-900 dark:text-white">${escapeHtml(p4.passageTitle)}</h3>
+        <h3 class="text-lg font-black text-[#172B3A]">${escapeHtml(p4.passageTitle)}</h3>
         ${p4.paragraphs.map((para) => {
           const val = examState.answers.readingP4[para.num] || '';
           return `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5 space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-2.5">
-                <span class="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">Paragraph ${para.num}</span>
+            <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDE4DF] pb-2.5">
+                <span class="text-xs font-black uppercase tracking-wider text-[#172B3A]">Paragraph ${para.num}</span>
                 <select data-section="readingP4" data-qid="${para.num}" aria-label="Select heading for Paragraph ${para.num}"
-                  class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100">
+                  class="px-3 py-1.5 rounded-xl border border-[#DDE4DF] bg-white text-xs font-bold text-[#172B3A]">
                   <option value="">-- Choose Heading (H1–H8) --</option>
                   ${p4.headings.map((h) => `<option value="${escapeHtml(h.id)}" ${val === h.id ? 'selected' : ''}>${escapeHtml(h.id)}: ${escapeHtml(h.text)}</option>`).join('')}
                 </select>
               </div>
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(para.text)}</p>
+              <p class="text-xs sm:text-sm text-[#172B3A] leading-relaxed">${escapeHtml(para.text)}</p>
             </div>
           `;
         }).join('')}
@@ -417,40 +607,41 @@ function renderReadingSection() {
 }
 
 function getWordBadgeHTML(words, min, max) {
-  if (words === 0) return `<span class="text-[11px] font-bold text-slate-400">0 words</span>`;
-  if (min !== null && words < min) return `<span class="text-[11px] font-bold text-amber-600 dark:text-amber-400">${words} words (Min ${min})</span>`;
-  if (max !== null && words > max) return `<span class="text-[11px] font-bold text-red-600 dark:text-red-400">${words} words (Max ${max})</span>`;
-  return `<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">${words} words (Within target)</span>`;
+  if (words === 0) return `<span class="text-[11px] font-bold text-[#64727D] tabular-nums">0 words</span>`;
+  if (min !== null && words < min) return `<span class="text-[11px] font-bold text-[#B45309] tabular-nums">${words} words (Min ${min})</span>`;
+  if (max !== null && words > max) return `<span class="text-[11px] font-bold text-[#B91C1C] tabular-nums">${words} words (Max ${max})</span>`;
+  return `<span class="text-[11px] font-bold text-[#15803D] tabular-nums">${words} words (In range)</span>`;
 }
 
 function renderWritingSection() {
   const container = document.getElementById('examWritingContainer');
-  if (!container) return;
+  if (!container || !examState) return;
 
-  const w1 = WRITING_EXAM_SET.part1;
-  const w2 = WRITING_EXAM_SET.part2;
-  const w3 = WRITING_EXAM_SET.part3;
-  const w4 = WRITING_EXAM_SET.part4;
+  const paper = getActiveExamPaper(examState);
+  const w1 = paper.writing.part1;
+  const w2 = paper.writing.part2;
+  const w3 = paper.writing.part3;
+  const w4 = paper.writing.part4;
 
   container.innerHTML = `
     <!-- Writing Part 1 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-4">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(w1.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(w1.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(w1.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(w1.instructions)}</p>
       </div>
       <div class="space-y-3">
         ${w1.prompts.map((p, idx) => {
           const val = examState.answers.writingP1[p.id] || '';
           const wc = countWords(val);
           return `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 space-y-2">
+            <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50 p-4 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label for="w1_${escapeHtml(p.id)}" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">${idx + 1}. ${escapeHtml(p.prompt)}</label>
+                <label for="w1_${escapeHtml(p.id)}" class="text-xs sm:text-sm font-semibold text-[#172B3A]">${idx + 1}. ${escapeHtml(p.prompt)}</label>
                 <span id="wc_w1_${escapeHtml(p.id)}">${getWordBadgeHTML(wc, 1, 5)}</span>
               </div>
               <input id="w1_${escapeHtml(p.id)}" type="text" value="${escapeHtml(val)}" data-writing-field="p1" data-qid="${escapeHtml(p.id)}"
-                placeholder="1–5 words..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100">
+                placeholder="1–5 words..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4DF] bg-white text-sm text-[#172B3A] focus:outline-none focus:border-[#167A68]">
             </div>
           `;
         }).join('')}
@@ -458,37 +649,37 @@ function renderWritingSection() {
     </div>
 
     <!-- Writing Part 2 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(w2.title)}</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(w2.instructions)}</p>
+          <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(w2.title)}</h2>
+          <p class="text-xs text-[#64727D]">${escapeHtml(w2.instructions)}</p>
         </div>
         <span id="wc_w2">${getWordBadgeHTML(countWords(examState.answers.writingP2), w2.minWords, w2.maxWords)}</span>
       </div>
-      <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(w2.prompt)}</p>
-      <textarea rows="3" data-writing-field="p2" placeholder="Write 20–30 words..."
-        class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100">${escapeHtml(examState.answers.writingP2)}</textarea>
+      <p class="text-sm font-semibold text-[#172B3A]">${escapeHtml(w2.prompt)}</p>
+      <textarea rows="3" data-writing-field="p2" placeholder="Write ${w2.minWords}–${w2.maxWords} words..."
+        class="w-full px-4 py-3 rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] text-sm text-[#172B3A] focus:outline-none focus:border-[#167A68]">${escapeHtml(examState.answers.writingP2)}</textarea>
     </div>
 
     <!-- Writing Part 3 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-4">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(w3.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(w3.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(w3.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(w3.instructions)}</p>
       </div>
       <div class="space-y-4">
         ${w3.prompts.map((p, idx) => {
           const val = examState.answers.writingP3[p.id] || '';
           return `
-            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 space-y-2.5">
+            <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50 p-4 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-black text-indigo-600 dark:text-indigo-400">Question ${idx + 1} • ${escapeHtml(p.speaker)}</span>
+                <span class="text-xs font-black text-[#167A68]">Question ${idx + 1} • ${escapeHtml(p.speaker)}</span>
                 <span id="wc_w3_${escapeHtml(p.id)}">${getWordBadgeHTML(countWords(val), w3.minWords, w3.maxWords)}</span>
               </div>
-              <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(p.prompt)}</p>
-              <textarea rows="3" data-writing-field="p3" data-qid="${escapeHtml(p.id)}" placeholder="Write 30–40 words..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100">${escapeHtml(val)}</textarea>
+              <p class="text-xs sm:text-sm font-semibold text-[#172B3A]">${escapeHtml(p.prompt)}</p>
+              <textarea rows="3" data-writing-field="p3" data-qid="${escapeHtml(p.id)}" placeholder="Write ${w3.minWords}–${w3.maxWords} words..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4DF] bg-white text-sm text-[#172B3A] focus:outline-none focus:border-[#167A68]">${escapeHtml(val)}</textarea>
             </div>
           `;
         }).join('')}
@@ -496,37 +687,37 @@ function renderWritingSection() {
     </div>
 
     <!-- Writing Part 4 -->
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] p-6 space-y-5">
       <div>
-        <h2 class="text-xl font-black text-slate-900 dark:text-white">${escapeHtml(w4.title)}</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(w4.instructions)}</p>
+        <h2 class="text-xl font-black text-[#172B3A]">${escapeHtml(w4.title)}</h2>
+        <p class="text-xs text-[#64727D]">${escapeHtml(w4.instructions)}</p>
       </div>
 
-      <div class="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/30 p-4 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+      <div class="rounded-xl border border-[#B58A43]/40 bg-[#FEF9EE] p-4 text-xs sm:text-sm text-[#172B3A] leading-relaxed">
         ${escapeHtml(w4.announcement)}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 space-y-2.5">
+        <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50 p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-indigo-600 dark:text-indigo-400">${escapeHtml(w4.informalTask.label)}</span>
+            <span class="text-xs font-black text-[#167A68]">${escapeHtml(w4.informalTask.label)}</span>
             <span id="wc_w4_inf">${getWordBadgeHTML(countWords(examState.answers.writingP4Informal), w4.informalTask.minWords, w4.informalTask.maxWords)}</span>
           </div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(w4.informalTask.audience)}</div>
-          <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(w4.informalTask.prompt)}</p>
-          <textarea rows="6" data-writing-field="p4_informal" placeholder="Write informal email (40–50 words)..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100">${escapeHtml(examState.answers.writingP4Informal)}</textarea>
+          <div class="text-[11px] font-bold text-[#64727D]">${escapeHtml(w4.informalTask.audience)}</div>
+          <p class="text-xs text-[#172B3A]">${escapeHtml(w4.informalTask.prompt)}</p>
+          <textarea rows="6" data-writing-field="p4_informal" placeholder="Write informal email (${w4.informalTask.minWords}–${w4.informalTask.maxWords} words)..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4DF] bg-white text-sm text-[#172B3A] focus:outline-none focus:border-[#167A68]">${escapeHtml(examState.answers.writingP4Informal)}</textarea>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 space-y-2.5">
+        <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/50 p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-purple-600 dark:text-purple-400">${escapeHtml(w4.formalTask.label)}</span>
+            <span class="text-xs font-black text-[#B58A43]">${escapeHtml(w4.formalTask.label)}</span>
             <span id="wc_w4_for">${getWordBadgeHTML(countWords(examState.answers.writingP4Formal), w4.formalTask.minWords, w4.formalTask.maxWords)}</span>
           </div>
-          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(w4.formalTask.audience)}</div>
-          <p class="text-xs text-slate-700 dark:text-slate-300">${escapeHtml(w4.formalTask.prompt)}</p>
-          <textarea rows="9" data-writing-field="p4_formal" placeholder="Write formal email (120–150 words)..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-slate-100">${escapeHtml(examState.answers.writingP4Formal)}</textarea>
+          <div class="text-[11px] font-bold text-[#64727D]">${escapeHtml(w4.formalTask.audience)}</div>
+          <p class="text-xs text-[#172B3A]">${escapeHtml(w4.formalTask.prompt)}</p>
+          <textarea rows="9" data-writing-field="p4_formal" placeholder="Write formal email (${w4.formalTask.minWords}–${w4.formalTask.maxWords} words)..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4DF] bg-white text-sm text-[#172B3A] focus:outline-none focus:border-[#167A68]">${escapeHtml(examState.answers.writingP4Formal)}</textarea>
         </div>
       </div>
     </div>
@@ -537,17 +728,21 @@ function renderWritingSection() {
 // COHESION REORDERING (ACCESSIBLE + DRAG-AND-DROP)
 // -------------------------------------------------------------
 function moveCohesionSentence(taskId, fromIdx, toIdx) {
+  if (!examState || examState.paused) return;
   const arr = examState.answers.readingP2[taskId];
   if (!Array.isArray(arr)) return;
   if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) return;
 
   const [moved] = arr.splice(fromIdx, 1);
   arr.splice(toIdx, 0, moved);
+  examState.answers.readingP2Touched[taskId] = true;
   persistExamState();
+  updateProgressBadges();
 
+  const paper = getActiveExamPaper(examState);
   const wrapper = document.getElementById('readingPart2Wrapper');
   if (wrapper) {
-    wrapper.innerHTML = READING_EXAM_SET.part2.tasks.map((t) => renderReadingPart2TaskHTML(t)).join('');
+    wrapper.innerHTML = paper.reading.part2.tasks.map((t) => renderReadingPart2TaskHTML(t)).join('');
     announceToScreenReader(`Moved sentence to position ${toIdx + 2}`);
   }
 }
@@ -557,7 +752,7 @@ let draggedIndex = null;
 
 function bindActiveWorkspaceEvents() {
   activeView.addEventListener('change', (e) => {
-    if (!examState) return;
+    if (!examState || examState.paused) return;
     const target = e.target;
     const section = target.getAttribute('data-section');
     const qid = target.getAttribute('data-qid');
@@ -582,12 +777,13 @@ function bindActiveWorkspaceEvents() {
   });
 
   activeView.addEventListener('input', (e) => {
-    if (!examState) return;
+    if (!examState || examState.paused) return;
     const target = e.target;
     const wField = target.getAttribute('data-writing-field');
     if (!wField) return;
     const qid = target.getAttribute('data-qid');
     const val = target.value;
+    const paper = getActiveExamPaper(examState);
 
     if (wField === 'p1' && qid) {
       examState.answers.writingP1[qid] = val;
@@ -596,27 +792,50 @@ function bindActiveWorkspaceEvents() {
     } else if (wField === 'p2') {
       examState.answers.writingP2 = val;
       const el = document.getElementById('wc_w2');
-      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), 20, 30);
+      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), paper.writing.part2.minWords, paper.writing.part2.maxWords);
     } else if (wField === 'p3' && qid) {
       examState.answers.writingP3[qid] = val;
       const el = document.getElementById(`wc_w3_${qid}`);
-      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), 30, 40);
+      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), paper.writing.part3.minWords, paper.writing.part3.maxWords);
     } else if (wField === 'p4_informal') {
       examState.answers.writingP4Informal = val;
       const el = document.getElementById('wc_w4_inf');
-      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), 40, 50);
+      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), paper.writing.part4.informalTask.minWords, paper.writing.part4.informalTask.maxWords);
     } else if (wField === 'p4_formal') {
       examState.answers.writingP4Formal = val;
       const el = document.getElementById('wc_w4_for');
-      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), 120, 150);
+      if (el) el.innerHTML = getWordBadgeHTML(countWords(val), paper.writing.part4.formalTask.minWords, paper.writing.part4.formalTask.maxWords);
     }
 
     persistExamState();
     updateProgressBadges();
   });
 
-  // Up/Down button click handling for Reading Part 2
   activeView.addEventListener('click', (e) => {
+    const pauseBtn = e.target.closest('#pauseExamBtn, #resumeFromBannerBtn');
+    if (pauseBtn) {
+      togglePauseExam();
+      return;
+    }
+
+    if (examState?.paused) return;
+
+    const confirmCohesionBtn = e.target.closest('button[data-confirm-cohesion]');
+    if (confirmCohesionBtn) {
+      const taskId = confirmCohesionBtn.getAttribute('data-confirm-cohesion');
+      if (taskId) {
+        examState.answers.readingP2Touched[taskId] = true;
+        persistExamState();
+        updateProgressBadges();
+        const paper = getActiveExamPaper(examState);
+        const wrapper = document.getElementById('readingPart2Wrapper');
+        if (wrapper) {
+          wrapper.innerHTML = paper.reading.part2.tasks.map((t) => renderReadingPart2TaskHTML(t)).join('');
+        }
+      }
+      return;
+    }
+
     const moveBtn = e.target.closest('button[data-move]');
     if (moveBtn) {
       const taskId = moveBtn.getAttribute('data-task-id');
@@ -638,8 +857,8 @@ function bindActiveWorkspaceEvents() {
     }
   });
 
-  // Keyboard ArrowUp / ArrowDown support on cohesion list items
   activeView.addEventListener('keydown', (e) => {
+    if (examState?.paused) return;
     const li = e.target.closest('.cohesion-item');
     if (!li) return;
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -655,8 +874,8 @@ function bindActiveWorkspaceEvents() {
     }
   });
 
-  // Drag & Drop support on cohesion items
   activeView.addEventListener('dragstart', (e) => {
+    if (examState?.paused) return;
     const li = e.target.closest('.cohesion-item');
     if (!li) return;
     draggedTaskId = li.getAttribute('data-task-id');
@@ -665,6 +884,7 @@ function bindActiveWorkspaceEvents() {
   });
 
   activeView.addEventListener('dragover', (e) => {
+    if (examState?.paused) return;
     const li = e.target.closest('.cohesion-item');
     if (li && li.getAttribute('data-task-id') === draggedTaskId) {
       e.preventDefault();
@@ -672,6 +892,7 @@ function bindActiveWorkspaceEvents() {
   });
 
   activeView.addEventListener('drop', (e) => {
+    if (examState?.paused) return;
     const li = e.target.closest('.cohesion-item');
     if (!li || draggedTaskId === null) return;
     e.preventDefault();
@@ -691,9 +912,9 @@ function bindActiveWorkspaceEvents() {
 }
 
 // -------------------------------------------------------------
-// SCORING & SUBMISSION (NO FABRICATED SCORES)
+// SCORING & SUBMISSION (ALL 6 OBJECTIVE SECTIONS CAPTURED IN MISTAKE NOTEBOOK)
 // -------------------------------------------------------------
-function gradeObjectiveComponents(state) {
+function gradeObjectiveComponents(state, paper) {
   const topicStats = {};
   const addTopicStat = (topic, isCorrect) => {
     if (!topicStats[topic]) topicStats[topic] = { correct: 0, total: 0 };
@@ -703,12 +924,13 @@ function gradeObjectiveComponents(state) {
 
   // Core Grammar (25)
   let gramCorrect = 0;
-  const gramReview = CORE_QUESTIONS.map((q, idx) => {
+  const gramReview = paper.grammar.map((q, idx) => {
     const sel = state.answers.grammar[q.id];
     const ok = sel === q.correctIndex;
     if (ok) gramCorrect += 1;
     else {
       recordMistake({
+        questionId: q.id,
         section: 'Core Grammar',
         topic: q.topic,
         question: q.prompt,
@@ -725,12 +947,13 @@ function gradeObjectiveComponents(state) {
 
   // Core Vocabulary (25)
   let vocabCorrect = 0;
-  const vocabReview = VOCAB_QUESTIONS.map((q, idx) => {
+  const vocabReview = paper.vocab.map((q, idx) => {
     const sel = state.answers.vocab[q.id];
     const ok = sel === q.correctIndex;
     if (ok) vocabCorrect += 1;
     else {
       recordMistake({
+        questionId: q.id,
         section: 'Core Vocabulary',
         topic: q.subtype,
         question: q.prompt,
@@ -747,12 +970,13 @@ function gradeObjectiveComponents(state) {
 
   // Reading Part 1 (5)
   let r1Correct = 0;
-  READING_EXAM_SET.part1.questions.forEach((q) => {
+  const r1Review = paper.reading.part1.questions.map((q, idx) => {
     const sel = state.answers.readingP1[q.id];
     const ok = sel === q.correctIndex;
     if (ok) r1Correct += 1;
     else {
       recordMistake({
+        questionId: q.id,
         section: 'Reading Part 1',
         topic: 'Sentence Comprehension',
         question: q.prompt,
@@ -764,41 +988,102 @@ function gradeObjectiveComponents(state) {
       });
     }
     addTopicStat('Reading: Sentence Comprehension', ok);
+    return { num: idx + 1, q, sel, ok };
   });
 
   // Reading Part 2 (2 tasks x 5 movable sentences = 10 positions)
   let r2Correct = 0;
-  READING_EXAM_SET.part2.tasks.forEach((task) => {
+  const r2Review = [];
+  paper.reading.part2.tasks.forEach((task) => {
     const order = state.answers.readingP2[task.id] || [];
     const byId = Object.fromEntries(task.sentences.map((s) => [s.id, s]));
+    const canonical = [...task.sentences].sort((a, b) => a.correctPosition - b.correctPosition);
+    let taskScore = 0;
     order.forEach((sid, idx) => {
       const ok = byId[sid] && byId[sid].correctPosition === idx;
-      if (ok) r2Correct += 1;
+      if (ok) {
+        r2Correct += 1;
+        taskScore += 1;
+      }
       addTopicStat('Reading: Text Cohesion', ok);
+    });
+
+    if (taskScore < task.sentences.length) {
+      const userOrderSummary = order.map((sid, i) => `${i + 2}. ${byId[sid]?.text || ''}`).join(' | ');
+      const correctOrderSummary = canonical.map((s, i) => `${i + 2}. ${s.text}`).join(' | ');
+      recordMistake({
+        questionId: task.id,
+        section: 'Reading Part 2',
+        topic: 'Text Cohesion',
+        question: `${task.title}: ${task.fixedFirstSentence}`,
+        options: canonical.map((s, i) => `Pos ${i + 2}: ${s.text}`),
+        selectedAnswer: state.answers.readingP2Touched?.[task.id]
+          ? `${taskScore}/5 positions correct — Your order: ${userOrderSummary.slice(0, 180)}`
+          : '(Unreviewed / default order kept)',
+        correctAnswer: correctOrderSummary,
+        explanation: task.explanation,
+        source: 'exam-engine'
+      });
+    }
+    r2Review.push({
+      task,
+      score: taskScore,
+      total: task.sentences.length,
+      touched: Boolean(state.answers.readingP2Touched?.[task.id])
     });
   });
 
   // Reading Part 3 (7 statements)
   let r3Correct = 0;
-  READING_EXAM_SET.part3.statements.forEach((st) => {
-    const ok = state.answers.readingP3[st.id] === st.correctPerson;
+  const r3Review = paper.reading.part3.statements.map((st, idx) => {
+    const sel = state.answers.readingP3[st.id] || '';
+    const ok = sel === st.correctPerson;
     if (ok) r3Correct += 1;
+    else {
+      recordMistake({
+        questionId: st.id,
+        section: 'Reading Part 3',
+        topic: 'Opinion Matching',
+        question: `${paper.reading.part3.topic || 'Opinion Matching'}: "${st.statement}"`,
+        options: ['Person A', 'Person B', 'Person C', 'Person D'],
+        selectedAnswer: sel ? `Person ${sel}` : '(Unanswered)',
+        correctAnswer: `Person ${st.correctPerson}`,
+        explanation: st.explanation,
+        source: 'exam-engine'
+      });
+    }
     addTopicStat('Reading: Opinion Matching', ok);
+    return { num: idx + 1, st, sel, ok };
   });
 
   // Reading Part 4 (7 paragraphs)
   let r4Correct = 0;
-  READING_EXAM_SET.part4.paragraphs.forEach((para) => {
-    const ok = state.answers.readingP4[para.num] === para.correctHeadingId;
+  const headingsMap = Object.fromEntries(paper.reading.part4.headings.map((h) => [h.id, `${h.id}: ${h.text}`]));
+  const r4Review = paper.reading.part4.paragraphs.map((para) => {
+    const sel = state.answers.readingP4[para.num] || '';
+    const ok = sel === para.correctHeadingId;
     if (ok) r4Correct += 1;
+    else {
+      recordMistake({
+        questionId: `${paper.reading.id || 'read'}_p${para.num}`,
+        section: 'Reading Part 4',
+        topic: 'Heading Match',
+        question: `${paper.reading.part4.passageTitle} — Paragraph ${para.num}: "${para.text.slice(0, 140)}..."`,
+        options: paper.reading.part4.headings.map((h) => `${h.id}: ${h.text}`),
+        selectedAnswer: sel ? (headingsMap[sel] || sel) : '(Unanswered)',
+        correctAnswer: headingsMap[para.correctHeadingId] || para.correctHeadingId,
+        explanation: `Paragraph ${para.num} aligns with ${headingsMap[para.correctHeadingId] || para.correctHeadingId}.`,
+        source: 'exam-engine'
+      });
+    }
     addTopicStat('Reading: Heading Match', ok);
+    return { para, sel, selText: headingsMap[sel] || 'Unanswered', correctText: headingsMap[para.correctHeadingId], ok };
   });
 
   const coreTotal = 50;
   const coreCorrect = gramCorrect + vocabCorrect;
   const readingTotal = 5 + 10 + 7 + 7; // 29 scored reading positions
   const readingCorrect = r1Correct + r2Correct + r3Correct + r4Correct;
-  const readingScaled50 = Math.round((readingCorrect / readingTotal) * 50);
 
   return {
     gramCorrect,
@@ -812,15 +1097,18 @@ function gradeObjectiveComponents(state) {
     r4Correct,
     readingCorrect,
     readingTotal,
-    readingScaled50,
     readingPct: Math.round((readingCorrect / readingTotal) * 100),
     topicStats,
     gramReview,
-    vocabReview
+    vocabReview,
+    r1Review,
+    r2Review,
+    r3Review,
+    r4Review
   };
 }
 
-async function evaluateWritingOptional(state) {
+async function evaluateWritingOptional(state, paper) {
   const w4InfWc = countWords(state.answers.writingP4Informal);
   const w4ForWc = countWords(state.answers.writingP4Formal);
   const w2Wc = countWords(state.answers.writingP2);
@@ -835,7 +1123,7 @@ async function evaluateWritingOptional(state) {
     return { status: 'empty', message: 'No writing responses were submitted.' };
   }
 
-  const sysPrompt = `You are an ICAP ECS Writing Evaluator assessing a candidate's 4-part Writing mock submission (Practice Estimate only).
+  const sysPrompt = `You are an ICAP ECS Writing Evaluator assessing a candidate's 4-part Writing mock submission (Educational Practice Estimate Only — not official grading).
 Evaluate Parts 1-4 strictly against word targets, task achievement, register shift (informal 40-50w vs formal 120-150w), lexical range, and grammatical accuracy.
 Return strictly JSON:
 {
@@ -853,17 +1141,18 @@ Return strictly JSON:
 }`;
 
   const userPrompt = JSON.stringify({
+    writingSetTitle: paper.writing.label || 'Mock Paper',
     part1: state.answers.writingP1,
-    part2: { response: state.answers.writingP2, wordCount: w2Wc, target: '20-30 words' },
-    part3: state.answers.writingP3,
+    part2: { prompt: paper.writing.part2.prompt, response: state.answers.writingP2, wordCount: w2Wc, target: '20-30 words' },
+    part3: paper.writing.part3.prompts.map((p) => ({ prompt: p.prompt, response: state.answers.writingP3[p.id] || '' })),
     part4: {
+      announcement: paper.writing.part4.announcement,
       informal: { response: state.answers.writingP4Informal, wordCount: w4InfWc, target: '40-50 words' },
       formal: { response: state.answers.writingP4Formal, wordCount: w4ForWc, target: '120-150 words' }
     }
   });
 
   try {
-    // Pass fallbackData = null so API unavailability is NEVER masked by a fabricated score
     const aiRes = await callGeminiAPI(sysPrompt, userPrompt, null, { temperature: 0.25 });
     const raw50 = Number(aiRes?.scaledWritingScore50);
     if (!Number.isFinite(raw50)) {
@@ -900,14 +1189,17 @@ async function finalizeExamSubmission(isAutoExpired = false) {
 
   const elapsedSeconds = Math.min(
     TOTAL_EXAM_SECONDS,
-    Math.max(1, Math.round((Date.now() - examState.startedAtMs) / 1000))
+    Math.max(1, Math.round(getElapsedActiveMs(examState) / 1000))
   );
 
   examState.submitted = true;
+  examState.reviewed = true;
+  examState.componentStatus = { core: 'reviewed', reading: 'reviewed', writing: 'reviewed' };
+  const paper = getActiveExamPaper(examState);
   localStorage.removeItem(ACTIVE_EXAM_KEY);
 
-  const objResults = gradeObjectiveComponents(examState);
-  const writingResult = await evaluateWritingOptional(examState);
+  const objResults = gradeObjectiveComponents(examState, paper);
+  const writingResult = await evaluateWritingOptional(examState, paper);
 
   const objectivePct = Math.round(((objResults.coreCorrect + objResults.readingCorrect) / (objResults.coreTotal + objResults.readingTotal)) * 100);
   const recordedPct = writingResult.status === 'evaluated'
@@ -929,121 +1221,149 @@ async function finalizeExamSubmission(isAutoExpired = false) {
       examId: examState.examId,
       autoExpired: isAutoExpired,
       writingStatus: writingResult.status,
-      readingScaled50: objResults.readingScaled50,
-      writingScaled50: writingResult.status === 'evaluated' ? writingResult.scaledWritingScore50 : null
+      readingCorrect: objResults.readingCorrect,
+      readingTotal: objResults.readingTotal,
+      writingEstimate50: writingResult.status === 'evaluated' ? writingResult.scaledWritingScore50 : null,
+      questionSnapshot: examState.questionSnapshot
     }
   });
 
-  renderResultsView(objResults, writingResult, elapsedSeconds);
+  renderResultsView(objResults, writingResult, elapsedSeconds, paper);
   isSubmitting = false;
 }
 
-function renderResultsView(obj, writing, elapsedSeconds) {
+function renderResultsView(obj, writing, elapsedSeconds, paper) {
   activeView.classList.add('hidden');
   instructionView.classList.add('hidden');
   resultsView.classList.remove('hidden');
 
   const minsTaken = Math.max(1, Math.round(elapsedSeconds / 60));
-  const readingThresholdMet = obj.readingScaled50 >= 38;
-  const writingThresholdMet = writing.status === 'evaluated' ? writing.scaledWritingScore50 >= 40 : null;
 
   resultsView.innerHTML = `
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+    <div class="bg-white rounded-2xl border border-[#DDE4DF] shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DDE4DF] pb-5">
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Practice Estimate Only — Not an Official ICAP Result</span>
-          <h1 class="font-display text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">Mock Exam Diagnostic Summary</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Completed in ${minsTaken} minute${minsTaken === 1 ? '' : 's'} • Incorrect Core &amp; Reading items added to your Mistake Notebook.</p>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#B58A43]">Raw Practice Score &amp; AI Educational Estimate — Not an Official ICAP Score</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-black text-[#172B3A] mt-1">Mock Exam Diagnostic Summary</h1>
+          <p class="text-xs text-[#64727D] mt-1">Active time: ${minsTaken} minute${minsTaken === 1 ? '' : 's'} • Incorrect items across Core &amp; Reading Parts 1–4 saved to your Mistake Notebook.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <a href="/practice-centre.html#mistakes" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Open Mistake Notebook</a>
-          <button type="button" id="retakeExamBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Start New Mock</button>
+          <a href="/practice-centre.html#mistakes" class="px-4 py-2.5 rounded-xl border border-[#DDE4DF] bg-[#EDF1EE] hover:bg-[#DDE4DF] text-[#172B3A] text-xs font-bold">Open Mistake Notebook</a>
+          <button type="button" id="retakeExamBtn" class="px-4 py-2.5 rounded-xl bg-[#167A68] hover:bg-[#105B50] text-white text-xs font-bold cursor-pointer">Start New Mock</button>
         </div>
       </div>
 
       <!-- 3 Component Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2">
-          <div class="text-xs font-black uppercase text-indigo-600 dark:text-indigo-400">A. Core (Grammar + Vocab)</div>
-          <div class="text-3xl font-black text-slate-900 dark:text-white">${obj.coreCorrect} / 50 <span class="text-sm font-bold text-slate-500">(${obj.corePct}%)</span></div>
-          <p class="text-xs text-slate-600 dark:text-slate-400">Grammar: ${obj.gramCorrect}/25 • Vocabulary: ${obj.vocabCorrect}/25</p>
+        <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-5 space-y-2">
+          <div class="text-xs font-black uppercase text-[#167A68]">A. Core Raw Score</div>
+          <div class="text-3xl font-black text-[#172B3A] tabular-nums">${obj.coreCorrect} / 50 <span class="text-sm font-bold text-[#64727D]">(${obj.corePct}%)</span></div>
+          <p class="text-xs text-[#64727D] tabular-nums">Grammar: ${obj.gramCorrect}/25 • Vocabulary: ${obj.vocabCorrect}/25</p>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2">
-          <div class="text-xs font-black uppercase text-emerald-600 dark:text-emerald-400">B. Reading (Practice Estimate)</div>
-          <div class="text-3xl font-black text-slate-900 dark:text-white">${obj.readingScaled50} / 50 <span class="text-sm font-bold text-slate-500">(${obj.readingCorrect}/${obj.readingTotal} items)</span></div>
-          <p class="text-xs text-slate-600 dark:text-slate-400">
-            P1: ${obj.r1Correct}/5 • P2: ${obj.r2Correct}/10 • P3: ${obj.r3Correct}/7 • P4: ${obj.r4Correct}/7
-            <br><span class="font-semibold ${readingThresholdMet ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">Practice Benchmark vs ICAP Reading B2 (38/50): ${readingThresholdMet ? 'At/Above 38' : 'Below 38'}</span>
+        <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-5 space-y-2">
+          <div class="text-xs font-black uppercase text-[#167A68]">B. Reading Objective Accuracy</div>
+          <div class="text-3xl font-black text-[#172B3A] tabular-nums">${obj.readingCorrect} / ${obj.readingTotal} <span class="text-sm font-bold text-[#64727D]">(${obj.readingPct}%)</span></div>
+          <p class="text-xs text-[#64727D] tabular-nums">
+            Part 1: ${obj.r1Correct}/5 • Part 2: ${obj.r2Correct}/10<br>Part 3: ${obj.r3Correct}/7 • Part 4: ${obj.r4Correct}/7
           </p>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2">
-          <div class="text-xs font-black uppercase text-purple-600 dark:text-purple-400">C. Writing (Practice Estimate)</div>
+        <div class="rounded-xl border border-[#DDE4DF] bg-[#EDF1EE]/60 p-5 space-y-2">
+          <div class="text-xs font-black uppercase text-[#B58A43]">C. Writing (Educational Estimate Only)</div>
           ${writing.status === 'evaluated' ? `
-            <div class="text-3xl font-black text-slate-900 dark:text-white">${writing.scaledWritingScore50} / 50 <span class="text-sm font-bold text-slate-500">(${writing.percentEstimate}%)</span></div>
-            <p class="text-xs ${writingThresholdMet ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} font-semibold">
-              Practice Benchmark vs ICAP Writing B2 (40/50): ${writingThresholdMet ? 'At/Above 40' : 'Below 40'}
-            </p>
+            <div class="text-3xl font-black text-[#172B3A] tabular-nums">${writing.scaledWritingScore50} / 50 <span class="text-sm font-bold text-[#64727D]">(${writing.percentEstimate}%)</span></div>
+            <p class="text-xs text-[#64727D]">AI rubric feedback for practice guidance only.</p>
           ` : `
-            <div class="text-lg font-black text-amber-700 dark:text-amber-400">AI Evaluation Unavailable</div>
-            <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(writing.message)} No numeric Writing score was fabricated. Use the self-review checklist below or add a Gemini key in Settings.</p>
+            <div class="text-lg font-black text-[#B45309]">AI Evaluation Unavailable</div>
+            <p class="text-xs text-[#64727D]">${escapeHtml(writing.message)} No numeric Writing score was fabricated. Review with the rubric checklist below.</p>
           `}
         </div>
       </div>
 
-      <!-- ICAP Score Rule Note -->
-      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-        <strong>ICAP Official Score-Calculation Reference:</strong> Official ICAP ECS pass decisions use Aptis CEFR grading where Reading B2 = 38 and Writing B2 = 40 (with ICAP's conditional rule allowing one B2 + one B1 when the combined average meets the official threshold). Engi displays Practice Estimates only for self-diagnosis.
+      <div class="rounded-xl border border-[#DDE4DF] bg-[#F5F6F2] p-4 text-xs text-[#64727D] leading-relaxed">
+        <strong class="text-[#172B3A]">Score Reporting Notice:</strong> Core and Reading figures reflect exact item-level accuracy from this practice session. Official ICAP ECS grading applies Aptis CEFR scaling and moderation criteria that cannot be replicated outside the exam board.
       </div>
 
       <!-- Writing Feedback or Honest Self-Review Checklist -->
       ${writing.status === 'evaluated' && writing.data ? `
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <h2 class="text-lg font-black text-slate-900 dark:text-white">AI Writing Feedback (Parts 1–4)</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700 dark:text-slate-300">
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><strong>Part 1:</strong> ${escapeHtml(writing.data.partFeedback?.part1 || '')}</div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><strong>Part 2:</strong> ${escapeHtml(writing.data.partFeedback?.part2 || '')}</div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><strong>Part 3:</strong> ${escapeHtml(writing.data.partFeedback?.part3 || '')}</div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><strong>Part 4 Informal:</strong> ${escapeHtml(writing.data.partFeedback?.part4Informal || '')}</div>
-            <div class="md:col-span-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><strong>Part 4 Formal:</strong> ${escapeHtml(writing.data.partFeedback?.part4Formal || '')}</div>
+        <div class="rounded-xl border border-[#DDE4DF] p-5 space-y-3">
+          <h2 class="text-lg font-black text-[#172B3A]">AI Writing Feedback (Parts 1–4)</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-[#172B3A]">
+            <div class="p-3 rounded-xl bg-[#EDF1EE]/50 border border-[#DDE4DF]"><strong>Part 1:</strong> ${escapeHtml(writing.data.partFeedback?.part1 || '')}</div>
+            <div class="p-3 rounded-xl bg-[#EDF1EE]/50 border border-[#DDE4DF]"><strong>Part 2:</strong> ${escapeHtml(writing.data.partFeedback?.part2 || '')}</div>
+            <div class="p-3 rounded-xl bg-[#EDF1EE]/50 border border-[#DDE4DF]"><strong>Part 3:</strong> ${escapeHtml(writing.data.partFeedback?.part3 || '')}</div>
+            <div class="p-3 rounded-xl bg-[#EDF1EE]/50 border border-[#DDE4DF]"><strong>Part 4 Informal:</strong> ${escapeHtml(writing.data.partFeedback?.part4Informal || '')}</div>
+            <div class="md:col-span-2 p-3 rounded-xl bg-[#EDF1EE]/50 border border-[#DDE4DF]"><strong>Part 4 Formal:</strong> ${escapeHtml(writing.data.partFeedback?.part4Formal || '')}</div>
           </div>
         </div>
       ` : `
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <h2 class="text-lg font-black text-slate-900 dark:text-white">Writing Self-Review Checklist &amp; Model Benchmarks</h2>
-          <ul class="text-xs text-slate-700 dark:text-slate-300 list-disc pl-5 space-y-1">
-            <li>Part 1: Did all 5 replies use brief word-level answers (1–5 words) rather than full paragraphs?</li>
-            <li>Part 2: Did you stay strictly within 20–30 words while answering both parts of the prompt?</li>
-            <li>Part 3: Were all 3 forum replies between 30–40 words with clear reasoning?</li>
-            <li>Part 4: Did your informal email (40–50w) sound warm/friendly and your formal email (120–150w) maintain objective, respectful register with clear action requests?</li>
+        <div class="rounded-xl border border-[#DDE4DF] p-5 space-y-3">
+          <h2 class="text-lg font-black text-[#172B3A]">Writing Self-Review Checklist &amp; Model Benchmarks</h2>
+          <ul class="text-xs text-[#64727D] list-disc pl-5 space-y-1">
+            <li>Part 1: Did all 5 replies use brief word-level answers (1–5 words) rather than full sentences/paragraphs?</li>
+            <li>Part 2: Did you stay within ${paper.writing.part2.minWords}–${paper.writing.part2.maxWords} words while answering both parts of the prompt?</li>
+            <li>Part 3: Were all 3 forum replies between ${paper.writing.part3.minWords}–${paper.writing.part3.maxWords} words with clear reasoning?</li>
+            <li>Part 4: Did your informal email (${paper.writing.part4.informalTask.minWords}–${paper.writing.part4.informalTask.maxWords}w) sound friendly and your formal email (${paper.writing.part4.formalTask.minWords}–${paper.writing.part4.formalTask.maxWords}w) maintain respectful register with clear action requests?</li>
           </ul>
           <details class="pt-2">
-            <summary class="text-xs font-bold text-indigo-600 dark:text-indigo-400 cursor-pointer">View Part 4 Model Informal &amp; Formal Emails</summary>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs">
-              <pre class="whitespace-pre-wrap font-sans p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">${escapeHtml(WRITING_EXAM_SET.part4.informalTask.modelAnswer)}</pre>
-              <pre class="whitespace-pre-wrap font-sans p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">${escapeHtml(WRITING_EXAM_SET.part4.formalTask.modelAnswer)}</pre>
+            <summary class="text-xs font-bold text-[#167A68] cursor-pointer">View Part 4 Model Informal &amp; Formal Emails</summary>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 text-xs text-[#172B3A]">
+              <pre class="whitespace-pre-wrap font-sans p-3.5 rounded-xl bg-[#F5F6F2] border border-[#DDE4DF]">${escapeHtml(paper.writing.part4.informalTask.modelAnswer)}</pre>
+              <pre class="whitespace-pre-wrap font-sans p-3.5 rounded-xl bg-[#F5F6F2] border border-[#DDE4DF]">${escapeHtml(paper.writing.part4.formalTask.modelAnswer)}</pre>
             </div>
           </details>
         </div>
       `}
 
-      <!-- Question Review Accordion -->
-      <details class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
-        <summary class="text-sm font-black text-slate-900 dark:text-white cursor-pointer">Review All 50 Core Answers &amp; Explanations</summary>
+      <!-- Reading & Core Review Accordions -->
+      <details class="rounded-xl border border-[#DDE4DF] p-5">
+        <summary class="text-sm font-black text-[#172B3A] cursor-pointer">Review All 29 Reading Answers &amp; Explanations</summary>
+        <div class="mt-4 space-y-3 text-xs">
+          ${obj.r1Review.map((item) => `
+            <div class="p-3 rounded-xl border ${item.ok ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Reading P1 Q${item.num}: ${escapeHtml(item.q.prompt)}</div>
+              <div class="mt-1">Your answer: <strong>${escapeHtml(item.sel !== undefined ? item.q.options[item.sel] : 'Unanswered')}</strong> • Correct: <strong>${escapeHtml(item.q.options[item.q.correctIndex])}</strong></div>
+              <div class="text-[#64727D] mt-0.5">${escapeHtml(item.q.explanation)}</div>
+            </div>
+          `).join('')}
+          ${obj.r2Review.map((item) => `
+            <div class="p-3 rounded-xl border ${item.score === item.total ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Reading P2 (${escapeHtml(item.task.title)}): ${item.score}/${item.total} positions matched</div>
+              <div class="text-[#64727D] mt-0.5">${escapeHtml(item.task.explanation)}</div>
+            </div>
+          `).join('')}
+          ${obj.r3Review.map((item) => `
+            <div class="p-3 rounded-xl border ${item.ok ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Reading P3 S${item.num}: ${escapeHtml(item.st.statement)}</div>
+              <div class="mt-1">Your answer: <strong>${escapeHtml(item.sel ? `Person ${item.sel}` : 'Unanswered')}</strong> • Correct: <strong>Person ${escapeHtml(item.st.correctPerson)}</strong></div>
+              <div class="text-[#64727D] mt-0.5">${escapeHtml(item.st.explanation)}</div>
+            </div>
+          `).join('')}
+          ${obj.r4Review.map((item) => `
+            <div class="p-3 rounded-xl border ${item.ok ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Reading P4 Paragraph ${item.para.num}</div>
+              <div class="mt-1">Your answer: <strong>${escapeHtml(item.selText)}</strong> • Correct: <strong>${escapeHtml(item.correctText)}</strong></div>
+            </div>
+          `).join('')}
+        </div>
+      </details>
+
+      <details class="rounded-xl border border-[#DDE4DF] p-5">
+        <summary class="text-sm font-black text-[#172B3A] cursor-pointer">Review All 50 Core Answers &amp; Explanations</summary>
         <div class="mt-4 space-y-2.5">
           ${obj.gramReview.map((item) => `
-            <div class="p-3 rounded-xl border text-xs ${item.ok ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20'}">
-              <div class="font-bold">Grammar Q${item.num} (${escapeHtml(item.q.topic)}): ${escapeHtml(item.q.prompt)}</div>
+            <div class="p-3 rounded-xl border text-xs ${item.ok ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Grammar Q${item.num} (${escapeHtml(item.q.topic)}): ${escapeHtml(item.q.prompt)}</div>
               <div class="mt-1">Your answer: <strong>${escapeHtml(item.sel !== undefined ? item.q.options[item.sel] : 'Unanswered')}</strong> • Correct: <strong>${escapeHtml(item.q.options[item.q.correctIndex])}</strong></div>
-              <div class="text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(item.q.explanation)}</div>
+              <div class="text-[#64727D] mt-0.5">${escapeHtml(item.q.explanation)}</div>
             </div>
           `).join('')}
           ${obj.vocabReview.map((item) => `
-            <div class="p-3 rounded-xl border text-xs ${item.ok ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20'}">
-              <div class="font-bold">Vocab Q${item.num} (${escapeHtml(item.q.subtype)}): ${escapeHtml(item.q.prompt)}</div>
+            <div class="p-3 rounded-xl border text-xs ${item.ok ? 'border-[#86EFAC] bg-[#DCFCE7]/50' : 'border-[#FCA5A5] bg-[#FEE2E2]/50'}">
+              <div class="font-bold text-[#172B3A]">Vocab Q${item.num} (${escapeHtml(item.q.subtype)}): ${escapeHtml(item.q.prompt)}</div>
               <div class="mt-1">Your answer: <strong>${escapeHtml(item.sel !== undefined ? item.q.options[item.sel] : 'Unanswered')}</strong> • Correct: <strong>${escapeHtml(item.q.options[item.q.correctIndex])}</strong></div>
-              <div class="text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(item.q.explanation)}</div>
+              <div class="text-[#64727D] mt-0.5">${escapeHtml(item.q.explanation)}</div>
             </div>
           `).join('')}
         </div>
@@ -1068,6 +1388,7 @@ function enterActiveExam(state) {
   renderReadingSection();
   renderWritingSection();
   updateProgressBadges();
+  syncPauseUI();
   switchComponent(examState.activeComponent || 'core');
   startTimerLoop();
 }
@@ -1083,7 +1404,7 @@ function checkResumeState() {
     banner.classList.remove('hidden');
     if (meta) {
       meta.textContent = rem > 0
-        ? `Remaining time: ${formatHHMMSS(rem)} • Last active component: ${(existing.activeComponent || 'core').toUpperCase()}`
+        ? `Remaining time: ${formatHHMMSS(rem)}${existing.paused ? ' (Paused)' : ''} • Last active component: ${(existing.activeComponent || 'core').toUpperCase()}`
         : 'Time on your previous attempt expired — resume to submit and review your answers.';
     }
   } else {
@@ -1133,8 +1454,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const handleManualSubmit = async () => {
     const ok = await showConfirmModal({
-      title: 'Submit Official Mock Exam?',
-      message: 'Once submitted, the timer stops and your Core, Reading, and Writing components will be evaluated.',
+      title: 'Submit Mock Exam?',
+      message: 'Once submitted, the timer stops and your Core, Reading, and Writing responses will be evaluated.',
       confirmText: 'Submit Exam'
     });
     if (ok) finalizeExamSubmission(false);

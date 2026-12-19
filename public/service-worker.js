@@ -1,14 +1,15 @@
 /**
- * Engi - PWA Service Worker (v2)
- * Precaches active app pages and static assets while keeping /api/* network-only.
+ * Engi - PWA Service Worker (v3)
+ * Precaches active app pages, self-hosted CSS, and static assets while keeping /api/* network-only.
  */
 
-const CACHE_NAME = 'engi-pwa-v2';
+const CACHE_NAME = 'engi-pwa-v3';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
   '/',
   OFFLINE_URL,
+  '/engi-theme.css',
   '/practice-centre.html',
   '/practice-centre.js',
   '/exam.html',

@@ -104,7 +104,7 @@ export async function callGeminiAPI(systemPrompt, userPrompt, fallbackData = nul
       await enqueueRequest();
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
+      const timeoutId = setTimeout(() => controller.abort(), 28000);
 
       let response;
       try {
