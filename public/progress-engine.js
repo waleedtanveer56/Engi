@@ -1,231 +1,470 @@
 /**
  * progress-engine.js
- * Client-side progress engine, daily streak tracker, and test history store for ICAP CA English Learning Website.
+ * Unified client-side persistence, non-destructive migration, separated activity tracking,
+ * real topic mastery analytics, mistake notebook, spaced repetition (SM-2), and achievements.
  */
 
-const STREAK_KEY = 'engi_student_streak';
-const HISTORY_KEY = 'engi_test_history';
+export const STORAGE_KEYS = {
+  STREAK: 'engi_student_streak',
+  LEGACY_HISTORY: 'engi_test_history',
+  ACTIVITY_LOG: 'engi_activity_log_v2',
+  SAVED_ITEMS: 'engi_saved_items_v2',
+  LEGACY_FLASHCARDS: 'engi_custom_flashcards',
+  MIGRATION_DONE: 'engi_migration_v2_done',
+  MISTAKE_NOTEBOOK: 'engi_mistake_notebook_v1',
+  SRS_CARDS: 'engi_srs_cards_v1',
+  WORDS_MASTERED: 'engi_words_mastered_count',
+  ACHIEVEMENTS: 'engi_unlocked_achievements_v1',
+  USER_NAME: 'engi_user_name',
+  USER_GENDER: 'engi_user_gender',
+  USER_API_KEY: 'engi_user_api_key',
+  GEMINI_KEY_ALT: 'engi_gemini_key'
+};
 
-/**
- * Format date object to YYYY-MM-DD
- */
-export function getTodayDateString() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+export const SAVED_ITEMS_KEY = STORAGE_KEYS.SAVED_ITEMS;
+export const WORDS_MASTERED_KEY = STORAGE_KEYS.WORDS_MASTERED;
+export const ACHIEVEMENTS_STORAGE_KEY = STORAGE_KEYS.ACHIEVEMENTS;
+
+const VALID_SAVED_TYPES = new Set(['vocab', 'phrase', 'error', 'story', 'grammar']);
+
+function hasStorage() {
+  return typeof localStorage !== 'undefined';
+}
+
+function safeParse(raw, fallback) {
+  if (!raw || typeof raw !== 'string') return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeIdentifier(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+export function getTodayDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Calculates date string for yesterday
- */
 function getYesterdayDateString() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return getTodayDateString(d);
 }
 
-/**
- * Fetch streak data from localStorage
- */
-export function getStreakData() {
-  const dataRaw = localStorage.getItem(STREAK_KEY);
-  if (!dataRaw) {
-    return { current_streak: 0, last_active_date: null };
-  }
+// -------------------------------------------------------------
+// 1. SAFE ONE-TIME NON-DESTRUCTIVE MIGRATION
+// -------------------------------------------------------------
+function extractSavedKey(item) {
+  if (!item || typeof item !== 'object') return '';
+  const d = item.data || {};
+  return normalizeIdentifier(
+    item.title || d.word || d.english || d.incorrect || d.title || d.romanUrdu || item.id
+  );
+}
+
+export function migrateLegacyStorageIfNeeded() {
+  if (!hasStorage()) return false;
+  if (localStorage.getItem(STORAGE_KEYS.MIGRATION_DONE) === '1') return true;
+
   try {
-    return JSON.parse(dataRaw);
-  } catch (e) {
-    return { current_streak: 0, last_active_date: null };
+    // 1A. Migrate engi_custom_flashcards -> engi_saved_items_v2
+    const existingSavedRaw = localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS);
+    const existingSaved = Array.isArray(safeParse(existingSavedRaw, [])) ? safeParse(existingSavedRaw, []) : [];
+    const seenKeys = new Set(existingSaved.map((it) => `${it.type}:${extractSavedKey(it)}`));
+
+    const legacyFlashcards = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_FLASHCARDS), []);
+    const migratedSaved = [...existingSaved];
+
+    if (Array.isArray(legacyFlashcards)) {
+      legacyFlashcards.forEach((card, idx) => {
+        if (!card || !card.word) return;
+        const rawCat = String(card.category || '').toUpperCase();
+        const mappedType =
+          rawCat === 'GRAMMAR' ? 'error' :
+          rawCat === 'URDU' ? 'phrase' : 'vocab';
+        const dedupeKey = `${mappedType}:${normalizeIdentifier(card.word)}`;
+        if (seenKeys.has(dedupeKey)) return;
+        seenKeys.add(dedupeKey);
+
+        migratedSaved.push({
+          id: `save_mig_${Date.now()}_${idx}`,
+          type: mappedType,
+          title: String(card.word).trim(),
+          subtitle: String(card.urdu || card.category || 'Saved from Homepage').trim(),
+          category: String(card.category || 'General'),
+          difficulty: 'medium',
+          source: 'homepage-flashcard-migration',
+          dateSaved: card.savedAt || new Date().toISOString(),
+          savedAt: card.savedAt
+            ? new Date(card.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          timestamp: card.savedAt ? new Date(card.savedAt).getTime() || Date.now() : Date.now(),
+          data: mappedType === 'phrase'
+            ? { english: card.word, thought: card.urdu || '', tip: 'Migrated from Quick Trainer' }
+            : mappedType === 'error'
+              ? { incorrect: card.word, correct: card.urdu || '', rule: 'Saved Grammar Note' }
+              : { word: card.word, romanUrdu: card.urdu || '', category: card.category || 'General', definition: card.urdu || '' }
+        });
+      });
+    }
+
+    localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(migratedSaved));
+    const verifySaved = safeParse(localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS), null);
+    if (!Array.isArray(verifySaved)) {
+      return false;
+    }
+
+    // 1B. Migrate legacy engi_test_history -> engi_activity_log_v2 (preserving old data cleanly)
+    const existingLog = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), []);
+    const logArr = Array.isArray(existingLog) ? existingLog : [];
+    const existingLogIds = new Set(logArr.map((r) => r.id));
+
+    const legacyHistory = safeParse(localStorage.getItem(STORAGE_KEYS.LEGACY_HISTORY), []);
+    if (Array.isArray(legacyHistory)) {
+      legacyHistory.forEach((entry, idx) => {
+        if (!entry || typeof entry !== 'object') return;
+        const id = entry.id || `legacy_${idx}_${entry.timestamp || Date.now()}`;
+        if (existingLogIds.has(id)) return;
+        existingLogIds.add(id);
+
+        const rawType = String(entry.type || 'Practice');
+        const isZeroGen = rawType.toLowerCase().includes('zero foundation') && Number(entry.score) === 100 && (entry.questionsAttempted || 0) >= 1;
+        const kind =
+          rawType === 'Exam' ? 'assessment' :
+          isZeroGen ? 'learning' :
+          rawType === 'Revision' ? 'revision' : 'practice';
+
+        logArr.push({
+          id,
+          kind,
+          type: rawType,
+          section: entry.section || 'General',
+          date: entry.date || getTodayDateString(),
+          timestamp: entry.timestamp || new Date().toISOString(),
+          score: kind === 'learning' ? null : (typeof entry.score === 'number' ? Math.round(entry.score) : null),
+          questionsAttempted: Number(entry.questionsAttempted) || 1,
+          correctCount: typeof entry.correctCount === 'number' ? entry.correctCount : null,
+          durationSeconds: Number(entry.durationSeconds) || 0,
+          topicStats: entry.topicStats && typeof entry.topicStats === 'object' ? entry.topicStats : {},
+          isLegacy: true
+        });
+      });
+    }
+
+    logArr.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
+    localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(logArr));
+
+    // 1C. Sync API key aliases if only one exists
+    const keyPrimary = localStorage.getItem(STORAGE_KEYS.USER_API_KEY);
+    const keyAlt = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY_ALT);
+    if (keyPrimary && !keyAlt) {
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY_ALT, keyPrimary);
+    } else if (!keyPrimary && keyAlt) {
+      localStorage.setItem(STORAGE_KEYS.USER_API_KEY, keyAlt);
+    }
+
+    localStorage.setItem(STORAGE_KEYS.MIGRATION_DONE, '1');
+    return true;
+  } catch (err) {
+    console.warn('Storage migration deferred:', err);
+    return false;
   }
 }
 
-/**
- * Updates user streak based on activity date rules.
- * - Same day: keeps streak intact
- * - Yesterday: increments streak by 1
- * - Older than yesterday: resets streak to 1
- */
+// -------------------------------------------------------------
+// 2. DAILY STREAK TRACKING
+// -------------------------------------------------------------
+export function getStreakData() {
+  if (!hasStorage()) return { current_streak: 0, last_active_date: null };
+  const data = safeParse(localStorage.getItem(STORAGE_KEYS.STREAK), null);
+  if (!data || typeof data !== 'object') {
+    return { current_streak: 0, last_active_date: null };
+  }
+  return {
+    current_streak: Number(data.current_streak) || 0,
+    last_active_date: data.last_active_date || null
+  };
+}
+
 export function updateDailyStreak() {
+  if (!hasStorage()) return { current_streak: 0, last_active_date: null };
   const today = getTodayDateString();
   const yesterday = getYesterdayDateString();
-  let streakObj = getStreakData();
+  const streakObj = getStreakData();
 
   if (streakObj.last_active_date === today) {
-    // Already active today
     if (streakObj.current_streak === 0) streakObj.current_streak = 1;
   } else if (streakObj.last_active_date === yesterday) {
-    // Active yesterday, increment
     streakObj.current_streak += 1;
     streakObj.last_active_date = today;
   } else {
-    // Reset or initial activity
     streakObj.current_streak = 1;
     streakObj.last_active_date = today;
   }
 
-  localStorage.setItem(STREAK_KEY, JSON.stringify(streakObj));
+  localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(streakObj));
   return streakObj;
 }
 
-/**
- * Gets array of completed test records
- */
-export function getTestHistory() {
-  const historyRaw = localStorage.getItem(HISTORY_KEY);
-  if (!historyRaw) return [];
-  try {
-    return JSON.parse(historyRaw);
-  } catch (e) {
-    return [];
-  }
+// -------------------------------------------------------------
+// 3. SEPARATED ACTIVITY LOGGING (LEARNING / PRACTICE / ASSESSMENT / REVISION)
+// -------------------------------------------------------------
+export function getActivityLogs(kindFilter = null) {
+  if (!hasStorage()) return [];
+  migrateLegacyStorageIfNeeded();
+  const logs = safeParse(localStorage.getItem(STORAGE_KEYS.ACTIVITY_LOG), []);
+  const arr = Array.isArray(logs) ? logs : [];
+  if (!kindFilter) return arr;
+  return arr.filter((entry) => entry.kind === kindFilter);
 }
 
 /**
- * Appends a new test/writing evaluation record and updates streak
- * @param {string} type - "Exam", "Writing", "Audio Lesson"
- * @param {number} score - Score percentage (0 - 100)
- * @param {string} section - e.g. "Grammar & Reading", "Business Email", etc.
- * @param {number} questionsAttempted - Number of questions attempted
+ * Backward-compatible getter returning scored practice & assessment entries.
+ * Excludes pure content-generation 'learning' events from score history.
  */
-export function recordTestCompletion(type, score, section = "General", questionsAttempted = 1) {
+export function getTestHistory() {
+  return getActivityLogs().filter(
+    (entry) => (entry.kind === 'assessment' || entry.kind === 'practice') && typeof entry.score === 'number'
+  );
+}
+
+/**
+ * Record any measured activity cleanly without mixing learning actions into exam scores.
+ */
+export function recordActivity({
+  kind = 'practice',
+  type = 'Practice',
+  section = 'General',
+  score = null,
+  questionsAttempted = 1,
+  correctCount = null,
+  durationSeconds = 0,
+  topicStats = {},
+  metadata = {}
+} = {}) {
+  if (!hasStorage()) return null;
+  migrateLegacyStorageIfNeeded();
+
   const today = getTodayDateString();
-  
-  // 1. Update Streak
   const streakInfo = updateDailyStreak();
 
-  // 2. Append History Record
-  const history = getTestHistory();
+  const validKind = ['learning', 'practice', 'assessment', 'revision'].includes(kind) ? kind : 'practice';
+  const normalizedScore = typeof score === 'number' && !Number.isNaN(score)
+    ? Math.max(0, Math.min(100, Math.round(score)))
+    : null;
+
   const newRecord = {
-    id: 'test_' + Date.now(),
+    id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    kind: validKind,
+    type,
+    section,
     date: today,
     timestamp: new Date().toISOString(),
-    type,
-    score: Math.round(score),
-    section,
-    questionsAttempted: questionsAttempted || 1,
-    passed: score >= 50
+    score: validKind === 'learning' ? null : normalizedScore,
+    questionsAttempted: Math.max(0, Number(questionsAttempted) || 0),
+    correctCount: typeof correctCount === 'number' ? Math.max(0, correctCount) : null,
+    durationSeconds: Math.max(0, Math.round(Number(durationSeconds) || 0)),
+    topicStats: topicStats && typeof topicStats === 'object' ? topicStats : {},
+    metadata
   };
 
-  history.unshift(newRecord); // newest first
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  const logs = getActivityLogs();
+  logs.unshift(newRecord);
+  localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOG, JSON.stringify(logs.slice(0, 500)));
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('engi_activity_change', { detail: newRecord }));
+  }
 
   return { newRecord, streakInfo };
 }
 
 /**
- * Computes analytics stats for current month and overall usage
+ * Backward-compatible wrapper used by modules recording scored drills/exams/writing.
  */
+export function recordTestCompletion(type, score, section = 'General', questionsAttempted = 1, extra = {}) {
+  const kind = extra.kind || (type === 'Exam' ? 'assessment' : 'practice');
+  return recordActivity({
+    kind,
+    type,
+    section,
+    score: typeof score === 'number' ? score : null,
+    questionsAttempted,
+    correctCount: extra.correctCount ?? null,
+    durationSeconds: extra.durationSeconds ?? 0,
+    topicStats: extra.topicStats || {},
+    metadata: extra.metadata || {}
+  });
+}
+
+export function getTopicPerformanceBreakdown() {
+  const scoredLogs = getActivityLogs().filter(
+    (item) => item.kind === 'practice' || item.kind === 'assessment'
+  );
+  const topicMap = {};
+
+  scoredLogs.forEach((log) => {
+    if (log.topicStats && Object.keys(log.topicStats).length > 0) {
+      Object.entries(log.topicStats).forEach(([topic, counts]) => {
+        if (!counts || typeof counts !== 'object') return;
+        const total = Number(counts.total) || 0;
+        const correct = Number(counts.correct) || 0;
+        if (total <= 0) return;
+        if (!topicMap[topic]) topicMap[topic] = { topic, correct: 0, total: 0, sessions: 0 };
+        topicMap[topic].correct += correct;
+        topicMap[topic].total += total;
+        topicMap[topic].sessions += 1;
+      });
+    } else if (typeof log.score === 'number') {
+      const fallbackTopic = log.section || log.type || 'General';
+      if (!topicMap[fallbackTopic]) topicMap[fallbackTopic] = { topic: fallbackTopic, correct: 0, total: 0, sessions: 0 };
+      const attempts = Math.max(1, Number(log.questionsAttempted) || 1);
+      topicMap[fallbackTopic].correct += Math.round((log.score / 100) * attempts);
+      topicMap[fallbackTopic].total += attempts;
+      topicMap[fallbackTopic].sessions += 1;
+    }
+  });
+
+  return Object.values(topicMap).map((entry) => ({
+    topic: entry.topic,
+    correct: entry.correct,
+    total: entry.total,
+    sessions: entry.sessions,
+    accuracy: entry.total > 0 ? Math.round((entry.correct / entry.total) * 100) : 0
+  }));
+}
+
 export function getDashboardAnalytics() {
-  const history = getTestHistory();
+  const allLogs = getActivityLogs();
+  const scoredLogs = allLogs.filter(
+    (item) => (item.kind === 'assessment' || item.kind === 'practice') && typeof item.score === 'number'
+  );
+  const assessmentLogs = scoredLogs.filter((item) => item.kind === 'assessment');
+  const practiceLogs = scoredLogs.filter((item) => item.kind === 'practice');
+  const learningLogs = allLogs.filter((item) => item.kind === 'learning');
+  const revisionLogs = allLogs.filter((item) => item.kind === 'revision');
+
   const streak = getStreakData();
   const today = new Date();
   const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 
-  const currentMonthTests = history.filter(item => item.date && item.date.startsWith(currentMonthPrefix));
-  
-  const monthScores = currentMonthTests.map(t => t.score);
-  const monthlyAverage = monthScores.length > 0
-    ? Math.round(monthScores.reduce((a, b) => a + b, 0) / monthScores.length)
+  const currentMonthScored = scoredLogs.filter((item) => item.date && item.date.startsWith(currentMonthPrefix));
+  const monthlyAverage = currentMonthScored.length > 0
+    ? Math.round(currentMonthScored.reduce((sum, t) => sum + t.score, 0) / currentMonthScored.length)
     : 0;
 
-  const totalQuestions = history.reduce((sum, item) => sum + (item.questionsAttempted || 1), 0);
-  
-  // Estimate total practice time (e.g. 5 minutes per test/writing task)
-  const totalPracticeMinutes = history.length * 8;
+  const assessmentAverage = assessmentLogs.length > 0
+    ? Math.round(assessmentLogs.reduce((sum, t) => sum + t.score, 0) / assessmentLogs.length)
+    : null;
+
+  const practiceAverage = practiceLogs.length > 0
+    ? Math.round(practiceLogs.reduce((sum, t) => sum + t.score, 0) / practiceLogs.length)
+    : null;
+
+  const totalQuestions = scoredLogs.reduce((sum, item) => sum + (Number(item.questionsAttempted) || 0), 0);
+  const totalMeasuredSeconds = allLogs.reduce((sum, item) => sum + (Number(item.durationSeconds) || 0), 0);
+  const totalPracticeMinutes = Math.round(totalMeasuredSeconds / 60);
 
   return {
     streakCount: streak.current_streak || 0,
     lastActiveDate: streak.last_active_date,
     monthlyAverage,
-    totalTestsCompleted: history.length,
+    assessmentAverage,
+    practiceAverage,
+    totalAssessments: assessmentLogs.length,
+    totalPracticeSessions: practiceLogs.length,
+    totalLearningSessions: learningLogs.length,
+    totalRevisionSessions: revisionLogs.length,
+    totalTestsCompleted: scoredLogs.length,
     totalQuestionsAttempted: totalQuestions,
+    totalMeasuredSeconds,
     totalPracticeMinutes,
-    recentHistory: history.slice(0, 10)
+    topicBreakdown: getTopicPerformanceBreakdown(),
+    recentHistory: scoredLogs.slice(0, 15),
+    recentAllLogs: allLogs.slice(0, 20)
   };
 }
 
-/**
- * Clear student history and streak
- */
 export function clearStudentProgress() {
-  localStorage.removeItem(STREAK_KEY);
-  localStorage.removeItem(HISTORY_KEY);
+  if (!hasStorage()) return;
+  localStorage.removeItem(STORAGE_KEYS.STREAK);
+  localStorage.removeItem(STORAGE_KEYS.LEGACY_HISTORY);
+  localStorage.removeItem(STORAGE_KEYS.ACTIVITY_LOG);
+  localStorage.removeItem(STORAGE_KEYS.ACHIEVEMENTS);
+  localStorage.removeItem(STORAGE_KEYS.WORDS_MASTERED);
 }
 
 // -------------------------------------------------------------
-// SAVED ITEMS PERSISTENCE ENGINE (VOCAB, PHRASES, ERRORS, STORIES)
+// 4. UNIFIED SAVED ITEMS ENGINE
 // -------------------------------------------------------------
-export const SAVED_ITEMS_KEY = 'engi_saved_items_v2';
-
-/**
- * Fetch all saved items from localStorage
- * @returns {Array<object>}
- */
 export function getSavedItems() {
-  try {
-    const raw = localStorage.getItem(SAVED_ITEMS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  if (!hasStorage()) return [];
+  migrateLegacyStorageIfNeeded();
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.SAVED_ITEMS), []);
+  return Array.isArray(parsed) ? parsed : [];
 }
 
-/**
- * Check if an item is already saved by type and unique identifier/title/word
- * @param {string} type - 'vocab' | 'phrase' | 'error' | 'story'
- * @param {string} identifier - unique key e.g. word or title or incorrect sentence
- * @returns {boolean}
- */
 export function isItemSaved(type, identifier) {
   if (!identifier) return false;
   const items = getSavedItems();
-  const targetId = String(identifier).trim().toLowerCase();
-  return items.some(item => 
-    item.type === type && (
-      (item.id && String(item.id).trim().toLowerCase() === targetId) ||
-      (item.title && String(item.title).trim().toLowerCase() === targetId) ||
-      (item.data && item.data.word && String(item.data.word).trim().toLowerCase() === targetId) ||
-      (item.data && item.data.romanUrdu && String(item.data.romanUrdu).trim().toLowerCase() === targetId) ||
-      (item.data && item.data.incorrect && String(item.data.incorrect).trim().toLowerCase() === targetId) ||
-      (item.data && item.data.title && String(item.data.title).trim().toLowerCase() === targetId)
-    )
-  );
+  const targetId = normalizeIdentifier(identifier);
+  return items.some((item) => {
+    if (type && item.type !== type) return false;
+    const d = item.data || {};
+    return (
+      normalizeIdentifier(item.id) === targetId ||
+      normalizeIdentifier(item.title) === targetId ||
+      normalizeIdentifier(d.word) === targetId ||
+      normalizeIdentifier(d.english) === targetId ||
+      normalizeIdentifier(d.incorrect) === targetId ||
+      normalizeIdentifier(d.title) === targetId ||
+      normalizeIdentifier(d.romanUrdu) === targetId
+    );
+  });
 }
 
-/**
- * Save an item to the user's dashboard saved items bank
- * @param {object} item - { type, title, subtitle, data, difficulty }
- * @returns {Array<object>} updated saved items
- */
 export function saveStudentItem(item) {
-  if (!item || !item.type) return getSavedItems();
+  if (!hasStorage() || !item || !item.type) return getSavedItems();
+  const type = VALID_SAVED_TYPES.has(item.type) ? item.type : 'vocab';
   const items = getSavedItems();
-  
-  // Prevent exact duplicate insertion
-  const identifier = item.title || (item.data && (item.data.word || item.data.title || item.data.romanUrdu || item.data.incorrect)) || ('item_' + Date.now());
-  
-  if (isItemSaved(item.type, identifier)) {
+  const d = item.data || {};
+  const identifier =
+    item.title ||
+    d.word ||
+    d.english ||
+    d.title ||
+    d.incorrect ||
+    d.romanUrdu ||
+    `item_${Date.now()}`;
+
+  if (isItemSaved(type, identifier)) {
     return items;
   }
 
+  const isoNow = new Date().toISOString();
   const newItem = {
-    id: 'save_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-    type: item.type, // 'vocab', 'phrase', 'error', 'story'
-    title: item.title || identifier,
-    subtitle: item.subtitle || (item.data && (item.data.category || item.data.tip || item.data.rule || '')) || '',
+    id: `save_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    type,
+    title: String(item.title || identifier).trim(),
+    subtitle: String(item.subtitle || d.category || d.tip || d.rule || '').trim(),
+    explanation: String(item.explanation || d.definition || d.explanationUrdu || d.tip || '').trim(),
+    category: String(item.category || d.category || type).trim(),
     difficulty: item.difficulty || 'medium',
-    data: item.data || {},
-    savedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    timestamp: Date.now()
+    source: item.source || 'web-module',
+    dateSaved: isoNow,
+    savedAt: new Date(isoNow).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    timestamp: Date.now(),
+    data: d
   };
 
   items.unshift(newItem);
-  localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(items));
+  localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(items));
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('engi_saved_items_change', { detail: { items, count: items.length } }));
@@ -234,29 +473,25 @@ export function saveStudentItem(item) {
   return items;
 }
 
-/**
- * Remove an item from the saved bank
- * @param {string} idOrTitle
- * @returns {Array<object>} updated saved items
- */
 export function removeSavedItem(idOrTitle) {
-  if (!idOrTitle) return getSavedItems();
+  if (!hasStorage() || !idOrTitle) return getSavedItems();
   const items = getSavedItems();
-  const target = String(idOrTitle).trim().toLowerCase();
+  const target = normalizeIdentifier(idOrTitle);
 
-  const filtered = items.filter(item => {
-    const match = (
-      (item.id && String(item.id).trim().toLowerCase() === target) ||
-      (item.title && String(item.title).trim().toLowerCase() === target) ||
-      (item.data && item.data.word && String(item.data.word).trim().toLowerCase() === target) ||
-      (item.data && item.data.romanUrdu && String(item.data.romanUrdu).trim().toLowerCase() === target) ||
-      (item.data && item.data.incorrect && String(item.data.incorrect).trim().toLowerCase() === target) ||
-      (item.data && item.data.title && String(item.data.title).trim().toLowerCase() === target)
-    );
+  const filtered = items.filter((item) => {
+    const d = item.data || {};
+    const match =
+      normalizeIdentifier(item.id) === target ||
+      normalizeIdentifier(item.title) === target ||
+      normalizeIdentifier(d.word) === target ||
+      normalizeIdentifier(d.english) === target ||
+      normalizeIdentifier(d.incorrect) === target ||
+      normalizeIdentifier(d.title) === target ||
+      normalizeIdentifier(d.romanUrdu) === target;
     return !match;
   });
 
-  localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(filtered));
+  localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(filtered));
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('engi_saved_items_change', { detail: { items: filtered, count: filtered.length } }));
@@ -265,310 +500,556 @@ export function removeSavedItem(idOrTitle) {
   return filtered;
 }
 
-/**
- * Clear all saved items
- */
 export function clearAllSavedItems() {
-  localStorage.removeItem(SAVED_ITEMS_KEY);
+  if (!hasStorage()) return;
+  localStorage.removeItem(STORAGE_KEYS.SAVED_ITEMS);
+  localStorage.removeItem(STORAGE_KEYS.LEGACY_FLASHCARDS);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('engi_saved_items_change', { detail: { items: [], count: 0 } }));
   }
 }
 
 // -------------------------------------------------------------
-// ACHIEVEMENTS & UNLOCKABLE DIGITAL BADGES SYSTEM
+// 5. MISTAKE NOTEBOOK
 // -------------------------------------------------------------
-export const WORDS_MASTERED_KEY = 'engi_words_mastered_count';
-export const ACHIEVEMENTS_STORAGE_KEY = 'engi_unlocked_achievements_v1';
+export function getMistakeNotebook() {
+  if (!hasStorage()) return [];
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.MISTAKE_NOTEBOOK), []);
+  return Array.isArray(parsed) ? parsed : [];
+}
 
+export function recordMistake({
+  section = 'Core Grammar',
+  topic = 'General',
+  question = '',
+  options = [],
+  selectedAnswer = '',
+  correctAnswer = '',
+  explanation = '',
+  source = 'practice'
+} = {}) {
+  if (!hasStorage() || !question) return getMistakeNotebook();
+  const list = getMistakeNotebook();
+  const key = normalizeIdentifier(question);
+  const existingIdx = list.findIndex((m) => normalizeIdentifier(m.question) === key);
+
+  const entry = {
+    id: existingIdx >= 0 ? list[existingIdx].id : `mis_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    section,
+    topic,
+    question: String(question),
+    options: Array.isArray(options) ? options : [],
+    selectedAnswer: String(selectedAnswer || ''),
+    correctAnswer: String(correctAnswer || ''),
+    explanation: String(explanation || ''),
+    source,
+    understood: false,
+    attemptsCount: existingIdx >= 0 ? (list[existingIdx].attemptsCount || 1) + 1 : 1,
+    createdAt: existingIdx >= 0 ? list[existingIdx].createdAt : new Date().toISOString(),
+    lastSeenAt: new Date().toISOString()
+  };
+
+  if (existingIdx >= 0) {
+    list.splice(existingIdx, 1);
+  }
+  list.unshift(entry);
+  localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(list.slice(0, 300)));
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('engi_mistakes_change', { detail: { count: list.length } }));
+  }
+  return list;
+}
+
+export function toggleMistakeUnderstood(id, understood = true) {
+  if (!hasStorage()) return [];
+  const list = getMistakeNotebook();
+  const updated = list.map((m) => (m.id === id ? { ...m, understood: Boolean(understood), lastSeenAt: new Date().toISOString() } : m));
+  localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(updated));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('engi_mistakes_change', { detail: { count: updated.length } }));
+  }
+  return updated;
+}
+
+export function removeMistakeItem(id) {
+  if (!hasStorage()) return [];
+  const filtered = getMistakeNotebook().filter((m) => m.id !== id);
+  localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(filtered));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('engi_mistakes_change', { detail: { count: filtered.length } }));
+  }
+  return filtered;
+}
+
+// -------------------------------------------------------------
+// 6. SPACED REVISION ENGINE (SM-2 INSPIRED)
+// -------------------------------------------------------------
+export function getSrsStates() {
+  if (!hasStorage()) return {};
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.SRS_CARDS), {});
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+}
+
+export function getRevisionDeck() {
+  const saved = getSavedItems();
+  const mistakes = getMistakeNotebook().filter((m) => !m.understood);
+  const srs = getSrsStates();
+  const todayStr = getTodayDateString();
+
+  const cards = [];
+
+  saved.forEach((item) => {
+    if (item.type === 'story') return;
+    const state = srs[item.id] || {
+      itemId: item.id,
+      easeFactor: 2.5,
+      intervalDays: 0,
+      repetitions: 0,
+      lapses: 0,
+      dueDate: todayStr,
+      lastGrade: null
+    };
+    const d = item.data || {};
+    cards.push({
+      id: item.id,
+      sourceType: 'saved',
+      cardType: item.type,
+      front: item.type === 'error' ? (d.incorrect || item.title) : (d.word || d.thought || item.title),
+      back: item.type === 'error'
+        ? `${d.correct || ''}${d.rule ? ` — Rule: ${d.rule}` : ''}`
+        : item.type === 'phrase'
+          ? `${d.english || item.title}${d.tip ? ` (${d.tip})` : ''}`
+          : `${d.definition || item.explanation || ''}${d.romanUrdu ? ` • Roman Urdu: ${d.romanUrdu}` : ''}`,
+      category: item.category || item.type,
+      srs: state,
+      isDue: !state.dueDate || state.dueDate <= todayStr,
+      status: state.repetitions >= 2 && state.intervalDays >= 4 ? 'mastered' : state.lapses > 0 || state.lastGrade === 'again' ? 'needs_work' : 'learning'
+    });
+  });
+
+  mistakes.forEach((m) => {
+    const key = `mistake_${m.id}`;
+    const state = srs[key] || {
+      itemId: key,
+      easeFactor: 2.5,
+      intervalDays: 0,
+      repetitions: 0,
+      lapses: 1,
+      dueDate: todayStr,
+      lastGrade: 'again'
+    };
+    cards.push({
+      id: key,
+      sourceType: 'mistake',
+      cardType: 'mistake',
+      front: m.question,
+      back: `Correct: ${m.correctAnswer}${m.explanation ? ` — ${m.explanation}` : ''}`,
+      category: m.topic || m.section,
+      srs: state,
+      isDue: !state.dueDate || state.dueDate <= todayStr,
+      status: state.repetitions >= 2 && state.intervalDays >= 4 ? 'mastered' : 'needs_work'
+    });
+  });
+
+  return cards;
+}
+
+export function reviewSrsCard(cardId, grade) {
+  if (!hasStorage() || !cardId) return null;
+  const srs = getSrsStates();
+  const prev = srs[cardId] || {
+    itemId: cardId,
+    easeFactor: 2.5,
+    intervalDays: 0,
+    repetitions: 0,
+    lapses: 0,
+    dueDate: getTodayDateString()
+  };
+
+  let { easeFactor, intervalDays, repetitions, lapses } = prev;
+  const normalizedGrade = ['again', 'hard', 'good', 'easy'].includes(grade) ? grade : 'good';
+
+  if (normalizedGrade === 'again') {
+    repetitions = 0;
+    intervalDays = 0;
+    lapses += 1;
+    easeFactor = Math.max(1.3, Number((easeFactor - 0.2).toFixed(2)));
+  } else if (normalizedGrade === 'hard') {
+    repetitions = Math.max(1, repetitions);
+    intervalDays = Math.max(1, Math.round((intervalDays || 1) * 1.2));
+    easeFactor = Math.max(1.3, Number((easeFactor - 0.1).toFixed(2)));
+  } else if (normalizedGrade === 'good') {
+    repetitions += 1;
+    if (repetitions === 1) intervalDays = 1;
+    else if (repetitions === 2) intervalDays = 3;
+    else intervalDays = Math.round(intervalDays * easeFactor);
+  } else if (normalizedGrade === 'easy') {
+    repetitions += 1;
+    intervalDays = repetitions === 1 ? 3 : Math.round(Math.max(2, intervalDays) * easeFactor * 1.3);
+    easeFactor = Math.min(3.0, Number((easeFactor + 0.1).toFixed(2)));
+  }
+
+  const nextDue = new Date();
+  nextDue.setDate(nextDue.getDate() + intervalDays);
+
+  const updated = {
+    itemId: cardId,
+    easeFactor,
+    intervalDays,
+    repetitions,
+    lapses,
+    lastGrade: normalizedGrade,
+    lastReviewedAt: new Date().toISOString(),
+    dueDate: getTodayDateString(nextDue)
+  };
+
+  srs[cardId] = updated;
+  localStorage.setItem(STORAGE_KEYS.SRS_CARDS, JSON.stringify(srs));
+
+  // Update mastered words count based on genuine SRS mastery
+  const masteredCount = Object.values(srs).filter((c) => c.repetitions >= 2 && c.intervalDays >= 3).length;
+  setMasteredWordsCount(masteredCount);
+
+  return updated;
+}
+
+// -------------------------------------------------------------
+// 7. JSON EXPORT & IMPORT (WITH VALIDATION)
+// -------------------------------------------------------------
+export function exportStudentBundle() {
+  return JSON.stringify(
+    {
+      schemaVersion: 2,
+      exportedAt: new Date().toISOString(),
+      savedItems: getSavedItems(),
+      mistakes: getMistakeNotebook(),
+      srsCards: getSrsStates(),
+      activityLogs: getActivityLogs(),
+      streak: getStreakData()
+    },
+    null,
+    2
+  );
+}
+
+export function importStudentBundle(jsonText, mode = 'merge') {
+  if (!hasStorage()) return { ok: false, error: 'Storage unavailable' };
+  const parsed = safeParse(jsonText, null);
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'Invalid JSON file format.' };
+  }
+
+  const incomingSaved = Array.isArray(parsed.savedItems) ? parsed.savedItems : Array.isArray(parsed) ? parsed : [];
+  const validIncoming = incomingSaved.filter(
+    (item) => item && typeof item === 'object' && typeof item.title === 'string' && VALID_SAVED_TYPES.has(item.type)
+  );
+
+  if (mode === 'replace') {
+    localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(validIncoming));
+    if (Array.isArray(parsed.mistakes)) {
+      localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(parsed.mistakes));
+    }
+    if (parsed.srsCards && typeof parsed.srsCards === 'object' && !Array.isArray(parsed.srsCards)) {
+      localStorage.setItem(STORAGE_KEYS.SRS_CARDS, JSON.stringify(parsed.srsCards));
+    }
+  } else {
+    const existing = getSavedItems();
+    const seen = new Set(existing.map((it) => `${it.type}:${extractSavedKey(it)}`));
+    const merged = [...existing];
+    validIncoming.forEach((it) => {
+      const k = `${it.type}:${extractSavedKey(it)}`;
+      if (!seen.has(k)) {
+        seen.add(k);
+        merged.unshift({
+          ...it,
+          id: it.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        });
+      }
+    });
+    localStorage.setItem(STORAGE_KEYS.SAVED_ITEMS, JSON.stringify(merged));
+
+    if (Array.isArray(parsed.mistakes)) {
+      const existingM = getMistakeNotebook();
+      const seenQ = new Set(existingM.map((m) => normalizeIdentifier(m.question)));
+      const mergedM = [...existingM];
+      parsed.mistakes.forEach((m) => {
+        if (m && m.question && !seenQ.has(normalizeIdentifier(m.question))) {
+          seenQ.add(normalizeIdentifier(m.question));
+          mergedM.push(m);
+        }
+      });
+      localStorage.setItem(STORAGE_KEYS.MISTAKE_NOTEBOOK, JSON.stringify(mergedM));
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    const items = getSavedItems();
+    window.dispatchEvent(new CustomEvent('engi_saved_items_change', { detail: { items, count: items.length } }));
+  }
+
+  return { ok: true, importedCount: validIncoming.length };
+}
+
+// -------------------------------------------------------------
+// 8. ACHIEVEMENTS & REAL MASTERED COUNT
+// -------------------------------------------------------------
 export const BADGES_CONFIG = [
-  {
-    id: 'streak_7',
-    title: '7-Day Streak Achiever',
-    description: 'Maintain a 7-day uninterrupted daily study streak on Engi.',
-    category: 'streak',
-    tier: 'gold',
-    icon: '🔥',
-    target: 7,
-    unit: 'days',
-    rarity: 'Gold Milestone',
-    tip: 'Practice daily for 5-10 minutes across any module to maintain your streak.',
-    checkProgress: (stats) => ({ current: stats.streakCount, target: 7 })
-  },
-  {
-    id: 'words_100',
-    title: '100 Words Mastered',
-    description: 'Master 100 accounting collocations and business vocabulary words.',
-    category: 'vocab',
-    tier: 'diamond',
-    icon: '💎',
-    target: 100,
-    unit: 'words',
-    rarity: 'Diamond Milestone',
-    tip: 'Save words from Zero Foundation, Flashcards, or Practice Simulator into your bank.',
-    checkProgress: (stats) => ({ current: stats.wordsMastered, target: 100 })
-  },
   {
     id: 'streak_1',
     title: 'First Flame',
-    description: 'Complete your very first active study day streak.',
+    description: 'Complete your first active study day on Engi.',
     category: 'streak',
     tier: 'bronze',
     icon: '⚡',
     target: 1,
     unit: 'day',
     rarity: 'Bronze Milestone',
-    tip: 'Any practice completed today initiates your active daily streak.',
+    tip: 'Complete any practice quiz, writing task, or review session today.',
     checkProgress: (stats) => ({ current: stats.streakCount >= 1 ? 1 : 0, target: 1 })
   },
   {
     id: 'streak_3',
     title: 'Momentum Builder',
-    description: 'Stay consistent for 3 consecutive days of English preparation.',
+    description: 'Stay consistent for 3 consecutive days of ECS preparation.',
     category: 'streak',
     tier: 'silver',
     icon: '🚀',
     target: 3,
     unit: 'days',
     rarity: 'Silver Milestone',
-    tip: 'Consistency builds subconscious fluency. Keep the momentum going!',
+    tip: 'Short daily drills build lasting recall.',
     checkProgress: (stats) => ({ current: stats.streakCount, target: 3 })
+  },
+  {
+    id: 'streak_7',
+    title: '7-Day Streak Achiever',
+    description: 'Maintain a 7-day daily study streak on Engi.',
+    category: 'streak',
+    tier: 'gold',
+    icon: '🔥',
+    target: 7,
+    unit: 'days',
+    rarity: 'Gold Milestone',
+    tip: 'Practice 10 minutes daily across any workspace.',
+    checkProgress: (stats) => ({ current: stats.streakCount, target: 7 })
   },
   {
     id: 'streak_14',
     title: 'Fortnight Champion',
-    description: 'Achieve a 14-day dedicated study streak without breaking continuity.',
+    description: 'Achieve a 14-day study streak without missing a day.',
     category: 'streak',
     tier: 'legendary',
     icon: '👑',
     target: 14,
     unit: 'days',
     rarity: 'Legendary Milestone',
-    tip: 'Two full weeks of persistent English preparation for ICAP CA!',
+    tip: 'Two full weeks of disciplined ICAP ECS preparation.',
     checkProgress: (stats) => ({ current: stats.streakCount, target: 14 })
   },
   {
     id: 'words_10',
     title: 'Vocab Starter',
-    description: 'Master your first 10 core business accounting terms.',
+    description: 'Review and master 10 items in Spaced Revision.',
     category: 'vocab',
     tier: 'bronze',
     icon: '🌱',
     target: 10,
-    unit: 'words',
+    unit: 'items',
     rarity: 'Bronze Milestone',
-    tip: 'Browse the Zero Foundation module and save vocabulary terms to your study bank.',
+    tip: 'Grade saved words as Good or Easy in Spaced Revision.',
     checkProgress: (stats) => ({ current: stats.wordsMastered, target: 10 })
   },
   {
     id: 'words_50',
     title: '50 Terms Mastered',
-    description: 'Reach 50 mastered accounting phrases, collocations, or vocabulary words.',
+    description: 'Reach 50 mastered vocabulary or grammar items through Spaced Revision.',
     category: 'vocab',
     tier: 'silver',
     icon: '📚',
     target: 50,
-    unit: 'words',
+    unit: 'items',
     rarity: 'Silver Milestone',
-    tip: 'Review flashcards and flip through Zero Foundation 100+ cards.',
+    tip: 'Keep reviewing due flashcards in the ECS Practice Centre.',
     checkProgress: (stats) => ({ current: stats.wordsMastered, target: 50 })
+  },
+  {
+    id: 'words_100',
+    title: '100 Items Mastered',
+    description: 'Master 100 saved terms and fixes in Spaced Revision.',
+    category: 'vocab',
+    tier: 'diamond',
+    icon: '💎',
+    target: 100,
+    unit: 'items',
+    rarity: 'Diamond Milestone',
+    tip: 'Build a steady revision habit across vocabulary and error cards.',
+    checkProgress: (stats) => ({ current: stats.wordsMastered, target: 100 })
   },
   {
     id: 'first_eval',
     title: 'Diagnostic Pioneer',
-    description: 'Complete your first full Exam Engine test or Writing Lab evaluation.',
+    description: 'Complete your first timed practice session or mock assessment.',
     category: 'exam',
     tier: 'bronze',
     icon: '🎯',
     target: 1,
-    unit: 'test',
+    unit: 'session',
     rarity: 'Bronze Milestone',
-    tip: 'Take a 5-minute diagnostic drill to assess your baseline readiness.',
+    tip: 'Complete a Quick Practice drill or full 110-minute Exam Engine session.',
     checkProgress: (stats) => ({ current: stats.totalTestsCompleted, target: 1 })
   },
   {
     id: 'ten_exams',
-    title: 'Exam Veteran',
-    description: 'Successfully complete 10 practice exams or diagnostic drills.',
+    title: 'Practice Veteran',
+    description: 'Complete 10 scored practice sessions or mock exams.',
     category: 'exam',
     tier: 'gold',
     icon: '🏆',
     target: 10,
-    unit: 'tests',
+    unit: 'sessions',
     rarity: 'Gold Milestone',
-    tip: 'Regular timed drills build exam confidence and eliminate test anxiety.',
+    tip: 'Regular timed drills improve pacing across Core, Reading, and Writing.',
     checkProgress: (stats) => ({ current: stats.totalTestsCompleted, target: 10 })
   },
   {
     id: 'high_accuracy',
     title: 'Accuracy Specialist',
-    description: 'Score 90% or higher on any practice exam or writing evaluation.',
+    description: 'Score 90% or higher on a scored practice or assessment.',
     category: 'skill',
     tier: 'gold',
     icon: '⭐',
     target: 1,
     unit: 'score ≥90%',
     rarity: 'Gold Milestone',
-    tip: 'Carefully review subject-verb agreements and preposition collocations.',
+    tip: 'Focus on precision in Core Grammar & Vocabulary collocations.',
     checkProgress: (stats) => ({ current: stats.highScore >= 90 ? 1 : 0, target: 1 })
   },
   {
     id: 'writing_virtuoso',
-    title: 'Writing Virtuoso',
-    description: 'Submit 3 formal business emails or audit memos in Writing Lab.',
+    title: 'Writing Practitioner',
+    description: 'Complete 3 evaluated writing tasks in Writing Lab or Practice Centre.',
     category: 'skill',
     tier: 'silver',
     icon: '✍️',
     target: 3,
-    unit: 'submissions',
+    unit: 'tasks',
     rarity: 'Silver Milestone',
-    tip: 'Practice audit inquiry emails and client fee negotiation memos in Writing Lab.',
+    tip: 'Practice formal & informal register switching under official word limits.',
     checkProgress: (stats) => ({ current: stats.writingCount, target: 3 })
   },
   {
     id: 'error_buster',
-    title: 'Pakistani Error Buster',
-    description: 'Master 10 localized Pakistani English error corrections in your bank.',
+    title: 'Error Fix Collector',
+    description: 'Save 10 Pakistani ESL error corrections to your revision bank.',
     category: 'skill',
     tier: 'silver',
     icon: '💡',
     target: 10,
     unit: 'fixes',
     rarity: 'Silver Milestone',
-    tip: 'Spot and fix "revert back", "discuss about", and "one of my friend" patterns.',
+    tip: 'Bookmark recurring grammar pitfalls from Zero Foundation or Mistake Notebook.',
     checkProgress: (stats) => ({ current: stats.errorFixCount, target: 10 })
   },
   {
-    id: 'icap_ready',
-    title: 'ICAP Exam Ready',
-    description: 'Maintain a 75%+ overall monthly average score across at least 3 evaluations.',
+    id: 'consistent_scorer',
+    title: 'Consistent High Scorer',
+    description: 'Achieve a 75%+ practice estimate average across at least 3 mock exams (practice benchmark only).',
     category: 'exam',
     tier: 'diamond',
     icon: '🎖️',
     target: 1,
-    unit: 'status',
+    unit: 'milestone',
     rarity: 'Diamond Milestone',
-    tip: 'Demonstrates professional proficiency aligned with ICAP exam standards.',
-    checkProgress: (stats) => ({ 
-      current: (stats.monthlyAverage >= 75 && stats.totalTestsCompleted >= 3) ? 1 : 0, 
-      target: 1 
+    tip: 'Practice estimate only; official ICAP ECS results follow ICAP Aptis CEFR criteria.',
+    checkProgress: (stats) => ({
+      current: (stats.assessmentAverage !== null && stats.assessmentAverage >= 75 && stats.totalAssessments >= 3) ? 1 : 0,
+      target: 1
     })
   }
 ];
 
-/**
- * Get total mastered words count from storage (with fallback from saved items + questions)
- */
 export function getMasteredWordsCount() {
+  if (!hasStorage()) return 0;
   try {
-    const raw = localStorage.getItem(WORDS_MASTERED_KEY);
+    const raw = localStorage.getItem(STORAGE_KEYS.WORDS_MASTERED);
     if (raw !== null) {
       const parsed = parseInt(raw, 10);
-      if (!isNaN(parsed) && parsed >= 0) return parsed;
+      if (!Number.isNaN(parsed) && parsed >= 0) return parsed;
     }
-    // Fallback based on saved vocab and questions attempted
-    const saved = getSavedItems();
-    const savedVocab = saved.filter(i => i.type === 'vocab' || i.type === 'phrase').length;
-    const history = getTestHistory();
-    const questionsAttempted = history.reduce((sum, h) => sum + (h.questionsAttempted || 1), 0);
-    const estimated = Math.max(savedVocab, Math.min(savedVocab * 3 + Math.floor(questionsAttempted * 0.8), 200));
-    return estimated;
-  } catch (e) {
+    const srs = getSrsStates();
+    return Object.values(srs).filter((c) => c.repetitions >= 2 && c.intervalDays >= 3).length;
+  } catch {
     return 0;
   }
 }
 
-/**
- * Set total mastered words count
- */
 export function setMasteredWordsCount(count) {
+  if (!hasStorage()) return 0;
   const num = Math.max(0, parseInt(count, 10) || 0);
-  localStorage.setItem(WORDS_MASTERED_KEY, num.toString());
+  localStorage.setItem(STORAGE_KEYS.WORDS_MASTERED, num.toString());
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('engi_mastered_words_change', { detail: { count: num } }));
   }
   return num;
 }
 
-/**
- * Increment total mastered words count
- */
 export function incrementMasteredWords(amount = 1) {
-  const current = getMasteredWordsCount();
-  return setMasteredWordsCount(current + amount);
+  return setMasteredWordsCount(getMasteredWordsCount() + amount);
 }
 
-/**
- * Get unlocked achievements storage map
- */
 export function getUnlockedAchievementsMap() {
-  try {
-    const raw = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
+  if (!hasStorage()) return {};
+  const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS), {});
+  return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
-/**
- * Save unlocked achievement to storage
- */
 export function recordAchievementUnlock(badgeId) {
+  if (!hasStorage()) return null;
   const map = getUnlockedAchievementsMap();
   if (!map[badgeId]) {
     map[badgeId] = {
       unlockedAt: new Date().toISOString(),
       dateFormatted: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };
-    localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(map));
+    localStorage.setItem(STORAGE_KEYS.ACHIEVEMENTS, JSON.stringify(map));
   }
   return map[badgeId];
 }
 
-/**
- * Calculates full achievements progress, badge statuses, and summary metrics
- */
 export function getAchievementsAnalytics() {
-  const history = getTestHistory();
-  const streak = getStreakData();
+  const analytics = getDashboardAnalytics();
+  const scored = analytics.recentHistory ? getTestHistory() : [];
   const saved = getSavedItems();
   const wordsMastered = getMasteredWordsCount();
   const unlockedMap = getUnlockedAchievementsMap();
 
-  const scores = history.map(h => h.score || 0);
+  const scores = scored.map((h) => h.score || 0);
   const highScore = scores.length > 0 ? Math.max(...scores) : 0;
-  const writingCount = history.filter(h => h.type === 'Writing').length;
-  const errorFixCount = saved.filter(i => i.type === 'error').length;
-
-  const today = new Date();
-  const currentMonthPrefix = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  const currentMonthTests = history.filter(item => item.date && item.date.startsWith(currentMonthPrefix));
-  const monthScores = currentMonthTests.map(t => t.score);
-  const monthlyAverage = monthScores.length > 0
-    ? Math.round(monthScores.reduce((a, b) => a + b, 0) / monthScores.length)
-    : 0;
+  const writingCount = scored.filter((h) => h.type === 'Writing').length;
+  const errorFixCount = saved.filter((i) => i.type === 'error').length;
 
   const stats = {
-    streakCount: streak.current_streak || 0,
-    totalTestsCompleted: history.length,
+    streakCount: analytics.streakCount,
+    totalTestsCompleted: analytics.totalTestsCompleted,
+    totalAssessments: analytics.totalAssessments,
+    assessmentAverage: analytics.assessmentAverage,
     highScore,
     writingCount,
     errorFixCount,
     wordsMastered,
-    monthlyAverage,
+    monthlyAverage: analytics.monthlyAverage,
     savedCount: saved.length
   };
 
-  let newlyUnlockedBadges = [];
-
-  const badges = BADGES_CONFIG.map(config => {
+  const newlyUnlockedBadges = [];
+  const badges = BADGES_CONFIG.map((config) => {
     const { current, target } = config.checkProgress(stats);
     const isMet = current >= target;
     const progressPercent = Math.min(100, Math.round((current / target) * 100));
-    
+
     let isUnlocked = false;
     let unlockedInfo = null;
-
     if (unlockedMap[config.id]) {
       isUnlocked = true;
       unlockedInfo = unlockedMap[config.id];
@@ -589,20 +1070,19 @@ export function getAchievementsAnalytics() {
   });
 
   const totalBadges = badges.length;
-  const unlockedCount = badges.filter(b => b.isUnlocked).length;
+  const unlockedCount = badges.filter((b) => b.isUnlocked).length;
   const overallPercentage = Math.round((unlockedCount / totalBadges) * 100);
 
-  // Overall Rank Designation
   let rankTitle = 'Novice Scholar';
   let rankTier = 'Bronze';
   if (unlockedCount >= 10) {
-    rankTitle = 'ICAP CA English Master';
+    rankTitle = 'Dedicated ECS Practitioner';
     rankTier = 'Diamond';
   } else if (unlockedCount >= 6) {
-    rankTitle = 'Advanced Practitioner';
+    rankTitle = 'Advanced Learner';
     rankTier = 'Gold';
   } else if (unlockedCount >= 3) {
-    rankTitle = 'Dedicated Learner';
+    rankTitle = 'Consistent Learner';
     rankTier = 'Silver';
   }
 
@@ -618,9 +1098,10 @@ export function getAchievementsAnalytics() {
   };
 }
 
-// Global attachment
 if (typeof window !== 'undefined') {
+  migrateLegacyStorageIfNeeded();
   window.recordTestCompletion = recordTestCompletion;
+  window.recordActivity = recordActivity;
   window.getDashboardAnalytics = getDashboardAnalytics;
   window.getStreakData = getStreakData;
   window.getSavedItems = getSavedItems;
@@ -633,5 +1114,12 @@ if (typeof window !== 'undefined') {
   window.incrementMasteredWords = incrementMasteredWords;
   window.getAchievementsAnalytics = getAchievementsAnalytics;
   window.recordAchievementUnlock = recordAchievementUnlock;
+  window.getMistakeNotebook = getMistakeNotebook;
+  window.recordMistake = recordMistake;
+  window.toggleMistakeUnderstood = toggleMistakeUnderstood;
+  window.removeMistakeItem = removeMistakeItem;
+  window.getRevisionDeck = getRevisionDeck;
+  window.reviewSrsCard = reviewSrsCard;
+  window.exportStudentBundle = exportStudentBundle;
+  window.importStudentBundle = importStudentBundle;
 }
-

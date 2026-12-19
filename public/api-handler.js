@@ -1,34 +1,24 @@
 /**
  * api-handler.js
- * 
- * Bulletproof vanilla JavaScript API module for ICAP CA English Learning Website.
- * Connects to the Next.js server route (/api/gemini) passing the user-owned Gemini API key.
+ * Resilient Gemini API client wrapper supporting optional user keys, server env keys,
+ * and clean Offline Curated Mode without fabricating evaluation scores.
  */
 
-import { openOnboardingModal, showToast } from './onboarding-modal.js';
+import { showToast } from './onboarding-modal.js';
 
-// Simple queue to enforce a minimum delay between requests to avoid rate limits
 let lastRequestTime = 0;
-const REQUEST_DELAY_MS = 1500;
+const REQUEST_DELAY_MS = 1200;
 let requestQueue = Promise.resolve();
+let cachedServerConfigured = null;
 
-/**
- * Helper to delay execution (used for queueing and exponential backoff).
- * @param {number} ms - Milliseconds to wait.
- * @returns {Promise<void>}
- */
-const delay = (ms) => new Promise(res => setTimeout(res, ms));
+const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
-/**
- * Ensures at least REQUEST_DELAY_MS between outgoing API calls from this client.
- * @returns {Promise<void>}
- */
 function enqueueRequest() {
   const task = requestQueue.then(async () => {
     const now = Date.now();
-    const timeSinceLast = now - lastRequestTime;
-    if (timeSinceLast < REQUEST_DELAY_MS) {
-      await delay(REQUEST_DELAY_MS - timeSinceLast);
+    const elapsed = now - lastRequestTime;
+    if (elapsed < REQUEST_DELAY_MS) {
+      await delay(REQUEST_DELAY_MS - elapsed);
     }
     lastRequestTime = Date.now();
   });
@@ -36,184 +26,155 @@ function enqueueRequest() {
   return task;
 }
 
-/**
- * Strips out accidental Markdown backticks and parses the raw text into JSON.
- * 
- * @param {string} rawText - The raw text from the Gemini API.
- * @returns {object} The parsed JSON object.
- */
+export function getStoredGeminiApiKey() {
+  if (typeof localStorage === 'undefined') return '';
+  const primary = localStorage.getItem('engi_user_api_key') || '';
+  const alt = localStorage.getItem('engi_gemini_key') || '';
+  const resolved = (primary || alt).trim();
+  if (resolved) {
+    if (!primary) localStorage.setItem('engi_user_api_key', resolved);
+    if (!alt) localStorage.setItem('engi_gemini_key', resolved);
+  }
+  return resolved;
+}
+
+export async function isServerAiConfigured() {
+  if (cachedServerConfigured !== null) return cachedServerConfigured;
+  try {
+    const res = await fetch('/api/gemini', { method: 'GET' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    cachedServerConfigured = Boolean(data && data.configuredOnServer);
+    return cachedServerConfigured;
+  } catch {
+    return false;
+  }
+}
+
 function cleanAndParseJSON(rawText) {
   if (!rawText || typeof rawText !== 'string') {
-    throw new Error("Empty response received from API.");
+    throw new Error('Empty response received from AI service.');
   }
-
-  // 1. First attempt: standard strip of markdown code fences
   try {
     const cleaned = rawText.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
     return JSON.parse(cleaned);
-  } catch (err) {
-    // 2. Second attempt: find balanced JSON object {...} or array [...]
+  } catch {
     const jsonMatch = rawText.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
     if (jsonMatch && jsonMatch[0]) {
-      try {
-        return JSON.parse(jsonMatch[0]);
-      } catch (err2) {
-        console.warn("Regex JSON extraction parsing failed:", err2);
-      }
+      return JSON.parse(jsonMatch[0]);
     }
-    throw new Error("Invalid JSON format returned by API.");
+    throw new Error('Invalid JSON format returned by AI service.');
+  }
+}
+
+export class AiUnavailableError extends Error {
+  constructor(message, code = 'AI_UNAVAILABLE') {
+    super(message);
+    this.name = 'AiUnavailableError';
+    this.code = code;
   }
 }
 
 /**
- * Calls the secure /api/gemini server proxy with system and user prompts.
- * Dynamically retrieves user-owned API key from localStorage.
- * 
- * @param {string} systemPrompt - The system instructions guiding the model's behavior.
- * @param {string} userPrompt - The user's specific input/request.
- * @param {object} fallbackData - Mock JSON data to return if the API fails entirely.
- * @param {object} [options] - Optional settings (model, temperature, etc.)
- * @returns {Promise<object>} The JSON response or the fallback data.
+ * Calls /api/gemini cleanly.
+ * - If fallbackData is provided and no AI key exists / upstream fails, returns fallbackData with a notice.
+ * - If fallbackData is null/undefined (e.g. writing evaluation), throws AiUnavailableError instead of faking scores.
  */
-export async function callGeminiAPI(systemPrompt, userPrompt, fallbackData, options = {}) {
-  // Dynamically fetch user-owned API key from localStorage (supporting all key formats)
-  let apiKey = localStorage.getItem("engi_user_api_key") || localStorage.getItem("engi_gemini_key");
+export async function callGeminiAPI(systemPrompt, userPrompt, fallbackData = null, options = {}) {
+  const apiKey = getStoredGeminiApiKey();
 
-  // Keep keys in sync if one is set
-  if (apiKey) {
-    if (!localStorage.getItem("engi_user_api_key")) localStorage.setItem("engi_user_api_key", apiKey);
-    if (!localStorage.getItem("engi_gemini_key")) localStorage.setItem("engi_gemini_key", apiKey);
-  }
-
-  if (!apiKey || !apiKey.trim()) {
-    showToast("Please enter your Gemini API key to proceed.", "warning");
-    openOnboardingModal();
-    throw new Error("Missing Gemini API Key. Please complete setup in System Settings.");
+  if (!apiKey) {
+    const serverReady = await isServerAiConfigured();
+    if (!serverReady) {
+      if (fallbackData) {
+        if (!options.silentFallback) {
+          showToast('Offline Curated Mode active. Add a Gemini API key in Settings anytime for AI generation.', 'info');
+        }
+        return fallbackData;
+      }
+      throw new AiUnavailableError('No Gemini API key configured. Add a key in Settings to run AI evaluation.', 'NO_API_KEY');
+    }
   }
 
   const MAX_RETRIES = 2;
   let attempt = 0;
-  
-  try {
-    while (attempt <= MAX_RETRIES) {
+
+  while (attempt <= MAX_RETRIES) {
+    try {
+      await enqueueRequest();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+      let response;
       try {
-        await enqueueRequest();
-        
-        console.log("Sending prompt to Gemini...");
-        const response = await fetch('/api/gemini', {
+        response = await fetch('/api/gemini', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ 
-            systemPrompt, 
-            userPrompt, 
-            apiKey,
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemPrompt,
+            userPrompt,
+            apiKey: apiKey || undefined,
             model: options.model,
             temperature: options.temperature,
             responseMimeType: options.responseMimeType || 'application/json'
           })
         });
-
-        if (!response.ok) {
-          const status = response.status;
-          
-          if (status === 429) {
-            console.warn("Gemini API rate limit reached (HTTP 429).");
-            if (fallbackData) {
-              showToast("AI quota limit reached. Loaded offline study bank while quota resets.", "warning");
-              return fallbackData;
-            }
-            showToast("Gemini quota exceeded. Please wait a moment or check your API key in Settings.", "error");
-            throw new Error(`HTTP Error ${status}: Invalid API key or quota exceeded.`);
-          }
-
-          if (status === 400) {
-            if (fallbackData) {
-              showToast("Invalid key or request. Loaded offline study bank.", "warning");
-              return fallbackData;
-            }
-            showToast("Invalid API key. Please check your key in System Settings.", "error");
-            throw new Error(`HTTP Error ${status}: Invalid API key or quota exceeded.`);
-          }
-
-          // Exponential backoff logic for Server Unavailability (503 / 500 / 502 / 504)
-          if ((status === 503 || status === 502 || status === 504 || status === 500) && attempt < MAX_RETRIES) {
-            attempt++;
-            const waitTime = attempt * 1500;
-            console.warn(`API returned status ${status}. Retrying in ${waitTime}ms (Attempt ${attempt}/${MAX_RETRIES})...`);
-            await delay(waitTime);
-            continue;
-          }
-          
-          if (fallbackData) {
-            console.warn(`HTTP status ${status}. Returning verified fallback data.`);
-            showToast("AI service experiencing high demand. Loaded offline verified data.", "info");
-            return fallbackData;
-          }
-          throw new Error(`HTTP Error: ${status} ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        
-        if (data.error) {
-          if (data.error.includes("Invalid API key") || data.error.includes("invalid")) {
-            if (fallbackData) {
-              showToast("Invalid key. Loaded offline verified study bank.", "warning");
-              return fallbackData;
-            }
-            showToast("Invalid API key. Please check your key in System Settings.", "error");
-          } else if (data.error.includes("Quota") || data.error.includes("quota") || data.error.includes("429")) {
-            if (fallbackData) {
-              showToast("AI quota limit reached. Loaded offline study bank.", "warning");
-              return fallbackData;
-            }
-            showToast("AI quota limit reached. Please check your key or try again shortly.", "error");
-          } else if (data.error.includes("high demand") || data.error.includes("503") || data.error.includes("unavailable")) {
-            if (fallbackData) {
-              showToast("AI model busy with high demand. Loaded offline verified study bank.", "info");
-              return fallbackData;
-            }
-            showToast("AI model currently experiencing high demand. Please try again shortly.", "warning");
-          }
-          if (fallbackData) {
-            return fallbackData;
-          }
-          throw new Error(`API Error: ${data.error}`);
-        }
-
-        return cleanAndParseJSON(data.text);
-
-      } catch (fetchError) {
-        if (fetchError.message && (fetchError.message.includes('400') || fetchError.message.includes('429'))) {
-          if (fallbackData) {
-            return fallbackData;
-          }
-          throw fetchError;
-        }
-
-        if (attempt >= MAX_RETRIES) {
-          if (fallbackData) {
-            console.warn("Retries exhausted, using offline fallback data.");
-            return fallbackData;
-          }
-          throw fetchError;
-        }
-        
-        attempt++;
-        const waitTime = attempt * 2000;
-        console.warn(`Network error: ${fetchError.message}. Retrying in ${waitTime}ms...`);
-        await delay(waitTime);
+      } finally {
+        clearTimeout(timeoutId);
       }
+
+      if (!response.ok) {
+        const status = response.status;
+        let errMsg = `AI service returned status ${status}.`;
+        try {
+          const errJson = await response.json();
+          if (errJson && errJson.error) errMsg = errJson.error;
+        } catch {
+          // ignore non-json error body
+        }
+
+        if ((status === 503 || status === 502 || status === 504 || status === 500) && attempt < MAX_RETRIES) {
+          attempt++;
+          await delay(attempt * 1500);
+          continue;
+        }
+
+        if (fallbackData) {
+          if (!options.silentFallback) {
+            showToast('AI service unavailable right now. Loaded verified offline content.', 'info');
+          }
+          return fallbackData;
+        }
+        throw new AiUnavailableError(errMsg, `HTTP_${status}`);
+      }
+
+      const data = await response.json();
+      if (data && data.error) {
+        if (fallbackData) return fallbackData;
+        throw new AiUnavailableError(data.error, 'API_ERROR');
+      }
+
+      if (options.responseMimeType === 'text/plain') {
+        return data.text;
+      }
+      return cleanAndParseJSON(data.text);
+    } catch (err) {
+      if (err instanceof AiUnavailableError) {
+        throw err;
+      }
+      if (attempt >= MAX_RETRIES) {
+        if (fallbackData) {
+          if (!options.silentFallback) {
+            showToast('Network issue reaching AI service. Loaded curated offline content.', 'info');
+          }
+          return fallbackData;
+        }
+        throw new AiUnavailableError(err?.message || 'AI evaluation request failed.', 'NETWORK_ERROR');
+      }
+      attempt++;
+      await delay(attempt * 1500);
     }
-  } catch (error) {
-    console.error("Gemini API Error details:", error.message);
-    if (fallbackData) {
-      return fallbackData;
-    }
-    if (!error.message.includes("400") && !error.message.includes("429")) {
-      showToast(`API Error: ${error.message}`, "error");
-    }
-    throw error;
   }
 }

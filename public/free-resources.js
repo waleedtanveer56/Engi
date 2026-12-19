@@ -5,6 +5,7 @@
  */
 
 import { updateHeaderGreetings } from './onboarding-modal.js';
+import { escapeHtml, sanitizeUrl } from './shared-utils.js';
 
 // -------------------------------------------------------------
 // 1. CURATED RESOURCE DATABASE
@@ -95,7 +96,7 @@ const resourcesData = [
     thumbnail: null
   },
   {
-    id: "res_6",
+    id: "res_7",
     title: "British Council — Business English Workplace Podcasts",
     creator: "British Council Podcasts",
     type: "british-council",
@@ -171,15 +172,21 @@ function renderGrid() {
 
   gridContainer.innerHTML = filtered.map(res => {
     const isYT = res.type === 'youtube' && !!res.embedId;
-    const thumbSrc = res.thumbnail;
+    const thumbSrc = sanitizeUrl(res.thumbnail || '', false);
+    const safeId = escapeHtml(res.id);
+    const safeTitle = escapeHtml(res.title);
+    const safeCreator = escapeHtml(res.creator);
+    const safeBadge = escapeHtml(res.badge);
+    const safeTag = escapeHtml(res.categoryTag);
+    const safeDesc = escapeHtml(res.description);
 
     return `
       <div class="bg-white dark:bg-slate-800/90 rounded-3xl border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden group hover:-translate-y-1">
         
         <!-- Top Media Preview -->
-        <div class="relative h-48 bg-slate-950 flex items-center justify-center overflow-hidden cursor-pointer" onclick="window.openResourceModal('${res.id}')">
+        <div class="relative h-48 bg-slate-950 flex items-center justify-center overflow-hidden cursor-pointer" data-open-resource="${safeId}" role="button" tabindex="0" aria-label="Open ${safeTitle}">
           ${isYT && thumbSrc ? `
-            <img src="${thumbSrc}" alt="${res.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100" onerror="this.parentElement.querySelector('.play-fallback').classList.remove('hidden');this.style.display='none'">
+            <img src="${escapeHtml(thumbSrc)}" alt="${safeTitle}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100">
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
             
             <!-- Play Button Overlay -->
@@ -187,13 +194,6 @@ function renderGrid() {
               <div class="w-14 h-14 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                 <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               </div>
-            </div>
-
-            <div class="play-fallback hidden absolute inset-0 bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 flex flex-col items-center justify-center space-y-2 p-6 text-center">
-              <div class="w-12 h-12 rounded-full bg-indigo-600/80 text-white flex items-center justify-center shadow-lg">
-                <svg class="w-7 h-7 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <span class="text-xs font-bold text-indigo-300 uppercase tracking-widest">${res.badge}</span>
             </div>
           ` : `
             <!-- British Council Audio Card Preview -->
@@ -208,27 +208,27 @@ function renderGrid() {
           `}
 
           <span class="absolute top-3 left-3 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md border ${res.badgeColor} shadow-2xs backdrop-blur-md">
-            ${res.badge}
+            ${safeBadge}
           </span>
         </div>
 
         <!-- Card Body -->
         <div class="p-6 flex-grow space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${res.categoryTag}</span>
-            <span class="text-xs text-slate-400 dark:text-slate-500 font-medium truncate max-w-[140px]">${res.creator}</span>
+            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${safeTag}</span>
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-medium truncate max-w-[140px]">${safeCreator}</span>
           </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer" onclick="window.openResourceModal('${res.id}')">
-            ${res.title}
+          <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer" data-open-resource="${safeId}">
+            ${safeTitle}
           </h3>
           <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-medium">
-            ${res.description}
+            ${safeDesc}
           </p>
         </div>
 
         <!-- Card Footer -->
         <div class="p-6 pt-0">
-          <button onclick="window.openResourceModal('${res.id}')" class="w-full ${isYT ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-slate-900 dark:bg-slate-700 hover:bg-cyan-600'} text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer">
+          <button type="button" data-open-resource="${safeId}" class="w-full ${isYT ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-slate-900 dark:bg-slate-700 hover:bg-cyan-600'} text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer">
             ${isYT ? '⏯️ Play Lesson Inside Web' : '🎙️ Open British Council Audio'}
           </button>
         </div>
@@ -240,7 +240,7 @@ function renderGrid() {
 // -------------------------------------------------------------
 // 4. MEDIA PLAYER MODAL
 // -------------------------------------------------------------
-window.openResourceModal = (id) => {
+function openResourceModal(id) {
   const item = resourcesData.find(r => r.id === id);
   if (!item || !mediaModal) return;
 
@@ -250,13 +250,14 @@ window.openResourceModal = (id) => {
   if (modalDescription) modalDescription.textContent = item.description;
 
   if (modalMediaContainer) {
-    if (item.embedId) {
+    const validEmbedId = item.embedId && /^[a-zA-Z0-9_-]{6,20}$/.test(item.embedId) ? item.embedId : null;
+    if (validEmbedId) {
       // YouTube Video Embed
       modalMediaContainer.innerHTML = `
         <div class="w-full relative rounded-2xl overflow-hidden shadow-2xl bg-black" style="aspect-ratio:16/9;">
           <iframe
-            src="https://www.youtube.com/embed/${item.embedId}?autoplay=1&rel=0&modestbranding=1"
-            title="${item.title}"
+            src="https://www.youtube.com/embed/${validEmbedId}?autoplay=1&rel=0&modestbranding=1"
+            title="${escapeHtml(item.title)}"
             class="w-full h-full border-0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerpolicy="strict-origin-when-cross-origin"
@@ -265,6 +266,7 @@ window.openResourceModal = (id) => {
         </div>
       `;
     } else {
+      const safeExternalUrl = sanitizeUrl(item.externalUrl, false) || 'https://learnenglish.britishcouncil.org';
       // British Council Audio Info & Portal Panel
       modalMediaContainer.innerHTML = `
         <div class="w-full p-8 flex flex-col items-center justify-center space-y-5 text-center bg-gradient-to-br from-cyan-950 via-slate-950 to-indigo-950 min-h-[240px] rounded-2xl border border-cyan-900/50">
@@ -279,7 +281,7 @@ window.openResourceModal = (id) => {
               This official British Council audio series features listening conversations, workplace podcasts, transcripts, and interactive exercises.
             </p>
           </div>
-          <a href="${item.externalUrl}" target="_blank" rel="noopener noreferrer"
+          <a href="${escapeHtml(safeExternalUrl)}" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all shadow-lg hover:scale-105">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -292,7 +294,7 @@ window.openResourceModal = (id) => {
   }
 
   mediaModal.classList.remove('hidden');
-};
+}
 
 function closeModal() {
   if (!mediaModal) return;
@@ -307,10 +309,23 @@ function closeModal() {
 document.addEventListener('DOMContentLoaded', () => {
   updateHeaderGreetings();
 
-  // User greeting from localStorage
-  const name = localStorage.getItem('engi_user_name');
-  const badge = document.getElementById('userGreetingBadge');
-  if (badge && name) badge.textContent = `Welcome, ${name}!`;
+  if (gridContainer) {
+    gridContainer.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-resource]');
+      if (!trigger) return;
+      const id = trigger.getAttribute('data-open-resource');
+      if (id) openResourceModal(id);
+    });
+    gridContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const trigger = e.target.closest('[data-open-resource]');
+        if (!trigger) return;
+        e.preventDefault();
+        const id = trigger.getAttribute('data-open-resource');
+        if (id) openResourceModal(id);
+      }
+    });
+  }
 
   // Search
   if (searchInput) {

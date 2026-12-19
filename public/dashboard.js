@@ -15,28 +15,38 @@ import {
   getTestHistory, 
   getSavedItems, 
   removeSavedItem, 
-  saveStudentItem,
+  clearAllSavedItems as clearSavedBankStorage,
   getAchievementsAnalytics,
-  incrementMasteredWords,
-  getMasteredWordsCount
+  getMistakeNotebook,
+  getRevisionDeck,
+  exportStudentBundle,
+  importStudentBundle
 } from './progress-engine.js';
+import { escapeHtml, showConfirmModal } from './shared-utils.js';
 import { updateHeaderGreetings, showToast } from './onboarding-modal.js';
 import { getUserGender, getBestVoice } from './tts-engine.js';
 
 // Default ICAP evaluation categories
 const DEFAULT_CATEGORIES = [
-  { id: "grammar", name: "Subject-Verb Agreement", targetUrl: "/exam.html" },
-  { id: "tone", name: "Formal Email Tone", targetUrl: "/writing-lab.html" },
-  { id: "prepositions", name: "Prepositions in Business", targetUrl: "/exam.html" },
-  { id: "reading", name: "Reading Comprehension (Auditing)", targetUrl: "/exam.html" },
-  { id: "vocab", name: "Vocabulary (Collocations)", targetUrl: "/zero-foundation.html" }
+  { id: "grammar", name: "Core Grammar", targetUrl: "/practice-centre.html#grammar" },
+  { id: "vocab", name: "Core Vocabulary", targetUrl: "/practice-centre.html#vocabulary" },
+  { id: "reading", name: "Reading Comprehension", targetUrl: "/practice-centre.html#reading" },
+  { id: "writing", name: "Writing Tone & Structure", targetUrl: "/writing-lab.html" },
+  { id: "quick", name: "Timed Quick Drills", targetUrl: "/practice-centre.html#quick" }
 ];
 
 // -------------------------------------------------------------
-// 1. ANALYTICS & STREAK / READINESS DISPLAY
+// 1. ANALYTICS & STREAK / PRACTICE BENCHMARK DISPLAY
 // -------------------------------------------------------------
 function loadAnalyticsData() {
   const analytics = getDashboardAnalytics();
+  const activeMistakes = getMistakeNotebook().filter((m) => !m.understood).length;
+  const dueCards = getRevisionDeck().filter((c) => c.isDue).length;
+
+  const mistakeSummaryEl = document.getElementById('mistakeCountSummary');
+  const revisionDueEl = document.getElementById('revisionDueSummary');
+  if (mistakeSummaryEl) mistakeSummaryEl.textContent = activeMistakes;
+  if (revisionDueEl) revisionDueEl.textContent = dueCards;
 
   // Streak Badge
   const streakBadge = document.getElementById('streakDisplayBadge');
@@ -44,22 +54,29 @@ function loadAnalyticsData() {
     streakBadge.textContent = `${analytics.streakCount} Day${analytics.streakCount === 1 ? '' : 's'} Streak`;
   }
 
-  // ICAP Readiness Badge
+  // Practice Benchmark Badge (explicitly framed as practice estimate)
   const readinessBadge = document.getElementById('readinessDisplayBadge');
   if (readinessBadge) {
     if (analytics.totalTestsCompleted === 0 || analytics.monthlyAverage < 50) {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-red-400"></span> Status: Foundation Level`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span> Building Baseline`;
     } else if (analytics.monthlyAverage < 75) {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span> Status: Progressing`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-400"></span> Developing Fluency`;
     } else {
-      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Status: ICAP Exam Ready`;
+      readinessBadge.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Strong Practice Benchmark`;
     }
   }
 
-  // Monthly Average Score & Progress Bar
+  // Monthly Average Score & Progress Bar + Exam vs Drill breakdown
   const monthlyAvgDisplay = document.getElementById('monthlyAvgDisplay');
   const monthlyProgressBar = document.getElementById('monthlyProgressBar');
   const monthlyBadge = document.getElementById('monthlyStatusBadge');
+  const avgBreakdownDisplay = document.getElementById('avgBreakdownDisplay');
+
+  if (avgBreakdownDisplay) {
+    const examLabel = analytics.assessmentAverage !== null ? `${analytics.assessmentAverage}% (${analytics.totalAssessments})` : '—';
+    const drillLabel = analytics.practiceAverage !== null ? `${analytics.practiceAverage}% (${analytics.totalPracticeSessions})` : '—';
+    avgBreakdownDisplay.textContent = `Exam Avg: ${examLabel} • Drill Avg: ${drillLabel}`;
+  }
 
   if (monthlyAvgDisplay && monthlyProgressBar) {
     monthlyAvgDisplay.textContent = `${analytics.monthlyAverage}%`;
@@ -67,13 +84,13 @@ function loadAnalyticsData() {
 
     if (monthlyBadge) {
       if (analytics.totalTestsCompleted === 0) {
-        monthlyBadge.textContent = 'No Tests Yet';
+        monthlyBadge.textContent = 'No Practice Yet';
         monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
       } else if (analytics.monthlyAverage >= 75) {
-        monthlyBadge.textContent = 'CA Professional';
+        monthlyBadge.textContent = 'Strong Practice';
         monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
       } else if (analytics.monthlyAverage >= 50) {
-        monthlyBadge.textContent = 'Passing Level';
+        monthlyBadge.textContent = 'Developing';
         monthlyBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
       } else {
         monthlyBadge.textContent = 'Needs Review';
@@ -109,7 +126,7 @@ function renderHistoryTable(history) {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="text-center py-8 text-slate-400 dark:text-slate-500 italic">
-          No practice tests completed yet. Launch the <a href="/exam.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Exam Engine</a> or <a href="/writing-lab.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Writing Lab</a> to start!
+          No scored sessions completed yet. Launch the <a href="/practice-centre.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">ECS Practice Centre</a> or <a href="/exam.html" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">110-Min Exam Engine</a> to start!
         </td>
       </tr>
     `;
@@ -117,26 +134,33 @@ function renderHistoryTable(history) {
   }
 
   tbody.innerHTML = history.map(item => {
-    const isPass = item.score >= 50;
-    const badgeClass = isPass 
-      ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' 
-      : 'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800';
-    
+    const score = Number(item.score) || 0;
+    let tierLabel = 'Needs Review';
+    let badgeClass = 'bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800';
+    if (score >= 75) {
+      tierLabel = 'Strong';
+      badgeClass = 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+    } else if (score >= 50) {
+      tierLabel = 'Solid';
+      badgeClass = 'bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+    }
+
     let typeBadge = 'bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300';
     if (item.type === 'Writing') typeBadge = 'bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300';
-    if (item.type === 'Audio Lesson') typeBadge = 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300';
+    if (item.type === 'Exam') typeBadge = 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300';
+    if (item.type === 'Practice') typeBadge = 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300';
 
     return `
       <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400 font-mono text-xs">${item.date || 'N/A'}</td>
+        <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400 font-mono text-xs">${escapeHtml(item.date || 'N/A')}</td>
         <td class="py-3.5 px-4">
-          <span class="px-2.5 py-1 rounded-md text-xs font-bold ${typeBadge}">${item.type}</span>
+          <span class="px-2.5 py-1 rounded-md text-xs font-bold ${typeBadge}">${escapeHtml(item.type || 'Practice')}</span>
         </td>
-        <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200 font-semibold">${item.section || 'General'}</td>
-        <td class="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">${item.score}%</td>
+        <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200 font-semibold">${escapeHtml(item.section || 'General')}</td>
+        <td class="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">${score}%</td>
         <td class="py-3.5 px-4 text-right">
           <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${badgeClass}">
-            ${isPass ? 'PASS' : 'FAIL'}
+            ${tierLabel}
           </span>
         </td>
       </tr>
@@ -149,65 +173,41 @@ function renderHistoryTable(history) {
 // -------------------------------------------------------------
 const heatmapContainer = document.getElementById('heatmapContainer');
 
+function inferTopicTargetUrl(topicName) {
+  const lower = String(topicName || '').toLowerCase();
+  if (lower.includes('writing') || lower.includes('email') || lower.includes('tone')) return '/writing-lab.html';
+  if (lower.includes('vocab') || lower.includes('colloc')) return '/practice-centre.html#vocabulary';
+  if (lower.includes('reading') || lower.includes('cohesion') || lower.includes('heading')) return '/practice-centre.html#reading';
+  if (lower.includes('quick') || lower.includes('drill')) return '/practice-centre.html#quick';
+  if (lower.includes('exam')) return '/exam.html';
+  return '/practice-centre.html#grammar';
+}
+
 function loadHeatmapData() {
-  const history = getTestHistory();
-  
-  if (!history || history.length === 0) {
+  const analytics = getDashboardAnalytics();
+  const breakdown = Array.isArray(analytics.topicBreakdown) ? analytics.topicBreakdown : [];
+
+  if (breakdown.length === 0) {
     renderEmptyHeatmap();
     renderPriorityWidget(null);
     return;
   }
 
-  let categoryScores = {
-    "Subject-Verb Agreement": [],
-    "Formal Email Tone": [],
-    "Prepositions in Business": [],
-    "Reading Comprehension (Auditing)": [],
-    "Vocabulary (Collocations)": []
-  };
-
-  history.forEach(item => {
-    if (item.type === 'Writing') {
-      categoryScores["Formal Email Tone"].push(item.score);
-    } else if (item.type === 'Zero Foundation') {
-      if (item.section && item.section.includes('Vocabulary')) {
-        categoryScores["Vocabulary (Collocations)"].push(item.score);
-      } else if (item.section && item.section.includes('Fixes')) {
-        categoryScores["Subject-Verb Agreement"].push(item.score);
-      } else {
-        categoryScores["Reading Comprehension (Auditing)"].push(item.score);
-      }
-    } else {
-      if (item.section && item.section.includes('Preposition')) {
-        categoryScores["Prepositions in Business"].push(item.score);
-      } else if (item.section && item.section.includes('Reading')) {
-        categoryScores["Reading Comprehension (Auditing)"].push(item.score);
-      } else {
-        categoryScores["Subject-Verb Agreement"].push(item.score);
-      }
-    }
-  });
-
-  const processedCategories = DEFAULT_CATEGORIES.map(cat => {
-    const scores = categoryScores[cat.name] || [];
-    const count = scores.length;
-    const avg = count > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / count) : 0;
-    return {
-      ...cat,
-      score: avg,
-      testsCount: count
-    };
-  });
+  const processedCategories = breakdown
+    .map((entry) => ({
+      id: entry.topic,
+      name: entry.topic,
+      score: entry.accuracy,
+      testsCount: entry.sessions,
+      totalItems: entry.total,
+      targetUrl: inferTopicTargetUrl(entry.topic)
+    }))
+    .slice(0, 8);
 
   renderHeatmap(processedCategories);
 
-  const attemptedCategories = processedCategories.filter(c => c.testsCount > 0);
-  if (attemptedCategories.length > 0) {
-    attemptedCategories.sort((a, b) => a.score - b.score);
-    renderPriorityWidget(attemptedCategories[0]);
-  } else {
-    renderPriorityWidget(null);
-  }
+  const sortedByLowest = [...processedCategories].sort((a, b) => a.score - b.score);
+  renderPriorityWidget(sortedByLowest[0] || null);
 }
 
 function renderEmptyHeatmap() {
@@ -215,8 +215,8 @@ function renderEmptyHeatmap() {
   heatmapContainer.innerHTML = DEFAULT_CATEGORIES.map(cat => `
     <div class="space-y-2">
       <div class="flex justify-between items-center text-sm font-semibold">
-        <span class="text-slate-700 dark:text-slate-300">${cat.name}</span>
-        <span class="text-xs text-slate-400 dark:text-slate-500">0% (0 tests)</span>
+        <span class="text-slate-700 dark:text-slate-300">${escapeHtml(cat.name)}</span>
+        <span class="text-xs text-slate-400 dark:text-slate-500">0% (0 sessions)</span>
       </div>
       <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
         <div class="bg-slate-300 dark:bg-slate-700 h-full progress-bar" style="width: 0%"></div>
@@ -230,7 +230,8 @@ function renderHeatmap(categories) {
 
   heatmapContainer.innerHTML = categories.map(cat => {
     let colorClass = 'bg-slate-300 dark:bg-slate-700';
-    let statusText = `${cat.score}% (${cat.testsCount} tests)`;
+    const itemNote = cat.totalItems ? `${cat.totalItems} items` : `${cat.testsCount} sessions`;
+    const statusText = `${cat.score}% (${itemNote})`;
 
     if (cat.testsCount > 0) {
       if (cat.score < 50) colorClass = 'bg-red-500';
@@ -240,9 +241,9 @@ function renderHeatmap(categories) {
 
     return `
       <div class="space-y-2">
-        <div class="flex justify-between items-center text-sm font-semibold">
-          <span class="text-slate-800 dark:text-slate-200">${cat.name}</span>
-          <span class="text-xs font-bold text-slate-600 dark:text-slate-400">${statusText}</span>
+        <div class="flex justify-between items-center text-sm font-semibold gap-2">
+          <span class="text-slate-800 dark:text-slate-200">${escapeHtml(cat.name)}</span>
+          <span class="text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0">${escapeHtml(statusText)}</span>
         </div>
         <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
           <div class="${colorClass} h-full progress-bar" style="width: ${cat.score}%"></div>
@@ -256,7 +257,7 @@ function renderHeatmap(categories) {
 // 3. PRIORITY STUDY FOCUS WIDGET
 // -------------------------------------------------------------
 function renderPriorityWidget(weakest) {
-  const container = document.getElementById('priorityTopicContainer');
+  const container = document.getElementById('priorityContent') || document.getElementById('priorityTopicContainer');
   if (!container) return;
 
   if (!weakest) {
@@ -268,10 +269,10 @@ function renderPriorityWidget(weakest) {
           </svg>
           <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Initial Diagnostic Required</span>
         </div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Take Your First Evaluation</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Complete an exam or writing test to diagnose your weak grammar topics.</p>
-        <a href="/exam.html" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition-colors shadow-sm">
-          Start Diagnostic Exam →
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Take Your First Practice Drill</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Complete a Quick Practice drill or 110-Min mock exam to diagnose weak ICAP ECS topics.</p>
+        <a href="/practice-centre.html#quick" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition-colors shadow-sm">
+          Start 5-Min Quick Drill →
         </a>
       </div>
     `;
@@ -286,13 +287,13 @@ function renderPriorityWidget(weakest) {
         </svg>
         <span class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Recommended Next Focus</span>
       </div>
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">${weakest.name}</h3>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(weakest.name)}</h3>
       <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Current Score: <strong class="text-red-500">${weakest.score}%</strong></span>
-        <span>${weakest.testsCount} tests completed</span>
+        <span>Current Accuracy: <strong class="text-red-500">${weakest.score}%</strong></span>
+        <span>${weakest.testsCount} session${weakest.testsCount === 1 ? '' : 's'}</span>
       </div>
-      <a href="${weakest.targetUrl}" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-sm">
-        Practice ${weakest.name} →
+      <a href="${escapeHtml(weakest.targetUrl)}" class="inline-block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-sm">
+        Practice ${escapeHtml(weakest.name)} →
       </a>
     </div>
   `;
@@ -355,9 +356,12 @@ function loadSavedItemsData(filter = currentSavedFilter, query = currentSavedSea
   renderSavedItems(filtered);
 }
 
+let renderedSavedAudioTexts = [];
+
 function renderSavedItems(items) {
   const container = document.getElementById('savedItemsContainer');
   if (!container) return;
+  renderedSavedAudioTexts = [];
 
   if (!items || items.length === 0) {
     container.className = 'col-span-full';
@@ -366,12 +370,14 @@ function renderSavedItems(items) {
         <div class="text-4xl">⭐</div>
         <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">No Saved Items in This Category</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          While practicing in the Zero Foundation, click the "⭐ Save" button on any vocabulary word, spoken expression, grammar fix, or reading story to review them here anytime.
+          Bookmark words, expressions, grammar fixes, or reading stories from Zero Foundation, ECS Practice Centre, or the Homepage to review them here anytime.
         </p>
-        <div class="pt-2">
+        <div class="pt-2 flex flex-wrap justify-center gap-2">
           <a href="/zero-foundation.html" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs">
-            <span>Go to Zero Foundation</span>
-            <span>→</span>
+            Go to Zero Foundation →
+          </a>
+          <a href="/practice-centre.html" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs">
+            ECS Practice Centre →
           </a>
         </div>
       </div>
@@ -380,95 +386,95 @@ function renderSavedItems(items) {
   }
 
   container.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
-  container.innerHTML = items.map(item => {
+  container.innerHTML = items.map((item) => {
     const d = item.data || {};
-    const formattedDate = item.savedAt ? new Date(item.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-    const diffBadge = item.difficulty ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">${item.difficulty.replace('_', ' ')}</span>` : '';
+    const formattedDate = item.savedAt ? escapeHtml(String(item.savedAt)) : '';
+    const diffBadge = item.difficulty
+      ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">${escapeHtml(String(item.difficulty).replace('_', ' '))}</span>`
+      : '';
+    const removeKey = escapeHtml(item.id || item.title);
 
-    // VOCABULARY CARD
-    if (item.type === 'vocab') {
-      const cleanWord = (d.word || item.title || '').replace(/'/g, "\\'");
-      const cleanEx = (d.example || '').replace(/'/g, "\\'");
+    if (item.type === 'vocab' || item.type === 'grammar') {
+      const audioIdx = renderedSavedAudioTexts.length;
+      renderedSavedAudioTexts.push(`${d.word || item.title || ''}. ${d.example || ''}`.trim());
       return `
         <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800">
-                  📚 Vocab Word
+                  ${item.type === 'grammar' ? 'Grammar Rule' : 'Vocab Word'}
                 </span>
                 ${diffBadge}
               </div>
-              <button onclick="window.removeSavedDashboardItem('${(item.id || item.title).replace(/'/g, "\\'")}', this)" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
 
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">${d.word || item.title}</h3>
-              <button type="button" onclick="window.playDashboardAudio('${cleanWord}. ${cleanEx}', this)" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors cursor-pointer" title="Listen to pronunciation">
+              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">${escapeHtml(d.word || item.title)}</h3>
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors cursor-pointer" title="Listen to pronunciation">
                 🔊
               </button>
             </div>
 
-            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${d.definition || item.subtitle || ''}</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(d.definition || item.subtitle || '')}</p>
 
             ${d.romanUrdu ? `
               <div class="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/50 rounded-xl p-2.5 mt-2.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block">🇵🇰 Roman Urdu Meaning:</span>
-                <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${d.romanUrdu}</p>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block">Roman Urdu Meaning:</span>
+                <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${escapeHtml(d.romanUrdu)}</p>
               </div>
             ` : ''}
 
             ${d.example ? `
-              <p class="text-xs italic text-slate-500 dark:text-slate-400 mt-2.5">"${d.example}"</p>
+              <p class="text-xs italic text-slate-500 dark:text-slate-400 mt-2.5">"${escapeHtml(d.example)}"</p>
             ` : ''}
           </div>
 
           <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <span>${d.category || 'General'}</span>
+            <span>${escapeHtml(d.category || item.category || 'General')}</span>
             <span>Saved: ${formattedDate}</span>
           </div>
         </div>
       `;
     }
 
-    // SPOKEN EXPRESSION CARD
     if (item.type === 'phrase') {
-      const cleanEnglish = (d.english || item.title || '').replace(/'/g, "\\'");
+      const audioIdx = renderedSavedAudioTexts.length;
+      renderedSavedAudioTexts.push(d.english || item.title || '');
       return `
         <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
-                  🗣️ Spoken Expression
+                  Spoken Expression
                 </span>
                 ${diffBadge}
               </div>
-              <button onclick="window.removeSavedDashboardItem('${(item.id || item.title).replace(/'/g, "\\'")}', this)" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
 
             <div class="bg-slate-50 dark:bg-slate-950/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/60 mb-2">
               <span class="text-[10px] text-slate-400 uppercase font-bold block">Urdu Thought:</span>
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">"${d.thought || item.subtitle}"</p>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">"${escapeHtml(d.thought || item.subtitle)}"</p>
             </div>
 
             <div class="bg-purple-50/70 dark:bg-purple-950/40 p-3 rounded-xl border border-purple-100 dark:border-purple-800/50 flex items-start justify-between gap-2">
               <div>
                 <span class="text-[10px] text-purple-700 dark:text-purple-400 uppercase font-extrabold block">Natural English:</span>
-                <p class="text-sm font-black text-purple-950 dark:text-purple-100">"${d.english || item.title}"</p>
+                <p class="text-sm font-black text-purple-950 dark:text-purple-100">"${escapeHtml(d.english || item.title)}"</p>
               </div>
-              <button type="button" onclick="window.playDashboardAudio('${cleanEnglish}', this)" class="p-1 text-purple-600 hover:text-purple-800 cursor-pointer">
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-purple-600 hover:text-purple-800 cursor-pointer" title="Listen">
                 🔊
               </button>
             </div>
 
-            ${d.tip ? `
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">💡 ${d.tip}</p>
-            ` : ''}
+            ${d.tip ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">${escapeHtml(d.tip)}</p>` : ''}
           </div>
 
           <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -479,20 +485,20 @@ function renderSavedItems(items) {
       `;
     }
 
-    // GRAMMAR FIX CARD
     if (item.type === 'error') {
-      const cleanCorrect = (d.correct || '').replace(/'/g, "\\'");
+      const audioIdx = renderedSavedAudioTexts.length;
+      renderedSavedAudioTexts.push(d.correct || '');
       return `
         <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                  💡 Grammar Fix
+                  Grammar Fix
                 </span>
                 ${diffBadge}
               </div>
-              <button onclick="window.removeSavedDashboardItem('${(item.id || item.title).replace(/'/g, "\\'")}', this)" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1 transition-colors cursor-pointer" title="Remove from saved bank" aria-label="Remove item">
                 ✕
               </button>
             </div>
@@ -500,15 +506,15 @@ function renderSavedItems(items) {
             <div class="space-y-2">
               <div class="bg-red-50/80 dark:bg-red-950/30 p-2.5 rounded-xl border border-red-200 dark:border-red-800/40 text-xs">
                 <span class="text-[10px] text-red-600 dark:text-red-400 uppercase font-bold block">Mistake:</span>
-                <p class="text-xs font-semibold text-red-900 dark:text-red-200 line-through">"${d.incorrect || item.title}"</p>
+                <p class="text-xs font-semibold text-red-900 dark:text-red-200 line-through">"${escapeHtml(d.incorrect || item.title)}"</p>
               </div>
 
               <div class="bg-emerald-50/80 dark:bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800/40 text-xs flex items-start justify-between gap-2">
                 <div>
                   <span class="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-bold block">Correct:</span>
-                  <p class="text-xs font-bold text-emerald-950 dark:text-emerald-200">"${d.correct}"</p>
+                  <p class="text-xs font-bold text-emerald-950 dark:text-emerald-200">"${escapeHtml(d.correct || '')}"</p>
                 </div>
-                <button type="button" onclick="window.playDashboardAudio('${cleanCorrect}', this)" class="p-1 text-emerald-600 hover:text-emerald-800 cursor-pointer">
+                <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="p-1 text-emerald-600 hover:text-emerald-800 cursor-pointer" title="Listen">
                   🔊
                 </button>
               </div>
@@ -516,13 +522,11 @@ function renderSavedItems(items) {
 
             ${d.explanationUrdu ? `
               <p class="text-xs font-medium text-slate-700 dark:text-slate-300 mt-2 bg-slate-50 dark:bg-slate-950/40 p-2 rounded-xl border border-slate-100 dark:border-slate-800/60">
-                🇵🇰 <strong>Wajah:</strong> ${d.explanationUrdu}
+                <strong>Wajah:</strong> ${escapeHtml(d.explanationUrdu)}
               </p>
             ` : ''}
 
-            ${d.rule ? `
-              <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1.5">✨ Rule: ${d.rule}</p>
-            ` : ''}
+            ${d.rule ? `<p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1.5">Rule: ${escapeHtml(d.rule)}</p>` : ''}
           </div>
 
           <div class="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -533,53 +537,50 @@ function renderSavedItems(items) {
       `;
     }
 
-    // READING STORY CARD
     if (item.type === 'story') {
-      const fullText = (d.paragraphs || []).join(' ').replace(/'/g, "\\'");
-      const storyId = `story_details_${(item.id || item.title).replace(/[^a-zA-Z0-9]/g, '_')}`;
-
+      const audioIdx = renderedSavedAudioTexts.length;
+      renderedSavedAudioTexts.push((d.paragraphs || []).join(' '));
       return `
         <div class="col-span-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-6 shadow-2xs hover:shadow-sm transition-all space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
-                  📖 Saved Story
+                  Saved Story
                 </span>
                 ${diffBadge}
-                <span class="text-xs text-slate-400">• ${d.wordCount || 540} Words</span>
-                <span class="text-xs text-slate-400">• ${d.readTime || '3 min read'}</span>
+                <span class="text-xs text-slate-400">• ${Number(d.wordCount) || 540} Words</span>
+                <span class="text-xs text-slate-400">• ${escapeHtml(d.readTime || '3 min read')}</span>
               </div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight mt-1">${d.title || item.title}</h3>
+              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight mt-1">${escapeHtml(d.title || item.title)}</h3>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="window.playDashboardAudio('${fullText}', this)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 cursor-pointer">
+              <button type="button" data-action="play-saved" data-audio-idx="${audioIdx}" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-1 cursor-pointer">
                 🔊 <span>Listen</span>
               </button>
-              <button onclick="window.removeSavedDashboardItem('${(item.id || item.title).replace(/'/g, "\\'")}', this)" class="text-slate-400 hover:text-red-500 text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" title="Remove from saved bank">
+              <button type="button" data-action="remove-saved" data-id="${removeKey}" class="text-slate-400 hover:text-red-500 text-xs p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer" title="Remove from saved bank">
                 ✕ Remove
               </button>
             </div>
           </div>
 
-          <!-- Paragraphs Accordion / Full View -->
           <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
             ${(d.paragraphs || []).map(p => `
-              <p class="bg-slate-50/70 dark:bg-slate-950/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/60">${p}</p>
+              <p class="bg-slate-50/70 dark:bg-slate-950/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/60">${escapeHtml(p)}</p>
             `).join('')}
           </div>
 
           ${d.romanUrduSummary ? `
             <div class="bg-amber-50/70 dark:bg-amber-950/30 p-3.5 rounded-xl border border-amber-200 dark:border-amber-800/40">
-              <span class="text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-400 block mb-0.5">🇵🇰 Khulasa (Roman Urdu Summary):</span>
-              <p class="text-xs font-semibold text-amber-950 dark:text-amber-200">${d.romanUrduSummary}</p>
+              <span class="text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-400 block mb-0.5">Khulasa (Roman Urdu Summary):</span>
+              <p class="text-xs font-semibold text-amber-950 dark:text-amber-200">${escapeHtml(d.romanUrduSummary)}</p>
             </div>
           ` : ''}
 
           ${d.moral ? `
             <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800/40">
-              🌟 Key Takeaway: ${d.moral}
+              Key Takeaway: ${escapeHtml(d.moral)}
             </div>
           ` : ''}
         </div>
@@ -590,13 +591,26 @@ function renderSavedItems(items) {
   }).join('');
 }
 
-// Global removal helper
-if (typeof window !== 'undefined') {
-  window.removeSavedDashboardItem = (identifier, btn) => {
-    removeSavedItem(identifier);
-    showToast("Removed item from saved revision bank.", "info");
-    loadSavedItemsData(currentSavedFilter, currentSavedSearch);
-  };
+const savedItemsContainerEl = document.getElementById('savedItemsContainer');
+if (savedItemsContainerEl) {
+  savedItemsContainerEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    if (action === 'remove-saved') {
+      const identifier = btn.getAttribute('data-id');
+      if (identifier) {
+        removeSavedItem(identifier);
+        showToast('Removed item from saved revision bank.', 'info');
+        loadSavedItemsData(currentSavedFilter, currentSavedSearch);
+        loadAnalyticsData();
+      }
+    } else if (action === 'play-saved') {
+      const idx = Number(btn.getAttribute('data-audio-idx'));
+      const text = renderedSavedAudioTexts[idx];
+      if (text) playDashboardAudio(text, btn);
+    }
+  });
 }
 
 // Audio player for dashboard
@@ -736,11 +750,15 @@ function exportSavedNotes() {
   showToast("Revision Sheet downloaded successfully!", "success");
 }
 
-function clearAllSavedItems() {
-  const confirmed = confirm("Are you sure you want to clear all your saved vocabulary, phrases, and stories?");
+async function clearAllSavedItems() {
+  const confirmed = await showConfirmModal({
+    title: 'Clear Saved Bank',
+    message: 'Are you sure you want to remove all saved vocabulary, spoken expressions, grammar fixes, and stories?',
+    confirmText: 'Clear Bank',
+    danger: true
+  });
   if (confirmed) {
-    localStorage.removeItem('engi_saved_items_v2');
-    window.dispatchEvent(new CustomEvent('engi_saved_items_change'));
+    clearSavedBankStorage();
     showToast("Cleared all saved items from your dashboard.", "info");
     loadSavedItemsData();
   }
@@ -848,17 +866,76 @@ if (nextBtn) {
 }
 
 // -------------------------------------------------------------
-// 6. SYSTEM SETTINGS & DATA RESET
+// 6. SYSTEM SETTINGS, BACKUP/RESTORE & DATA RESET
 // -------------------------------------------------------------
 const resetDataBtn = document.getElementById('resetDataBtn');
 
 if (resetDataBtn) {
-  resetDataBtn.addEventListener('click', () => {
-    const confirmed = confirm("Are you sure you want to clear your ICAP diagnostic history and study streak? This action cannot be undone.");
+  resetDataBtn.addEventListener('click', async () => {
+    const confirmed = await showConfirmModal({
+      title: 'Reset All Progress',
+      message: 'This will permanently clear your study streak, practice history, topic heatmaps, and unlocked badges.',
+      confirmText: 'Clear All Data',
+      danger: true
+    });
     if (confirmed) {
       clearStudentProgress();
-      alert("All student progress and history cleared.");
-      location.reload();
+      showToast('All student progress and history cleared.', 'info');
+      loadAnalyticsData();
+      loadHeatmapData();
+      loadAchievementsData(currentAchievementFilter, currentAchievementSearch);
+    }
+  });
+}
+
+const exportBundleBtn = document.getElementById('exportBundleBtn');
+if (exportBundleBtn) {
+  exportBundleBtn.addEventListener('click', () => {
+    const json = exportStudentBundle();
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Engi_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Progress backup JSON downloaded.', 'success');
+  });
+}
+
+const importBundleInput = document.getElementById('importBundleInput');
+if (importBundleInput) {
+  importBundleInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const replaceMode = await showConfirmModal({
+        title: 'Restore Progress Backup',
+        message: 'Choose whether to merge this backup with your existing items, or cancel to keep current items unchanged.',
+        confirmText: 'Merge Backup',
+        cancelText: 'Cancel'
+      });
+      if (!replaceMode) {
+        e.target.value = '';
+        return;
+      }
+      const res = importStudentBundle(text, 'merge');
+      if (res.ok) {
+        showToast(`Restored ${res.importedCount} saved item(s) cleanly.`, 'success');
+        loadAnalyticsData();
+        loadHeatmapData();
+        loadSavedItemsData(currentSavedFilter, currentSavedSearch);
+        loadAchievementsData(currentAchievementFilter, currentAchievementSearch);
+      } else {
+        showToast(res.error || 'Could not restore backup JSON.', 'error');
+      }
+    } catch {
+      showToast('Unable to read the selected JSON file.', 'error');
+    } finally {
+      e.target.value = '';
     }
   });
 }
@@ -1148,17 +1225,17 @@ function openAchievementModal(badge) {
   const practiceBtn = document.getElementById('modalPracticeBadgeBtn');
   if (practiceBtn) {
     if (badge.category === 'vocab') {
-      practiceBtn.onclick = () => { window.location.href = '/zero-foundation.html'; };
-      practiceBtn.textContent = 'Practice Vocab Bank →';
-    } else if (badge.category === 'streak' || badge.category === 'exam') {
-      practiceBtn.onclick = () => { window.location.href = '/exam.html'; };
-      practiceBtn.textContent = 'Launch Exam Engine →';
+      practiceBtn.onclick = () => { window.location.href = '/practice-centre.html#vocabulary'; };
+      practiceBtn.textContent = 'Practice Vocab Drills →';
     } else if (badge.id === 'writing_virtuoso') {
       practiceBtn.onclick = () => { window.location.href = '/writing-lab.html'; };
       practiceBtn.textContent = 'Open Writing Lab →';
-    } else {
+    } else if (badge.category === 'streak' || badge.category === 'exam') {
       practiceBtn.onclick = () => { window.location.href = '/exam.html'; };
-      practiceBtn.textContent = 'Start Practice Drill →';
+      practiceBtn.textContent = 'Launch Exam Engine →';
+    } else {
+      practiceBtn.onclick = () => { window.location.href = '/practice-centre.html'; };
+      practiceBtn.textContent = 'Open Practice Centre →';
     }
   }
 
@@ -1182,14 +1259,14 @@ function showAchievementToast(badge) {
   toast.className = 'pointer-events-auto bg-slate-950/95 text-white border border-amber-400/50 p-4 rounded-2xl shadow-2xl flex items-center gap-3.5 max-w-sm animate-in slide-in-from-bottom-5 duration-300';
   toast.innerHTML = `
     <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shrink-0">
-      <span>${badge.icon || '🏆'}</span>
+      <span>${escapeHtml(badge.icon || '🏆')}</span>
     </div>
     <div class="space-y-0.5 flex-1 pr-2">
       <div class="flex items-center gap-1.5">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Milestone Unlocked!</span>
       </div>
-      <h4 class="text-xs font-bold text-white">${badge.title}</h4>
-      <p class="text-[11px] text-slate-300 line-clamp-1">${badge.description}</p>
+      <h4 class="text-xs font-bold text-white">${escapeHtml(badge.title)}</h4>
+      <p class="text-[11px] text-slate-300 line-clamp-1">${escapeHtml(badge.description)}</p>
     </div>
     <button type="button" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
   `;
@@ -1235,16 +1312,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (achievementSearchInput) {
     achievementSearchInput.addEventListener('input', (e) => {
       loadAchievementsData(currentAchievementFilter, e.target.value);
-    });
-  }
-
-  // Quick Vocab Increment Button (+10 Words)
-  const quickVocabBtn = document.getElementById('quickVocabPracticeBtn');
-  if (quickVocabBtn) {
-    quickVocabBtn.addEventListener('click', () => {
-      const newTotal = incrementMasteredWords(10);
-      loadAchievementsData(currentAchievementFilter, currentAchievementSearch);
-      showToast(`Added +10 words! Total words mastered: ${newTotal}`);
     });
   }
 

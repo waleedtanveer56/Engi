@@ -6,8 +6,9 @@
  * across 4 difficulty tiers with multi-dimensional diagnostic evaluation.
  */
 
-import { callGeminiAPI } from './api-handler.js';
+import { callGeminiAPI, AiUnavailableError } from './api-handler.js';
 import { recordTestCompletion } from './progress-engine.js';
+import { escapeHtml, showConfirmModal } from './shared-utils.js';
 import { updateHeaderGreetings, showToast } from './onboarding-modal.js';
 
 // -------------------------------------------------------------
@@ -58,13 +59,13 @@ export const FORMAT_CONFIG = {
     icon: '📧',
     headerTitle: 'Business Email Composer',
     labelTo: 'To (Email):',
-    defaultTo: 'taimoor.khan@kpmg.com.pk',
+    defaultTo: 'manager@example-firm.com',
     labelSecondary: 'Cc / Ref:',
-    defaultSecondary: 'audit.engagement@kpmg.com.pk',
+    defaultSecondary: 'engagement.lead@example-firm.com',
     labelSubject: 'Subject:',
     defaultSubject: 'Audit Observation: Material Inventory Discrepancy at Raw Cotton Warehouse',
-    placeholder: 'Dear Mr. Khan,\n\nI am writing to formally report an urgent matter regarding the physical inventory verification conducted on October 24, 2026...',
-    boilerplate: 'Dear Mr. Khan,\n\nI am writing to formally bring to your attention [state key purpose/matter].\n\nDuring our recent audit procedures at [Client Name], our engagement team identified [describe factual finding/evidence with figures].\n\nConsequently, to ensure compliance with ISA standards, we recommend [state specific action required or next steps] by [specify date/time].\n\nPlease let me know if you would like to schedule a briefing call to discuss this further.\n\nSincerely,\n[Your Name]\nAudit Senior | ICAP Reg #108422'
+    placeholder: 'Dear Mr. Khan,\n\nI am writing to formally report an urgent matter regarding the physical inventory verification conducted on [Audit Date]...',
+    boilerplate: 'Dear Mr. Khan,\n\nI am writing to formally bring to your attention [state key purpose/matter].\n\nDuring our recent audit procedures at [Client Name], our engagement team identified [describe factual finding/evidence with figures].\n\nConsequently, to ensure compliance with ISA standards, we recommend [state specific action required or next steps] by [specify date/time].\n\nPlease let me know if you would like to schedule a briefing call to discuss this further.\n\nSincerely,\n[Your Name]\nAudit Senior | ICAP Reg #[Number]'
   },
   memo: {
     name: 'Internal Audit & Advisory Memo',
@@ -73,11 +74,11 @@ export const FORMAT_CONFIG = {
     labelTo: 'To:',
     defaultTo: 'Engagement Partner & Audit Committee',
     labelSecondary: 'From / Ref:',
-    defaultSecondary: 'Senior Audit Team | REF: AUD/2026/89',
+    defaultSecondary: 'Senior Audit Team | REF: AUD/REF/89',
     labelSubject: 'Topic / RE:',
     defaultSubject: 'MEMORANDUM: Internal Control Deficiencies in Cash Disbursement Authorization',
-    placeholder: 'MEMORANDUM\n\nTO: Audit Engagement Partner\nFROM: Lead Audit Senior\nDATE: October 24, 2026\nSUBJECT: Internal Control Deficiencies in Treasury Module\n\n1. EXECUTIVE SUMMARY\nThis memorandum outlines...',
-    boilerplate: 'MEMORANDUM\n\nTO: Engagement Partner & Quality Review Committee\nFROM: Lead Audit Senior\nDATE: October 24, 2026\nSUBJECT: Audit Finding - Deficiency in Internal Controls\n\n1. OBJECTIVE & BACKGROUND\nThis memorandum documents our evaluation of the internal control environment regarding [specific operational cycle] at [Client Name].\n\n2. AUDIT OBSERVATION & EVIDENCE\nOur sample testing revealed that [state concrete evidence, transaction amounts, and control lapses].\n\n3. RISK & FINANCIAL IMPACT\nIn the absence of supervisory sign-offs, there is an elevated risk of [state business risk/misstatement].\n\n4. PROPOSED AUDIT RECOMMENDATIONS\nWe recommend that management immediately implement [specific remediation step].'
+    placeholder: 'MEMORANDUM\n\nTO: Audit Engagement Partner\nFROM: Lead Audit Senior\nDATE: [Date]\nSUBJECT: Internal Control Deficiencies in Treasury Module\n\n1. EXECUTIVE SUMMARY\nThis memorandum outlines...',
+    boilerplate: 'MEMORANDUM\n\nTO: Engagement Partner & Quality Review Committee\nFROM: Lead Audit Senior\nDATE: [Date]\nSUBJECT: Audit Finding - Deficiency in Internal Controls\n\n1. OBJECTIVE & BACKGROUND\nThis memorandum documents our evaluation of the internal control environment regarding [specific operational cycle] at [Client Name].\n\n2. AUDIT OBSERVATION & EVIDENCE\nOur sample testing revealed that [state concrete evidence, transaction amounts, and control lapses].\n\n3. RISK & FINANCIAL IMPACT\nIn the absence of supervisory sign-offs, there is an elevated risk of [state business risk/misstatement].\n\n4. PROPOSED AUDIT RECOMMENDATIONS\nWe recommend that management immediately implement [specific remediation step].'
   },
   application: {
     name: 'Formal Application & Petition',
@@ -380,6 +381,7 @@ let currentFormat = 'email';
 let currentDifficulty = 'intermediate';
 let activeScenarioData = null;
 let lastAnalyzedDraft = '';
+let draftStartTime = Date.now();
 
 // -------------------------------------------------------------
 // 6. DOM ELEMENTS
@@ -531,27 +533,27 @@ function setDifficulty(diffKey) {
 function loadScenario(formatKey, diffKey) {
   const fallbackList = CURATED_SCENARIOS[formatKey]?.[diffKey] || CURATED_SCENARIOS.email.intermediate;
   activeScenarioData = fallbackList;
+  draftStartTime = Date.now();
 
   scenarioTaskText.textContent = fallbackList.task;
 
-  // Render suggested vocabulary chips
+  // Render suggested vocabulary chips safely
   if (fallbackList.vocab && fallbackList.vocab.length > 0) {
     scenarioVocabSection.innerHTML = `
       <span class="font-bold text-slate-500 dark:text-slate-400">Recommended Accounting Register:</span>
-      ${fallbackList.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${v}</span>`).join('')}
+      ${fallbackList.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
     `;
     scenarioVocabSection.classList.remove('hidden');
   } else {
     scenarioVocabSection.classList.add('hidden');
   }
 
-  // Update AI Hints & Benchmark content
+  // Update AI Hints & Benchmark content safely
   if (fallbackList.hints) {
-    aiCoachContent.innerHTML = fallbackList.hints.map((h, i) => `<p><strong>Step ${i + 1}:</strong> ${h}</p>`).join('');
+    aiCoachContent.innerHTML = fallbackList.hints.map((h, i) => `<p><strong>Step ${i + 1}:</strong> ${escapeHtml(h)}</p>`).join('');
   }
-  benchmarkContent.textContent = fallbackList.benchmark || 'Benchmark answer loading...';
+  benchmarkContent.textContent = fallbackList.benchmark || 'Benchmark answer unavailable.';
 
-  // Hide hint boxes by default on new scenario
   aiCoachBox.classList.add('hidden');
   benchmarkSolutionBox.classList.add('hidden');
 }
@@ -565,12 +567,10 @@ async function generateDynamicScenario() {
   const wordLimit = DIFFICULTY_CONFIG[currentDifficulty].rangeLabel;
 
   const sysPrompt = `You are a Senior ICAP (Institute of Chartered Accountants of Pakistan) Business English Examiner and Big-4 Audit Partner.
-Generate a realistic, high-impact corporate, audit, taxation, or CA training scenario tailored strictly to:
+Generate a realistic corporate, audit, taxation, or CA training scenario tailored strictly to:
 - Document Format: ${formatName}
 - Target Difficulty: ${diffName}
 - Length Target: ${wordLimit}
-
-Provide realistic Pakistani/international client context (e.g. FBR notices, IFRS 9/15/16 issues, warehouse counts, articleship training issues, SECP corporate filings).
 
 Return strictly JSON in this schema:
 {
@@ -578,7 +578,7 @@ Return strictly JSON in this schema:
   "task": "Specific prompt instruction with names, figures, and constraints",
   "vocab": ["3-5 technical accounting/audit keywords to use"],
   "hints": ["Step 1 structure tip", "Step 2 evidence tip", "Step 3 conclusion tip"],
-  "benchmark": "A complete, gold-standard model response fitting the word count"
+  "benchmark": "A complete, model response fitting the word count"
 }`;
 
   const userPrompt = `Generate a fresh, unique ${formatName} scenario at ${diffName} level (${Date.now()}).`;
@@ -586,29 +586,34 @@ Return strictly JSON in this schema:
   const fallback = CURATED_SCENARIOS[currentFormat]?.[currentDifficulty] || CURATED_SCENARIOS.email.intermediate;
 
   try {
-    const res = await callGeminiAPI(sysPrompt, userPrompt, fallback, { temperature: 0.7 });
+    const res = await callGeminiAPI(sysPrompt, userPrompt, null, { temperature: 0.7 });
     if (res && res.task) {
       activeScenarioData = res;
+      draftStartTime = Date.now();
       scenarioTaskText.textContent = res.task;
-      
-      if (res.vocab && res.vocab.length > 0) {
+
+      if (Array.isArray(res.vocab) && res.vocab.length > 0) {
         scenarioVocabSection.innerHTML = `
           <span class="font-bold text-slate-500 dark:text-slate-400">Recommended Accounting Register:</span>
-          ${res.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${v}</span>`).join('')}
+          ${res.vocab.map(v => `<span class="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-md font-mono text-[11px]">${escapeHtml(v)}</span>`).join('')}
         `;
         scenarioVocabSection.classList.remove('hidden');
       }
 
-      if (res.hints) {
-        aiCoachContent.innerHTML = res.hints.map((h, i) => `<p><strong>Step ${i + 1}:</strong> ${h}</p>`).join('');
+      if (Array.isArray(res.hints)) {
+        aiCoachContent.innerHTML = res.hints.map((h, i) => `<p><strong>Step ${i + 1}:</strong> ${escapeHtml(h)}</p>`).join('');
       }
 
       benchmarkContent.textContent = res.benchmark || fallback.benchmark;
-      showToast("Generated new ICAP scenario!");
+      showToast("Generated new AI scenario.", "success");
+    } else {
+      loadScenario(currentFormat, currentDifficulty);
+      showToast("Loaded curated offline scenario.", "info");
     }
   } catch (err) {
     console.warn("Using curated fallback scenario:", err);
     loadScenario(currentFormat, currentDifficulty);
+    showToast("AI scenario generator unavailable — loaded curated offline scenario.", "info");
   } finally {
     generateScenarioBtn.disabled = false;
     generateBtnText.textContent = 'Generate Scenario';
@@ -734,36 +739,28 @@ ${text}
 
 Please execute a full surgical ICAP diagnostic analysis.`;
 
-  const fallbackEvaluation = {
-    score: 72,
-    band: "Competent / CEFR B2",
-    cefr: "B2 Upper-Intermediate",
-    taskAchievement: { score: 18, comment: "Addresses primary scenario requirements with clear intent." },
-    toneRegister: { score: 19, comment: "Professional tone with minor opportunities for executive phrasing." },
-    lexicalPrecision: { score: 17, comment: "Good business terms used; consider adding more technical audit collocations." },
-    grammaticalRange: { score: 18, comment: "Solid structure with minor preposition adjustments." },
-    subjectFeedback: subjectLine ? "Subject line clearly identifies the topic; ensure specific voucher/account references are included." : "Always provide a specific, unambiguous subject line.",
-    executivePolish: `Dear Mr. Khan,\n\nI am writing to formally report a material discrepancy identified during our physical inventory verification at ABC Textiles.\n\nOur substantive count revealed an unrecorded variance of raw cotton bales valued at PKR 4.5 million, for which management has not produced adequate dispatch documentation. To preserve audit quality, we recommend extending sample sizes and scheduling an urgent partner briefing.\n\nSincerely,\nAudit Senior`,
-    heatmap: [
-      {
-        original: text.split('.')[0] || "I am writing to tell you regarding the audit issue.",
-        corrected: "I am writing to formally bring to your attention a material audit observation.",
-        errorType: "Informal Tone / Slang",
-        explanation: "Replace conversational phrases like 'tell you' with formal verbs such as 'formally report' or 'bring to your attention'."
-      }
-    ],
-    actionPlan: [
-      "Eliminate conversational colloquialisms and replace them with standard ISA audit terminology.",
-      "Always substantiate findings with exact dates, sample counts, and PKR values."
-    ]
-  };
+  const aiUnavailablePanel = document.getElementById('aiUnavailablePanel');
+  const aiUnavailableReason = document.getElementById('aiUnavailableReason');
+  if (aiUnavailablePanel) aiUnavailablePanel.classList.add('hidden');
 
   try {
-    const data = await callGeminiAPI(sysPrompt, userPrompt, fallbackEvaluation, { temperature: 0.3 });
+    const data = await callGeminiAPI(sysPrompt, userPrompt, null, { temperature: 0.3 });
+    if (!data || typeof data !== 'object' || typeof data.score !== 'number') {
+      throw new AiUnavailableError('AI evaluation returned an incomplete response.');
+    }
     renderDiagnosticDashboard(data);
   } catch (error) {
-    console.error("AI Analysis failed:", error);
-    renderDiagnosticDashboard(fallbackEvaluation);
+    console.warn("AI Evaluation unavailable:", error);
+    feedbackDashboard.classList.add('hidden');
+    if (aiUnavailablePanel) {
+      aiUnavailablePanel.classList.remove('hidden');
+      if (aiUnavailableReason) {
+        aiUnavailableReason.textContent =
+          `${error?.message || 'AI evaluation is currently unavailable.'} No score was recorded. Add a Gemini API key in Settings or review your draft with the benchmark and checklist below.`;
+      }
+      aiUnavailablePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    showToast('AI evaluation unavailable. Review offline checklist & benchmark.', 'warning');
   } finally {
     analyzeBtn.disabled = false;
     analyzeBtn.innerHTML = originalBtnContent;
@@ -771,13 +768,26 @@ Please execute a full surgical ICAP diagnostic analysis.`;
 }
 
 function renderDiagnosticDashboard(data) {
+  const aiUnavailablePanel = document.getElementById('aiUnavailablePanel');
+  if (aiUnavailablePanel) aiUnavailablePanel.classList.add('hidden');
+
   feedbackDashboard.classList.remove('hidden');
   lastAnalyzedDraft = data.executivePolish || '';
 
-  const score = Math.max(0, Math.min(100, parseInt(data.score, 10) || 70));
+  const score = Math.max(0, Math.min(100, Math.round(Number(data.score) || 0)));
+  const durationSeconds = Math.max(10, Math.round((Date.now() - draftStartTime) / 1000));
 
-  // Record in Progress Engine
-  recordTestCompletion("Writing", score, `Business Writing (${FORMAT_CONFIG[currentFormat].name})`, 1);
+  // Record genuinely evaluated submission as practice
+  recordTestCompletion("Writing", score, `Business Writing (${FORMAT_CONFIG[currentFormat].name})`, 1, {
+    kind: 'practice',
+    durationSeconds,
+    topicStats: {
+      'Writing Tone & Structure': {
+        correct: Math.round(score / 10),
+        total: 10
+      }
+    }
+  });
 
   // 1. Overall Score & Gauge
   scoreValue.textContent = score;
@@ -795,64 +805,66 @@ function renderDiagnosticDashboard(data) {
 
   scoreCircle.className.baseVal = `transition-all duration-1000 ease-out ${bandColorClass}`;
   bandRating.className = `text-lg font-black mt-0.5 ${bandTextClass}`;
-  bandRating.textContent = data.band || "Competent Professional";
-  cefrBandBadge.textContent = `Aptis CEFR: ${data.cefr || 'B2 Level'}`;
+  bandRating.textContent = data.band || "Practice Evaluation";
+  cefrBandBadge.textContent = `Practice Estimate: ${data.cefr || 'Evaluated'}`;
 
   // 2. 4-Pillar Breakdown Bars
-  const taskPts = data.taskAchievement?.score || 18;
+  const clampSub = (val) => Math.max(0, Math.min(25, Math.round(Number(val) || 0)));
+  const taskPts = clampSub(data.taskAchievement?.score);
   scoreTaskAchieve.textContent = `${taskPts} / 25`;
-  barTaskAchieve.style.width = `${Math.min(100, (taskPts / 25) * 100)}%`;
-  descTaskAchieve.textContent = data.taskAchievement?.comment || 'Directly addresses scenario goals.';
+  barTaskAchieve.style.width = `${(taskPts / 25) * 100}%`;
+  descTaskAchieve.textContent = data.taskAchievement?.comment || 'Evaluated against scenario goals.';
 
-  const tonePts = data.toneRegister?.score || 18;
+  const tonePts = clampSub(data.toneRegister?.score);
   scoreToneRegister.textContent = `${tonePts} / 25`;
-  barToneRegister.style.width = `${Math.min(100, (tonePts / 25) * 100)}%`;
-  descToneRegister.textContent = data.toneRegister?.comment || 'Corporate neutrality maintained.';
+  barToneRegister.style.width = `${(tonePts / 25) * 100}%`;
+  descToneRegister.textContent = data.toneRegister?.comment || 'Corporate register evaluated.';
 
-  const lexPts = data.lexicalPrecision?.score || 18;
+  const lexPts = clampSub(data.lexicalPrecision?.score);
   scoreLexical.textContent = `${lexPts} / 25`;
-  barLexical.style.width = `${Math.min(100, (lexPts / 25) * 100)}%`;
-  descLexical.textContent = data.lexicalPrecision?.comment || 'Incorporates relevant technical register.';
+  barLexical.style.width = `${(lexPts / 25) * 100}%`;
+  descLexical.textContent = data.lexicalPrecision?.comment || 'Technical register evaluated.';
 
-  const gramPts = data.grammaticalRange?.score || 18;
+  const gramPts = clampSub(data.grammaticalRange?.score);
   scoreGrammar.textContent = `${gramPts} / 25`;
-  barGrammar.style.width = `${Math.min(100, (gramPts / 25) * 100)}%`;
+  barGrammar.style.width = `${(gramPts / 25) * 100}%`;
   descGrammar.textContent = data.grammaticalRange?.comment || 'Grammar and cohesion evaluated.';
 
   // 3. Subject Feedback
-  subjectFeedbackText.textContent = data.subjectFeedback || "Subject line is acceptable.";
+  subjectFeedbackText.textContent = data.subjectFeedback || "Subject line reviewed.";
 
   // 4. Executive Polish Benchmark
-  executivePolishBox.textContent = data.executivePolish || "Executive polish generated.";
+  executivePolishBox.textContent = data.executivePolish || "";
 
-  // 5. Heatmap Table
-  const rows = (data.heatmap || []).map(row => {
-    const isError = row.errorType && !row.errorType.toLowerCase().includes('none') && !row.errorType.toLowerCase().includes('perfect');
-    const origBg = isError 
-      ? 'bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-200 border border-red-200 dark:border-red-900/50' 
+  // 5. Heatmap Table (escaped against XSS)
+  const rows = (Array.isArray(data.heatmap) ? data.heatmap : []).map(row => {
+    const errType = String(row.errorType || 'Review');
+    const isError = !errType.toLowerCase().includes('none') && !errType.toLowerCase().includes('perfect');
+    const origBg = isError
+      ? 'bg-red-50 dark:bg-red-950/50 text-red-900 dark:text-red-200 border border-red-200 dark:border-red-900/50'
       : 'text-slate-800 dark:text-slate-200';
-    const corrBg = isError 
-      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-900/50 font-medium' 
+    const corrBg = isError
+      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-900/50 font-medium'
       : 'text-slate-800 dark:text-slate-200';
-    const badgeColor = isError 
-      ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800' 
+    const badgeColor = isError
+      ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
       : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
 
     return `
       <tr class="heatmap-row transition-colors">
         <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
-          <div class="p-2.5 rounded-xl ${origBg}">${row.original}</div>
+          <div class="p-2.5 rounded-xl ${origBg}">${escapeHtml(row.original)}</div>
         </td>
         <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
-          <div class="p-2.5 rounded-xl ${corrBg}">${row.corrected}</div>
+          <div class="p-2.5 rounded-xl ${corrBg}">${escapeHtml(row.corrected)}</div>
         </td>
         <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top">
           <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-extrabold border ${badgeColor}">
-            ${row.errorType}
+            ${escapeHtml(errType)}
           </span>
         </td>
         <td class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 align-top text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
-          ${row.explanation}
+          ${escapeHtml(row.explanation)}
         </td>
       </tr>
     `;
@@ -860,23 +872,22 @@ function renderDiagnosticDashboard(data) {
 
   heatmapBody.innerHTML = rows;
 
-  // 6. Action Plan
-  if (data.actionPlan && data.actionPlan.length > 0) {
+  // 6. Action Plan (escaped)
+  if (Array.isArray(data.actionPlan) && data.actionPlan.length > 0) {
     examinerActionPlanList.innerHTML = data.actionPlan.map(item => `
       <div class="flex items-start gap-2">
         <span class="text-emerald-600 dark:text-emerald-400 font-bold">•</span>
-        <span>${item}</span>
+        <span>${escapeHtml(item)}</span>
       </div>
     `).join('');
   } else {
     examinerActionPlanList.innerHTML = `
       <div class="flex items-start gap-2">
-        <span>• Review the sentence adjustments above and test another scenario to solidify your register.</span>
+        <span>• Review the sentence adjustments above and practice another scenario to strengthen register.</span>
       </div>
     `;
   }
 
-  // Smooth scroll
   setTimeout(() => {
     feedbackDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 100);
@@ -1082,17 +1093,44 @@ document.addEventListener('DOMContentLoaded', () => {
     closeBenchmarkBtn.addEventListener('click', () => benchmarkSolutionBox.classList.add('hidden'));
   }
 
-  // 5. Workspace Input
+  // 5. Workspace Input & Editor Toolbar
+  document.querySelectorAll('.editor-cmd-btn[data-editor-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.getAttribute('data-editor-cmd');
+      if (cmd && writingArea) {
+        writingArea.focus();
+        document.execCommand(cmd, false, null);
+      }
+    });
+  });
+
+  const showOfflineBenchmarkBtn = document.getElementById('showOfflineBenchmarkBtn');
+  if (showOfflineBenchmarkBtn) {
+    showOfflineBenchmarkBtn.addEventListener('click', () => {
+      benchmarkSolutionBox.classList.remove('hidden');
+      benchmarkSolutionBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
   if (writingArea) {
     writingArea.addEventListener('input', handleWritingInput);
   }
 
   if (clearWorkspaceBtn) {
-    clearWorkspaceBtn.addEventListener('click', () => {
-      if (confirm("Are you sure you want to clear your current draft?")) {
+    clearWorkspaceBtn.addEventListener('click', async () => {
+      const confirmed = await showConfirmModal({
+        title: 'Clear Draft',
+        message: 'Are you sure you want to clear your current draft?',
+        confirmText: 'Clear Draft',
+        danger: true
+      });
+      if (confirmed) {
         writingArea.innerHTML = '';
         writingArea.dispatchEvent(new Event('input'));
         feedbackDashboard.classList.add('hidden');
+        const aiUnavailablePanel = document.getElementById('aiUnavailablePanel');
+        if (aiUnavailablePanel) aiUnavailablePanel.classList.add('hidden');
+        draftStartTime = Date.now();
       }
     });
   }

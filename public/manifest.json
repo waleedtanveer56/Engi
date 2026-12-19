@@ -1,7 +1,8 @@
 {
+  "id": "/",
   "name": "Engi - ICAP CA English Learning",
   "short_name": "Engi",
-  "description": "Pakistan's #1 AI-powered English Learning ecosystem for ICAP CA students. Master business English, audit writing, and exam simulations.",
+  "description": "Free local-first English Communication Skills (ECS) preparation platform for ICAP Chartered Accountancy students.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#090d16",
@@ -15,7 +16,25 @@
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "screenshots": [
@@ -24,30 +43,37 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Engi - Master Business English & Exam Communication"
+      "label": "Engi - ICAP CA English Learning Ecosystem"
     }
   ],
   "shortcuts": [
     {
-      "name": "Zero Foundation",
-      "short_name": "Zero Foundation",
-      "description": "Start the Zero Foundation beginner module",
-      "url": "/zero-foundation.html",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "name": "ECS Practice Centre",
+      "short_name": "Practice",
+      "description": "Open Grammar, Vocabulary, Reading, Writing, Mistake Notebook, and Spaced Revision",
+      "url": "/practice-centre.html",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Exam Engine",
       "short_name": "Exam",
-      "description": "Launch the 1h 50m Aptis exam simulator",
+      "description": "Launch the 110-minute ICAP ECS mock simulator",
       "url": "/exam.html",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Zero Foundation",
+      "short_name": "Zero Foundation",
+      "description": "Start the Zero Foundation Roman Urdu bridge module",
+      "url": "/zero-foundation.html",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Writing Lab",
       "short_name": "Writing",
-      "description": "Open the AI Writing Lab",
+      "description": "Open the ICAP Business Writing Lab",
       "url": "/writing-lab.html",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

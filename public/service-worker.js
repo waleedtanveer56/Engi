@@ -1,20 +1,42 @@
 /**
- * Engi - PWA Service Worker
- * Provides offline caching for fast repeat visits.
+ * Engi - PWA Service Worker (v2)
+ * Precaches active app pages and static assets while keeping /api/* network-only.
  */
 
-const CACHE_NAME = 'engi-pwa-v1';
+const CACHE_NAME = 'engi-pwa-v2';
+const OFFLINE_URL = '/offline.html';
+
 const PRECACHE_ASSETS = [
   '/',
-  '/index.html',
-  '/favicon.svg',
-  '/banner-image.png',
-  '/theme-toggle.js',
-  '/onboarding-modal.js',
+  OFFLINE_URL,
+  '/practice-centre.html',
+  '/practice-centre.js',
+  '/exam.html',
+  '/exam.js',
+  '/writing-lab.html',
+  '/writing-lab.js',
+  '/zero-foundation.html',
+  '/zero-foundation.js',
+  '/free-resources.html',
+  '/free-resources.js',
+  '/dashboard.html',
+  '/dashboard.js',
+  '/shared-utils.js',
   '/progress-engine.js',
+  '/api-handler.js',
+  '/ecs-data.js',
+  '/tts-engine.js',
+  '/onboarding-modal.js',
+  '/theme-toggle.js',
+  '/manifest.json',
+  '/favicon.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/banner-image.png',
 ];
 
-// Install: cache core assets
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -22,7 +44,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate: clear old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -32,20 +53,32 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first, fall back to cache
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
   const url = new URL(event.request.url);
-  // Only cache same-origin requests
   if (url.origin !== location.origin) return;
+
+  // Never cache API proxy routes
+  if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.ok && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          const offlineFallback = await caches.match(OFFLINE_URL);
+          if (offlineFallback) return offlineFallback;
+        }
+        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      })
   );
 });

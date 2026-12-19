@@ -17,9 +17,11 @@
   <meta name="theme-color" content="#4f46e5">
   <link rel="canonical" href="https://engi-icap.vercel.app/writing-lab.html">
 
-  <!-- Favicon -->
+  <!-- Favicon & Manifest -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
@@ -111,7 +113,7 @@
     class="fixed top-1/3 right-10 w-[380px] h-[380px] bg-purple-600/10 rounded-full blur-[110px] pointer-events-none -z-0">
   </div>
 
-  <!-- GLOBAL NAVBAR -->
+  <!-- STANDARD 8-LINK NAVBAR -->
   <nav
     class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800/80 shadow-sm transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -127,31 +129,21 @@
           </div>
         </a>
 
-        <!-- Desktop Nav Links -->
-        <div class="hidden md:flex space-x-1 lg:space-x-2 items-center">
-          <a href="/"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Home</a>
-          <a href="/zero-foundation.html"
-            class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">Zero
-            Foundation</a>
-          <a href="/exam.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Exam
-            Engine</a>
-          <a href="/writing-lab.html"
-            class="px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl transition-colors">Writing
-            Lab</a>
-          <a href="/listening-hub.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Audio
-            Hub</a>
-          <a href="/free-resources.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Free
-            Resources</a>
-          <a href="/dashboard.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Dashboard</a>
+        <!-- Desktop 8-Link Nav -->
+        <div class="hidden xl:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <a href="/" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Home</a>
+          <a href="/zero-foundation.html" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-xl transition-colors">Zero Foundation</a>
+          <a href="/practice-centre.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">ECS Practice Centre</a>
+          <a href="/exam.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Exam Engine</a>
+          <a href="/writing-lab.html" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-xl shadow-xs">Writing Lab</a>
+          <a href="/free-resources.html" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition-colors">Free Resources</a>
+          <a href="/dashboard.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Student Dashboard</a>
+          <button type="button" data-open-settings class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer">Settings</button>
         </div>
 
-        <!-- Right Side Controls (Theme + Hamburger) -->
+        <!-- Right Side Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <span id="userGreeting" class="hidden md:inline-block text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
           <button id="themeToggleBtn" aria-label="Toggle Dark and Light Theme"
             class="theme-toggle-btn p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-2xs">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24"
@@ -161,8 +153,8 @@
             </svg>
           </button>
 
-          <button id="mobileMenuBtn" aria-label="Open Navigation Menu"
-            class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 focus:outline-none transition-all cursor-pointer shadow-2xs">
+          <button id="mobileMenuBtn" aria-label="Open Navigation Menu" aria-expanded="false"
+            class="xl:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 focus:outline-none transition-all cursor-pointer shadow-2xs">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -174,23 +166,16 @@
 
     <!-- Mobile Drawer Menu -->
     <div id="mobileMenu"
-      class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/98 backdrop-blur-xl animate-in fade-in duration-200">
+      class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/98 backdrop-blur-xl">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1.5">
-        <a href="/" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">🏠 Home</a>
-        <a href="/zero-foundation.html"
-          class="px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">⚡ Zero Foundation</a>
-        <a href="/exam.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">📝 Exam Engine</a>
-        <a href="/writing-lab.html"
-          class="px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl shadow-xs">✍️ Writing Lab</a>
-        <a href="/listening-hub.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">🎧 Audio Hub</a>
-        <a href="/free-resources.html"
-          class="px-4 py-2.5 text-sm font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-xl transition-colors">✨ Free Resources</a>
-        <a href="/dashboard.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">📊 Dashboard</a>
-        <button onclick="window.openSettingsModal && window.openSettingsModal()"
-          class="w-full text-left px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-500/20 mt-1 cursor-pointer">⚙️ Account & API Settings</button>
+        <a href="/" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Home</a>
+        <a href="/zero-foundation.html" class="px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">Zero Foundation</a>
+        <a href="/practice-centre.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">ECS Practice Centre</a>
+        <a href="/exam.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Exam Engine</a>
+        <a href="/writing-lab.html" class="px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl shadow-xs">Writing Lab</a>
+        <a href="/free-resources.html" class="px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-xl transition-colors">Free Resources</a>
+        <a href="/dashboard.html" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Student Dashboard</a>
+        <button type="button" data-open-settings class="w-full text-left px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-500/20 mt-1 cursor-pointer">Settings</button>
       </div>
     </div>
   </nav>
@@ -461,7 +446,7 @@
           <!-- Row 1: Recipient / To -->
           <div class="px-6 py-3 flex items-center gap-4">
             <span id="fieldLabelTo" class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 w-24">To:</span>
-            <input type="text" id="inputRecipientTo" value="taimoor.khan@kpmg.com.pk"
+            <input type="text" id="inputRecipientTo" value="manager@example-firm.com"
               class="w-full bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none placeholder-slate-400"
               placeholder="Recipient name or email...">
           </div>
@@ -469,7 +454,7 @@
           <!-- Row 2: Secondary Metadata (Cc / From / Reference No.) -->
           <div id="fieldRowSecondary" class="px-6 py-3 flex items-center gap-4">
             <span id="fieldLabelSecondary" class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 w-24">Cc / Ref:</span>
-            <input type="text" id="inputSecondaryField" value="engagement.partner@kpmg.com.pk"
+            <input type="text" id="inputSecondaryField" value="engagement.lead@example-firm.com"
               class="w-full bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none placeholder-slate-400"
               placeholder="Secondary reference or Cc...">
           </div>
@@ -485,7 +470,7 @@
 
         <!-- Rich Body Workspace Area -->
         <div id="writingArea" contenteditable="true" spellcheck="true"
-          data-placeholder="Dear Mr. Khan,&#10;&#10;I am writing to formally report an urgent matter regarding the physical inventory verification conducted on October 24, 2026..."
+          data-placeholder="Dear Mr. Khan,&#10;&#10;I am writing to formally report an urgent matter regarding the physical inventory verification conducted on [Audit Date]..."
           class="relative bg-white dark:bg-slate-900 min-h-[280px] p-6 focus:outline-none text-slate-800 dark:text-slate-100 leading-relaxed text-sm sm:text-base font-sans empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:dark:text-slate-500 empty:before:pointer-events-none whitespace-pre-wrap">
         </div>
 
@@ -493,18 +478,14 @@
         <div
           class="bg-slate-50 dark:bg-slate-950/80 border-t border-slate-200 dark:border-slate-800 px-6 py-4 flex justify-between items-center flex-wrap gap-4">
           <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs flex-wrap">
-            <button type="button" title="Bold"
-              onclick="document.execCommand('bold');document.getElementById('writingArea').focus()"
-              class="font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">B</button>
-            <button type="button" title="Italic"
-              onclick="document.execCommand('italic');document.getElementById('writingArea').focus()"
-              class="italic px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">I</button>
-            <button type="button" title="Underline"
-              onclick="document.execCommand('underline');document.getElementById('writingArea').focus()"
-              class="underline px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">U</button>
-            <button type="button" title="Insert Bullet Points"
-              onclick="document.execCommand('insertUnorderedList');document.getElementById('writingArea').focus()"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">
+            <button type="button" title="Bold" data-editor-cmd="bold"
+              class="editor-cmd-btn font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">B</button>
+            <button type="button" title="Italic" data-editor-cmd="italic"
+              class="editor-cmd-btn italic px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">I</button>
+            <button type="button" title="Underline" data-editor-cmd="underline"
+              class="editor-cmd-btn underline px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">U</button>
+            <button type="button" title="Insert Bullet Points" data-editor-cmd="insertUnorderedList"
+              class="editor-cmd-btn px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">
               • List
             </button>
             <button type="button" id="insertSignpostBtn" title="Insert Signpost Connector"
@@ -525,6 +506,27 @@
             </svg>
             <span>Analyze & Grade with AI</span>
           </button>
+        </div>
+      </section>
+
+      <!-- AI Evaluation Unavailable / Offline Self-Review Panel -->
+      <section id="aiUnavailablePanel" class="hidden fade-in bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">AI Evaluation Unavailable</span>
+            <h3 class="text-lg font-black text-slate-900 dark:text-white mt-0.5">Offline ICAP Self-Review Checklist</h3>
+            <p id="aiUnavailableReason" class="text-xs text-slate-600 dark:text-slate-300 mt-1">No score was fabricated or recorded. Add a Gemini API key in Settings (or ensure server AI is configured) for rubric scoring, or self-check below against the benchmark.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-open-settings class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Open Settings</button>
+            <button type="button" id="showOfflineBenchmarkBtn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">Compare Benchmark</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 dark:text-slate-200">
+          <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/40">1. Clear purpose stated in the opening sentence and subject line</div>
+          <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/40">2. Word count falls within the target difficulty range</div>
+          <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/40">3. Register matches audience (no informal slang or outdated phrases)</div>
+          <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/40">4. Actionable closing with deadline or next step</div>
         </div>
       </section>
 
@@ -550,10 +552,10 @@
                 <span class="text-[10px] uppercase font-bold text-slate-400">out of 100</span>
               </div>
             </div>
-            <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">ICAP Assessment Band</h3>
-            <div id="bandRating" class="text-lg font-black text-slate-900 dark:text-white mt-0.5">Evaluating...</div>
+            <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Practice Evaluation</h3>
+            <div id="bandRating" class="text-lg font-black text-slate-900 dark:text-white mt-0.5">Awaiting AI Grading</div>
             <div id="cefrBandBadge" class="mt-2 text-xs font-extrabold px-3 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-              Aptis CEFR: B2 Functional
+              Practice Estimate
             </div>
           </div>
 
@@ -570,49 +572,49 @@
                 <!-- 1. Task Achievement -->
                 <div class="space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800">
                   <div class="flex justify-between text-xs font-bold">
-                    <span class="text-slate-600 dark:text-slate-300">1. Task Achievement & Scope:</span>
-                    <span id="scoreTaskAchieve" class="font-extrabold text-indigo-600 dark:text-indigo-400">22 / 25</span>
+                    <span class="text-slate-600 dark:text-slate-300">1. Task Achievement &amp; Scope:</span>
+                    <span id="scoreTaskAchieve" class="font-extrabold text-indigo-600 dark:text-indigo-400">0 / 25</span>
                   </div>
                   <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="barTaskAchieve" class="bg-indigo-500 h-full rounded-full" style="width: 88%"></div>
+                    <div id="barTaskAchieve" class="bg-indigo-500 h-full rounded-full" style="width: 0%"></div>
                   </div>
-                  <p id="descTaskAchieve" class="text-[11px] text-slate-500 dark:text-slate-400">Directly addresses client requirements and timeline.</p>
+                  <p id="descTaskAchieve" class="text-[11px] text-slate-500 dark:text-slate-400">Awaiting AI evaluation.</p>
                 </div>
 
                 <!-- 2. Tone & Register -->
                 <div class="space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800">
                   <div class="flex justify-between text-xs font-bold">
-                    <span class="text-slate-600 dark:text-slate-300">2. Professional Tone & Register:</span>
-                    <span id="scoreToneRegister" class="font-extrabold text-emerald-600 dark:text-emerald-400">20 / 25</span>
+                    <span class="text-slate-600 dark:text-slate-300">2. Professional Tone &amp; Register:</span>
+                    <span id="scoreToneRegister" class="font-extrabold text-emerald-600 dark:text-emerald-400">0 / 25</span>
                   </div>
                   <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="barToneRegister" class="bg-emerald-500 h-full rounded-full" style="width: 80%"></div>
+                    <div id="barToneRegister" class="bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
                   </div>
-                  <p id="descToneRegister" class="text-[11px] text-slate-500 dark:text-slate-400">Formal business diction maintained without slang.</p>
+                  <p id="descToneRegister" class="text-[11px] text-slate-500 dark:text-slate-400">Awaiting AI evaluation.</p>
                 </div>
 
                 <!-- 3. Lexical Precision -->
                 <div class="space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800">
                   <div class="flex justify-between text-xs font-bold">
-                    <span class="text-slate-600 dark:text-slate-300">3. Accounting & Lexical Resource:</span>
-                    <span id="scoreLexical" class="font-extrabold text-purple-600 dark:text-purple-400">18 / 25</span>
+                    <span class="text-slate-600 dark:text-slate-300">3. Accounting &amp; Lexical Resource:</span>
+                    <span id="scoreLexical" class="font-extrabold text-purple-600 dark:text-purple-400">0 / 25</span>
                   </div>
                   <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="barLexical" class="bg-purple-500 h-full rounded-full" style="width: 72%"></div>
+                    <div id="barLexical" class="bg-purple-500 h-full rounded-full" style="width: 0%"></div>
                   </div>
-                  <p id="descLexical" class="text-[11px] text-slate-500 dark:text-slate-400">Good incorporation of audit terms and collocations.</p>
+                  <p id="descLexical" class="text-[11px] text-slate-500 dark:text-slate-400">Awaiting AI evaluation.</p>
                 </div>
 
                 <!-- 4. Grammatical Range -->
                 <div class="space-y-1.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800">
                   <div class="flex justify-between text-xs font-bold">
-                    <span class="text-slate-600 dark:text-slate-300">4. Grammatical Range & Accuracy:</span>
-                    <span id="scoreGrammar" class="font-extrabold text-amber-600 dark:text-amber-400">19 / 25</span>
+                    <span class="text-slate-600 dark:text-slate-300">4. Grammatical Range &amp; Accuracy:</span>
+                    <span id="scoreGrammar" class="font-extrabold text-amber-600 dark:text-amber-400">0 / 25</span>
                   </div>
                   <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="barGrammar" class="bg-amber-500 h-full rounded-full" style="width: 76%"></div>
+                    <div id="barGrammar" class="bg-amber-500 h-full rounded-full" style="width: 0%"></div>
                   </div>
-                  <p id="descGrammar" class="text-[11px] text-slate-500 dark:text-slate-400">Complex sentence transitions with minimal run-ons.</p>
+                  <p id="descGrammar" class="text-[11px] text-slate-500 dark:text-slate-400">Awaiting AI evaluation.</p>
                 </div>
               </div>
             </div>
@@ -655,7 +657,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Detailed mapping of Pakistani colloquialisms, prepositions, tenses, and corporate polish.</p>
             </div>
             <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 px-3 py-1 bg-indigo-50 dark:bg-indigo-950 rounded-full border border-indigo-200 dark:border-indigo-800">
-              Zero-Slop Evaluation
+              Sentence-by-Sentence Evaluation
             </span>
           </div>
 
@@ -1051,10 +1053,11 @@
       <div class="flex flex-wrap justify-center gap-6 text-sm">
         <a href="/" class="text-slate-400 hover:text-white transition-colors">Home</a>
         <a href="/zero-foundation.html" class="text-slate-400 hover:text-white transition-colors">Zero Foundation</a>
+        <a href="/practice-centre.html" class="text-slate-400 hover:text-white transition-colors">ECS Practice Centre</a>
         <a href="/exam.html" class="text-slate-400 hover:text-white transition-colors">Exam Engine</a>
-        <a href="/writing-lab.html" class="text-slate-400 hover:text-white transition-colors">Writing Lab</a>
-        <a href="/listening-hub.html" class="text-slate-400 hover:text-white transition-colors">Audio Hub</a>
-        <a href="/dashboard.html" class="text-slate-400 hover:text-white transition-colors">Dashboard</a>
+        <a href="/writing-lab.html" class="text-white font-bold transition-colors">Writing Lab</a>
+        <a href="/free-resources.html" class="text-slate-400 hover:text-white transition-colors">Free Resources</a>
+        <a href="/dashboard.html" class="text-slate-400 hover:text-white transition-colors">Student Dashboard</a>
       </div>
     </div>
   </footer>

@@ -161,5 +161,9 @@ export function initMobileMenu() {
         setTimeout(injectTransitionStyles, 50);
       });
     });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    }
   });
 })();

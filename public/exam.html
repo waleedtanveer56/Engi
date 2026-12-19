@@ -1,496 +1,288 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- SEO Primary Meta Tags -->
-  <title>ICAP CA Exam Engine Simulator - Engi | English Learning & Aptis Practice Test</title>
-  <meta name="title" content="ICAP CA Exam Engine Simulator - Engi | English Learning & Aptis Practice Test">
-  <meta name="description"
-    content="Simulate the official 1-hour 50-minute ICAP Chartered Accountancy English Communication Skills exam with Engi. Practice auto-graded English Learning MCQs, reading cohesion, and business email writing.">
-  <meta name="keywords"
-    content="English Learning, ICAP, Chartered Accountancy, Engi Exam Engine, ICAP CA Exam Simulator, Aptis ICAP Test, ICAP English Practice, Module 1 Grammar, Module 2 Reading, Module 3 Business Writing, CA Pakistan Test Prep">
-  <meta name="author" content="Waleed Tanveer">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#4f46e5">
-  <link rel="canonical" href="https://engi-icap.vercel.app/exam.html">
-
-  <!-- Favicon -->
+  <title>Official 110-Minute ICAP ECS Exam Engine | Engi</title>
+  <meta name="description" content="Simulate the official 110-minute ICAP English Communication Skills (ECS) exam: Core (25 min), Reading Parts 1-4 (35 min), and Writing Parts 1-4 (50 min).">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="alternate icon" href="/favicon.ico">
-
-  <!-- Open Graph / WhatsApp / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Engi - ICAP CA Learning Initiative">
-  <meta property="og:title" content="ICAP CA Exam Engine Simulator - Engi | English Learning & Aptis Practice">
-  <meta property="og:description"
-    content="Realistic ICAP exam simulator with automated evaluation for MCQs, reading comprehension, and business writing for CA students.">
-  <meta property="og:image" content="https://engi-icap.vercel.app/banner-image.png">
-  <meta property="og:image:secure_url" content="https://engi-icap.vercel.app/banner-image.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://engi-icap.vercel.app/exam.html">
-  <link rel="image_src" href="https://engi-icap.vercel.app/banner-image.png">
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ICAP CA Exam Engine Simulator - Engi">
-  <meta name="twitter:description" content="Practice the full 1-hour 50-minute ICAP English exam with AI evaluation.">
-  <meta name="twitter:image" content="https://engi-icap.vercel.app/banner-image.png">
-
-  <!-- Schema.org Structured Data (JSON-LD) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://engi-icap.vercel.app/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Exam Engine Simulator",
-            "item": "https://engi-icap.vercel.app/exam.html"
-          }
-        ]
-      },
-      {
-        "@type": "WebApplication",
-        "name": "Engi ICAP CA Exam Engine Simulator",
-        "url": "https://engi-icap.vercel.app/exam.html",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "All",
-        "description": "Full 1-hour 50-minute Aptis ICAP practice simulator evaluating English grammar MCQs, reading cohesion, and formal business email writing."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What is the ICAP CA Exam Engine Simulator?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The Exam Engine is a timed 1h 50m mock test simulator built for ICAP Chartered Accountancy students preparing for the official English Communication Skills assessment."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How does the AI grade the business email writing module?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Engi evaluates subject lines, formal register, grammar precision, and professional tone based on British Council Aptis guidelines."
-            }
-          }
-        ]
-      }
-    ]
-  }
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('engi_theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
   </script>
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { darkMode: 'class' }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['Outfit', 'system-ui', 'sans-serif'] } } }
+    };
   </script>
-  <style>
-    .tab-active {
-      border-bottom-width: 2px;
-      border-color: #4f46e5;
-      color: #4f46e5;
-      font-weight: 700;
-    }
-
-    .dark .tab-active {
-      border-color: #818cf8;
-      color: #818cf8;
-    }
-
-    .hidden {
-      display: none;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
 </head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col antialiased">
 
-<body
-  class="bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300 relative overflow-x-hidden">
-
-  <!-- Ambient Background Glowing Orbs -->
-  <div
-    class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/15 to-pink-600/15 rounded-full blur-[140px] pointer-events-none -z-0">
-  </div>
-  <div
-    class="fixed top-1/3 left-10 w-[350px] h-[350px] bg-blue-600/10 rounded-full blur-[100px] pointer-events-none -z-0">
-  </div>
-
-  <!-- GLOBAL NAVBAR -->
-  <nav
-    class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800/80 shadow-sm transition-colors">
+  <!-- STANDARD 8-LINK NAVBAR -->
+  <nav class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between h-16 items-center gap-2 sm:gap-4">
-        <a href="/" class="flex-shrink-0 flex items-center gap-2.5 sm:gap-3 group">
-          <img src="/favicon.svg" alt="Engi Logo" class="w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform">
+      <div class="flex justify-between h-16 items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <img src="/favicon.svg" alt="Engi Logo" class="w-8 h-8">
           <div class="flex flex-col">
-            <span
-              class="font-black text-xl sm:text-2xl text-indigo-700 dark:text-indigo-400 tracking-tight leading-none">Engi</span>
-            <span class="text-[9px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">Exam
-              Engine</span>
+            <span class="font-display font-black text-lg leading-none text-slate-900 dark:text-white">Engi</span>
+            <span class="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">ICAP ECS</span>
           </div>
         </a>
 
-        <!-- Desktop Nav Links -->
-        <div class="hidden md:flex space-x-1 lg:space-x-2 items-center">
-          <a href="/"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Home</a>
-          <a href="/zero-foundation.html"
-            class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">Zero
-            Foundation</a>
-          <a href="/exam.html" class="px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 rounded-xl transition-colors">Exam Engine</a>
-          <a href="/writing-lab.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Writing
-            Lab</a>
-          <a href="/listening-hub.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Audio
-            Hub</a>
-          <a href="/free-resources.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Free
-            Resources</a>
-          <a href="/dashboard.html"
-            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">Dashboard</a>
+        <div class="hidden xl:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <a href="/" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Home</a>
+          <a href="/zero-foundation.html" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-xl transition-colors">Zero Foundation</a>
+          <a href="/practice-centre.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">ECS Practice Centre</a>
+          <a href="/exam.html" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-xl shadow-xs">Exam Engine</a>
+          <a href="/writing-lab.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Writing Lab</a>
+          <a href="/free-resources.html" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition-colors">Free Resources</a>
+          <a href="/dashboard.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Student Dashboard</a>
+          <button type="button" data-open-settings class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer">Settings</button>
         </div>
 
-        <!-- Right Side Controls (Theme + Hamburger) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <button id="themeToggleBtn" aria-label="Toggle Dark and Light Theme"
-            class="theme-toggle-btn p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-2xs">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-          </button>
-
-          <button id="mobileMenuBtn" aria-label="Open Navigation Menu"
-            class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 focus:outline-none transition-all cursor-pointer shadow-2xs">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+        <div class="flex items-center gap-2">
+          <span id="userGreeting" class="hidden md:inline-block text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" aria-label="Toggle theme"></button>
+          <button type="button" id="mobileMenuBtn" class="xl:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer" aria-label="Toggle Menu" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
-    <div id="mobileMenu"
-      class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/98 backdrop-blur-xl animate-in fade-in duration-200">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1.5">
-        <a href="/" class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">🏠 Home</a>
-        <a href="/zero-foundation.html"
-          class="px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors">⚡ Zero Foundation</a>
-        <a href="/exam.html"
-          class="px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 rounded-xl shadow-xs">📝 Exam Engine</a>
-        <a href="/writing-lab.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">✍️ Writing Lab</a>
-        <a href="/listening-hub.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">🎧 Audio Hub</a>
-        <a href="/free-resources.html"
-          class="px-4 py-2.5 text-sm font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-xl transition-colors">✨ Free Resources</a>
-        <a href="/dashboard.html"
-          class="px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors">📊 Dashboard</a>
-        <button onclick="window.openSettingsModal && window.openSettingsModal()"
-          class="w-full text-left px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-xl transition-colors border border-indigo-200 dark:border-indigo-500/20 mt-1 cursor-pointer">⚙️ Account & API Settings</button>
-      </div>
+    <div id="mobileMenu" class="hidden xl:hidden bg-white dark:bg-[#0c1220] border-t border-slate-200 dark:border-slate-800 px-4 py-4 space-y-1.5">
+      <a href="/" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+      <a href="/zero-foundation.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">Zero Foundation</a>
+      <a href="/practice-centre.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">ECS Practice Centre</a>
+      <a href="/exam.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white">Exam Engine</a>
+      <a href="/writing-lab.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Writing Lab</a>
+      <a href="/free-resources.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40">Free Resources</a>
+      <a href="/dashboard.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Student Dashboard</a>
+      <button type="button" data-open-settings class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer">Settings</button>
     </div>
   </nav>
 
-  <!-- Header & Timer -->
-  <header
-    class="bg-white/90 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 z-10 shadow-sm relative transition-colors">
-    <div class="max-w-5xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-      <div class="flex items-center gap-4">
-        <div class="flex flex-col">
-          <h1 class="font-black text-2xl text-slate-900 dark:text-white tracking-tight">ICAP CA Exam Engine</h1>
-          <span class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">English Communication Assessment (CAF/AFC Benchmark)</span>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center justify-end gap-3 sm:gap-4">
-        <button id="genFullMockBtn"
-          class="px-3.5 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
-          🎲 Full Mock Exam (AI)
-        </button>
-        <div class="flex items-center gap-2">
-          <div id="timerDisplay"
-            class="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-3.5 py-1 rounded-xl shadow-inner">
-            01:50:00
+  <main class="flex-grow max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- 1. PRE-START INSTRUCTION SCREEN -->
+    <section id="examInstructionView" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10 space-y-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold uppercase tracking-wider border border-indigo-200 dark:border-indigo-800">
+              Official 110-Minute Format • ICAP ECS Simulator
+            </span>
+            <h1 class="font-display text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              ICAP English Communication Skills (ECS) Mock Exam
+            </h1>
+            <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
+              Review the official structure and rules below. The 110-minute examination timer will remain paused until you click <strong>Start Mock Exam</strong>.
+            </p>
           </div>
-          <button id="timerPauseBtn" type="button"
-            class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-200 cursor-pointer">
-            ⏸️ Pause
+          <div class="shrink-0 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Duration</div>
+            <div class="font-display text-3xl font-black text-indigo-600 dark:text-indigo-400">110 min</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">1 hr 50 min</div>
+          </div>
+        </div>
+
+        <!-- 3 Component Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Component A</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">25 min</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900 dark:text-white">Core (50 Questions)</h2>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+              <li><strong>Grammar:</strong> 25 MCQs with 3 options each covering formal &amp; contextual usage.</li>
+              <li><strong>Vocabulary:</strong> 25 items across word matching, definitions, word usage, and collocations.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Component B</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">35 min</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900 dark:text-white">Reading (4 Parts)</h2>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+              <li><strong>Part 1:</strong> 5 sentence completions (3 options each).</li>
+              <li><strong>Part 2:</strong> 2 separate 6-sentence Text Cohesion tasks (sentence 1 fixed).</li>
+              <li><strong>Part 3:</strong> 4 speakers, 7 opinion-matching statements.</li>
+              <li><strong>Part 4:</strong> ~750-word passage, 8 headings for 7 paragraphs (1 unused).</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">Component C</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">50 min</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900 dark:text-white">Writing (4 Parts)</h2>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+              <li><strong>Part 1:</strong> 5 short word-level text-message responses.</li>
+              <li><strong>Part 2:</strong> 1 short-text response (20–30 words).</li>
+              <li><strong>Part 3:</strong> 3 written forum responses (30–40 words each).</li>
+              <li><strong>Part 4:</strong> 1 informal email (40–50 words) + 1 formal email (120–150 words) on one announcement.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Scoring Transparency Notice -->
+        <div class="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/30 p-5 space-y-2">
+          <h3 class="text-sm font-black text-amber-900 dark:text-amber-300">Practice Estimate &amp; Official ICAP Passing Rule Disclosure</h3>
+          <p class="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+            This simulator provides <strong>Practice Estimates only</strong> — it does not issue official ICAP or British Council Aptis CEFR grades. Under ICAP's official score-calculation rule (including the November 3, 2026 Aptis guidance), passing ICAP ECS requires reaching the B2 threshold in Reading (<strong>38</strong>) and Writing (<strong>40</strong>), or meeting ICAP's conditional combination rule where one component achieves B2, the other reaches B1, and the combined average meets ICAP's minimum pass threshold.
+          </p>
+        </div>
+
+        <!-- Resume Banner if saved active exam exists -->
+        <div id="resumeSessionBanner" class="hidden rounded-2xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-black text-indigo-950 dark:text-indigo-200">In-Progress Exam Session Found</h3>
+            <p id="resumeSessionMeta" class="text-xs text-indigo-800 dark:text-indigo-300 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="resumeExamBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+              Resume Active Session
+            </button>
+            <button type="button" id="discardExamBtn" class="px-4 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-bold cursor-pointer">
+              Discard &amp; Start New
+            </button>
+          </div>
+        </div>
+
+        <!-- Start Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Session timer and responses persist automatically across accidental page reloads without resetting the clock.
+          </p>
+          <button type="button" id="startExamBtn" class="px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base shadow-lg shadow-indigo-600/20 transition-all cursor-pointer">
+            Start Official 110-Min Mock Exam →
           </button>
         </div>
-        <button id="submitBtn"
-          class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-bold transition-all shadow-sm focus:ring-4 focus:ring-indigo-100 text-xs sm:text-sm cursor-pointer">
-          Submit & Evaluate
-        </button>
       </div>
-    </div>
-    <!-- Progress bar -->
-    <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5">
-      <div id="progressBar"
-        class="bg-indigo-600 dark:bg-indigo-500 h-1.5 w-0 transition-all duration-300 ease-out rounded-r-full"></div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-6 py-10 flex-grow w-full relative z-10">
-
-    <!-- Educational Header -->
-    <div
-      class="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/50 rounded-2xl p-5 mb-8 flex items-start gap-4 shadow-2xs backdrop-blur-md">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-600 dark:text-indigo-400 flex-shrink-0 mt-0.5"
-        fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <div class="flex-grow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-bold text-indigo-900 dark:text-indigo-200 text-base">ICAP Exam Simulator | 1 Hour 50 Minutes Test Duration</h2>
-          <p class="text-xs sm:text-sm text-indigo-800 dark:text-indigo-300/90 mt-1">Pre-loaded authentic baseline mock exam. Solve directly or generate unlimited customized AI variations.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tabs Navigation -->
-    <div class="flex gap-3 sm:gap-6 border-b border-slate-200 dark:border-slate-800 mb-8 font-semibold text-xs sm:text-sm overflow-x-auto pb-1 no-scrollbar flex-nowrap" id="tabs">
-      <button
-        class="pb-3 px-2 sm:px-1 tab-active text-indigo-600 dark:text-indigo-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
-        data-target="mod1">
-        <span>Module 1: Grammar & Vocab</span>
-        <span id="m1TabBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">0/5</span>
-      </button>
-      <button
-        class="pb-3 px-2 sm:px-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
-        data-target="mod2">
-        <span>Module 2: Reading Cohesion</span>
-        <span id="m2TabBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">0/3</span>
-      </button>
-      <button
-        class="pb-3 px-2 sm:px-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
-        data-target="mod3">
-        <span>Module 3: Business Writing</span>
-        <span id="m3TabBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Pending</span>
-      </button>
-    </div>
-
-    <!-- Module 1: Grammar & Vocab -->
-    <section id="mod1" class="tab-content space-y-8 animate-in fade-in duration-300">
-      <div
-        class="flex justify-between items-center bg-white dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm backdrop-blur-md">
-        <div>
-          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Grammar & Vocabulary</h3>
-          <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Multiple Choice Questions testing ICAP syntax, tenses, subjunctive mood, and accounting terminology.</p>
-        </div>
-        <button id="loadM1Btn"
-          class="px-5 py-2.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/80 transition-colors cursor-pointer">
-          ✨ Generate 5 More MCQs (AI)
-        </button>
-      </div>
-
-      <div id="m1Container" class="space-y-6"></div>
     </section>
 
-    <!-- Module 2: Reading & Cohesion -->
-    <section id="mod2" class="tab-content hidden space-y-8 animate-in fade-in duration-300">
-      <div
-        class="flex justify-between items-center bg-white dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm backdrop-blur-md">
-        <div>
-          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Reading & Sentence Cohesion</h3>
-          <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Read the corporate case study carefully and answer the critical evaluation questions.</p>
-        </div>
-        <button id="loadM2Btn"
-          class="px-5 py-2.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/80 transition-colors cursor-pointer">
-          ✨ Generate New Reading Case (AI)
-        </button>
-      </div>
-
-      <div id="m2PassageContainer"
-        class="bg-white dark:bg-slate-900/70 p-8 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-md backdrop-blur-md">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase">Corporate Case Study</span>
-          <span class="text-xs text-slate-400">ISA / IFRS Regulatory Context</span>
-        </div>
-        <p id="m2PassageText" class="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base font-medium"></p>
-      </div>
-
-      <div id="m2Container" class="space-y-6"></div>
-    </section>
-
-    <!-- Module 3: Business Writing -->
-    <section id="mod3" class="tab-content hidden space-y-8 animate-in fade-in duration-300">
-      <div
-        class="flex justify-between items-center bg-white dark:bg-slate-900/70 p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80 shadow-sm backdrop-blur-md">
-        <div>
-          <h3 class="text-xl font-bold text-slate-900 dark:text-white">Business Writing (Email Scenario)</h3>
-          <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Draft a formal business communication. AI evaluates corporate tone, ISA compliance, and clarity.</p>
-        </div>
-        <button id="generateM3Btn"
-          class="px-5 py-2.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/80 transition-colors cursor-pointer">
-          ✨ Generate New Scenario (AI)
-        </button>
-      </div>
-
-      <div
-        class="bg-amber-50 dark:bg-amber-950/40 p-6 border border-amber-200 dark:border-amber-800/50 rounded-2xl shadow-2xs">
-        <h3 class="font-bold text-amber-900 dark:text-amber-300 mb-2">Scenario Context & Audit Mandate:</h3>
-        <p id="m3Scenario" class="text-amber-800 dark:text-amber-200/90 font-medium text-sm sm:text-base leading-relaxed"></p>
-      </div>
-
-      <!-- Gmail-Style Email Composer Window -->
-      <div
-        class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col focus-within:ring-2 focus-within:ring-indigo-500 transition-all border-t-4 border-t-indigo-600">
-
-        <!-- Gmail Header Bar -->
-        <div
-          class="bg-slate-100 dark:bg-slate-950/80 px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
-            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200 ml-2 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600 dark:text-indigo-400"
-                viewBox="0 0 20 20" fill="currentColor">
-                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-              </svg>
-              Gmail Email Composer (Module 3 - Business Email)
-            </h4>
+    <!-- 2. ACTIVE EXAM WORKSPACE -->
+    <section id="examActiveView" class="hidden space-y-6">
+      <!-- Sticky Exam Header Bar -->
+      <div class="sticky top-16 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-component-tab="core" class="exam-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              A. Core (25m) <span id="coreProgressBadge" class="ml-1 opacity-80">0/50</span>
+            </button>
+            <button type="button" data-component-tab="reading" class="exam-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              B. Reading (35m) <span id="readingProgressBadge" class="ml-1 opacity-80">0/29</span>
+            </button>
+            <button type="button" data-component-tab="writing" class="exam-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              C. Writing (50m) <span id="writingProgressBadge" class="ml-1 opacity-80">0/11</span>
+            </button>
           </div>
-          <span
-            class="text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-            Saved as Draft
-          </span>
-        </div>
 
-        <!-- To Field -->
-        <div
-          class="px-5 py-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-900/40">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 w-16">To:</span>
-          <input type="email" id="m3To" value="client@company.com"
-            class="w-full bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none placeholder-slate-400"
-            placeholder="Recipient email address...">
-          <span class="text-xs font-semibold text-slate-400 hover:text-indigo-600 cursor-pointer">Cc / Bcc</span>
-        </div>
-
-        <!-- Subject Field -->
-        <div
-          class="px-5 py-3 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-3 bg-white dark:bg-slate-900">
-          <span
-            class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 w-16">Subject:</span>
-          <input type="text" id="m3Subject"
-            class="w-full bg-transparent text-sm font-bold text-slate-900 dark:text-white focus:outline-none placeholder-slate-400 dark:placeholder-slate-500"
-            placeholder="Re: Urgent - Q3 Financial Audit Delay & Revised Timeline">
-        </div>
-
-        <!-- Body Area (contenteditable for rich formatting) -->
-        <div id="m3Answer" contenteditable="true" spellcheck="true"
-          data-placeholder="Dear Client / Mr. Manager,&#10;&#10;I am writing to formally communicate the status of our audit assignment..."
-          class="relative bg-white dark:bg-slate-900 min-h-[220px] p-5 focus:outline-none text-slate-800 dark:text-slate-100 leading-relaxed text-sm sm:text-base font-sans empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 empty:before:dark:text-slate-500 empty:before:pointer-events-none whitespace-pre-wrap">
-        </div>
-
-        <!-- Gmail Bottom Toolbar (functional) -->
-        <div
-          class="bg-slate-50 dark:bg-slate-950/80 px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center flex-wrap gap-3">
-          <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 text-xs">
-            <button type="button" title="Bold"
-              onclick="document.execCommand('bold');document.getElementById('m3Answer').focus()"
-              class="font-bold px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">B</button>
-            <button type="button" title="Italic"
-              onclick="document.execCommand('italic');document.getElementById('m3Answer').focus()"
-              class="italic px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">I</button>
-            <button type="button" title="Underline"
-              onclick="document.execCommand('underline');document.getElementById('m3Answer').focus()"
-              class="underline px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">U</button>
-            <button type="button" title="Insert Link"
-              onclick="(function(){var url=prompt('Enter link URL:','https://');if(url){document.getElementById('m3Answer').focus();document.execCommand('createLink',false,url);}})()"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300 transition-colors cursor-pointer">🔗
-              Link</button>
-            <span class="ml-2 text-slate-300 dark:text-slate-700 cursor-not-allowed opacity-50"
-              title="Attach not available">📎 Attach</span>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exam Time Remaining</div>
+              <div id="globalTimerDisplay" class="font-mono text-lg sm:text-xl font-black text-indigo-600 dark:text-indigo-400">01:50:00</div>
+            </div>
+            <button type="button" id="submitExamBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer">
+              Submit Exam
+            </button>
           </div>
-          <span class="text-xs text-slate-400 font-medium">Both Subject and Body will be evaluated by AI</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+          <span id="sectionPacingNote">Recommended pacing: Core (25m) • Reading (35m) • Writing (50m)</span>
+          <span id="autosaveStatus" class="font-semibold text-emerald-600 dark:text-emerald-400">Progress saved locally</span>
         </div>
       </div>
-    </section>
 
-    <!-- Results Evaluation Overlay Modal -->
-    <div id="resultsModal"
-      class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-      <div
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
-        <div
-          class="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-100 dark:border-slate-800 p-6 flex justify-between items-center z-10">
-          <h2 class="text-2xl font-black text-slate-900 dark:text-white">Score Summary & Evaluation</h2>
-          <button id="closeResults"
-            class="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+      <!-- Component A: Core -->
+      <div id="componentPanelCore" class="space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-xl font-black text-slate-900 dark:text-white">Section A1: Grammar (25 MCQs • 3 Options Each)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Choose the grammatically accurate completion for each sentence.</p>
+            </div>
+            <a href="#vocabSectionAnchor" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Jump to Vocabulary (25 Questions) ↓</a>
+          </div>
+          <div id="examGrammarContainer" class="space-y-4"></div>
+        </div>
+
+        <div id="vocabSectionAnchor" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 class="text-xl font-black text-slate-900 dark:text-white">Section A2: Vocabulary (25 Questions Across 4 Subtypes)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Covers Word Matching, Word Definitions, Word Usage, and Word Pairs &amp; Collocations.</p>
+          </div>
+          <div id="examVocabContainer" class="space-y-4"></div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" data-next-component="reading" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">
+            Proceed to Component B: Reading →
           </button>
         </div>
+      </div>
 
-        <div class="p-8">
-          <div
-            class="flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-8 mb-8 border border-slate-100 dark:border-slate-800">
-            <div id="scoreDisplay" class="text-6xl font-black mb-3 text-slate-900 dark:text-white">0%</div>
-            <div id="passFailDisplay" class="text-lg font-bold uppercase tracking-widest px-4 py-1 rounded-full"></div>
-            <p class="text-slate-500 dark:text-slate-400 text-sm mt-4 text-center max-w-md">The ICAP minimum passing
-              standard is 50%. This
-              combined score weights MCQs and written submissions equally.</p>
-          </div>
-
-          <div class="space-y-6" id="evalDetails">
-            <!-- Dynamic Grading Details Injected Here -->
-          </div>
+      <!-- Component B: Reading -->
+      <div id="componentPanelReading" class="hidden space-y-6">
+        <div id="examReadingContainer" class="space-y-6"></div>
+        <div class="flex justify-between">
+          <button type="button" data-next-component="core" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+            ← Back to Core
+          </button>
+          <button type="button" data-next-component="writing" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">
+            Proceed to Component C: Writing →
+          </button>
         </div>
       </div>
-    </div>
+
+      <!-- Component C: Writing -->
+      <div id="componentPanelWriting" class="hidden space-y-6">
+        <div id="examWritingContainer" class="space-y-6"></div>
+        <div class="flex justify-between items-center">
+          <button type="button" data-next-component="reading" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+            ← Back to Reading
+          </button>
+          <button type="button" id="submitExamBottomBtn" class="px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md cursor-pointer">
+            Submit Official Mock Exam →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXAM RESULTS & REVIEW VIEW -->
+    <section id="examResultsView" class="hidden space-y-6"></section>
+
   </main>
 
-  <!-- GLOBAL FOOTER -->
-  <footer class="bg-slate-950 border-t border-slate-800/80 pt-10 pb-8 mt-auto relative overflow-hidden">
-    <div
-      class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-50">
-    </div>
-    <div
-      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6 relative z-10">
-      <div class="text-slate-400 text-sm text-center md:text-left">
-        <p class="font-medium text-slate-300">Developed & Designed with excellence by Waleed Tanveer</p>
-        <p class="mt-1 opacity-75">Engi ICAP CA Learning Initiative</p>
-      </div>
-      <div class="flex flex-wrap justify-center gap-6 text-sm">
-        <a href="/" class="text-slate-400 hover:text-white transition-colors">Home</a>
-        <a href="/zero-foundation.html" class="text-slate-400 hover:text-white transition-colors">Zero Foundation</a>
-        <a href="/exam.html" class="text-slate-400 hover:text-white transition-colors">Exam Engine</a>
-        <a href="/writing-lab.html" class="text-slate-400 hover:text-white transition-colors">Writing Lab</a>
-        <a href="/listening-hub.html" class="text-slate-400 hover:text-white transition-colors">Audio Hub</a>
-        <a href="/dashboard.html" class="text-slate-400 hover:text-white transition-colors">Dashboard</a>
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <span>Engi — ICAP English Communication Skills Preparation</span>
+      <div class="flex flex-wrap gap-4">
+        <a href="/practice-centre.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">ECS Practice Centre</a>
+        <a href="/writing-lab.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">Writing Lab</a>
+        <a href="/dashboard.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">Student Dashboard</a>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./theme-toggle.js"></script>
-  <script type="module" src="./onboarding-modal.js"></script>
-  <script type="module" src="./progress-engine.js"></script>
-  <script type="module" src="./exam.js"></script>
+  <script type="module" src="/theme-toggle.js"></script>
+  <script type="module" src="/onboarding-modal.js"></script>
+  <script type="module" src="/exam.js"></script>
 </body>
-
 </html>

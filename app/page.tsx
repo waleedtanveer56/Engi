@@ -8,7 +8,7 @@ import {
   ArrowRight, 
   BookOpen, 
   PenTool, 
-  Headphones, 
+  Layers, 
   LayoutDashboard, 
   Sparkles, 
   Zap, 
@@ -18,7 +18,6 @@ import {
   Languages,
   Award,
   Volume2,
-  VolumeX,
   Sun,
   Moon,
   Settings,
@@ -36,15 +35,18 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  HelpCircle,
   Lightbulb,
   CheckCircle,
   XCircle,
   Flame,
-  Target,
-  Play,
-  Square
+  Target
 } from 'lucide-react';
+import {
+  migrateNextStorageIfNeeded,
+  saveHomepageItemToUnifiedBank,
+  syncGeminiApiKeyStorage,
+  getSyncedGeminiApiKey
+} from '@/lib/engi-storage';
 
 function getThemeSnapshot(): 'light' | 'dark' {
   if (typeof window === 'undefined') return 'light';
@@ -70,7 +72,7 @@ function getSettingsSnapshot() {
   }
   const name = localStorage.getItem('engi_user_name') || '';
   const gender = localStorage.getItem('engi_user_gender') || 'male';
-  const key = localStorage.getItem('engi_gemini_key') || '';
+  const key = getSyncedGeminiApiKey();
   return JSON.stringify({ name, gender, key });
 }
 
@@ -332,8 +334,15 @@ export default function Page() {
     setSettingsOpen(true);
   };
 
-  // Listen for ESC to close modals
+  // Run legacy storage migration, register service worker, and listen for ESC
   useEffect(() => {
+    migrateNextStorageIfNeeded();
+    window.dispatchEvent(new Event('engi_settings_change'));
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxOpen(false);
@@ -412,27 +421,25 @@ export default function Page() {
     }
   };
 
-  // Save to Dashboard / Saved Cards
-  const saveToDashboard = (title: string, note: string) => {
-    if (typeof window !== 'undefined') {
-      try {
-        const raw = localStorage.getItem('engi_custom_flashcards') || '[]';
-        const list = JSON.parse(raw);
-        list.unshift({
-          id: Date.now(),
-          word: title,
-          urdu: note,
-          category: practiceTab.toUpperCase(),
-          savedAt: new Date().toISOString()
-        });
-        localStorage.setItem('engi_custom_flashcards', JSON.stringify(list.slice(0, 50)));
-        window.dispatchEvent(new Event('engi_saved_cards_change'));
-        setBookmarkNotice(true);
-        setTimeout(() => setBookmarkNotice(false), 2500);
-      } catch (err) {
-        console.error(err);
-      }
-    }
+  // Save to Dashboard / Unified Saved Items Bank
+  const saveToDashboard = (title: string, note: string, extraData?: Record<string, unknown>) => {
+    if (typeof window === 'undefined') return;
+    const itemType =
+      practiceTab === 'urdu' ? 'phrase' : practiceTab === 'grammar' ? 'error' : 'vocab';
+    saveHomepageItemToUnifiedBank({
+      type: itemType,
+      title,
+      subtitle: note,
+      category:
+        practiceTab === 'urdu'
+          ? 'Roman Urdu Bridge'
+          : practiceTab === 'grammar'
+            ? 'Grammar Error'
+            : 'CA Vocabulary',
+      data: extraData || { word: title, note }
+    });
+    setBookmarkNotice(true);
+    setTimeout(() => setBookmarkNotice(false), 2500);
   };
 
   // Quiz Option Click
@@ -452,7 +459,7 @@ export default function Page() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('engi_user_name', studentName.trim());
       localStorage.setItem('engi_user_gender', voiceGender);
-      localStorage.setItem('engi_gemini_key', geminiKey.trim());
+      syncGeminiApiKeyStorage(geminiKey);
       window.dispatchEvent(new Event('engi_settings_change'));
       setSaveMessage('Settings saved successfully!');
       setTimeout(() => {
@@ -503,9 +510,9 @@ export default function Page() {
               <a href="/zero-foundation.html" className="relative px-3.5 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-all flex items-center gap-1.5 group">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:rotate-12 transition-transform" />
                 <span>Zero Foundation</span>
-                <span className="text-[9px] bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-1.5 py-0.5 rounded-full font-black uppercase tracking-wider">
-                  New
-                </span>
+              </a>
+              <a href="/practice-centre.html" className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80 rounded-xl transition-all">
+                ECS Practice Centre
               </a>
               <a href="/exam.html" className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80 rounded-xl transition-all">
                 Exam Engine
@@ -513,14 +520,11 @@ export default function Page() {
               <a href="/writing-lab.html" className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80 rounded-xl transition-all">
                 Writing Lab
               </a>
-              <a href="/listening-hub.html" className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80 rounded-xl transition-all">
-                Audio Hub
-              </a>
               <a href="/free-resources.html" className="px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/20 rounded-xl transition-all border border-amber-300/80 dark:border-amber-500/40">
-                ✨ Free Resources
+                Free Resources
               </a>
               <a href="/dashboard.html" className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/80 rounded-xl transition-all">
-                Dashboard
+                Student Dashboard
               </a>
 
               {/* Settings Trigger */}
@@ -591,35 +595,32 @@ export default function Page() {
             >
               <span className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                Zero Foundation Space
+                Zero Foundation
               </span>
-              <span className="text-[10px] bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 px-2 py-0.5 rounded-full uppercase">
-                New
-              </span>
+            </a>
+            <a 
+              href="/practice-centre.html" 
+              className="block px-4 py-3 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 text-base"
+            >
+              ECS Practice Centre
             </a>
             <a 
               href="/exam.html" 
               className="block px-4 py-3 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 text-base"
             >
-              Exam Engine (1h 50m)
+              Exam Engine (110 Min)
             </a>
             <a 
               href="/writing-lab.html" 
               className="block px-4 py-3 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 text-base"
             >
-              AI Writing Lab
-            </a>
-            <a 
-              href="/listening-hub.html" 
-              className="block px-4 py-3 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 text-base"
-            >
-              Audio & Visual Hub
+              Writing Lab
             </a>
             <a 
               href="/free-resources.html" 
               className="block px-4 py-3 rounded-xl font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-base"
             >
-              ✨ Free Resources & Guides
+              Free Resources & Guides
             </a>
             <a 
               href="/dashboard.html" 
@@ -669,7 +670,7 @@ export default function Page() {
 
           {/* Subtitle */}
           <p className="text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto font-medium dark:font-normal leading-relaxed relative z-10">
-            The all-in-one AI ecosystem built exclusively for Pakistani Chartered Accountancy students. Step up from <strong className="text-emerald-600 dark:text-emerald-400 font-semibold">Zero-Foundation Roman Urdu grammar</strong> to full <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">1h 50m Exam Simulators</strong> and audit writing evaluation.
+            Built exclusively for Pakistani Chartered Accountancy students preparing for ICAP English Communication Skills (ECS). Progress from <strong className="text-emerald-600 dark:text-emerald-400 font-semibold">Zero-Foundation Roman Urdu grammar</strong> to the <strong className="text-indigo-600 dark:text-indigo-400 font-semibold">110-minute Exam Simulator</strong> and Writing Lab.
           </p>
 
           {/* Hero CTAs */}
@@ -679,7 +680,7 @@ export default function Page() {
               className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-xl shadow-emerald-600/20 hover:shadow-emerald-600/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-3"
             >
               <Sparkles className="w-5 h-5 text-white animate-pulse" />
-              <span>🚀 Start Zero Foundation</span>
+              <span>Start Zero Foundation</span>
               <ArrowRight className="w-5 h-5" />
             </a>
 
@@ -688,7 +689,7 @@ export default function Page() {
               className="bg-white dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-display font-bold text-base sm:text-lg px-8 py-4 rounded-2xl border border-slate-300 dark:border-indigo-500/30 hover:border-indigo-500/60 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
             >
               <Zap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              <span>⚡ Launch Exam Simulator</span>
+              <span>Launch 110-Min Exam</span>
             </a>
 
             <button
@@ -696,7 +697,7 @@ export default function Page() {
               className="bg-white/80 dark:bg-slate-900/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-display font-bold text-base sm:text-lg px-6 py-4 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
             >
               <Settings className="w-5 h-5" />
-              <span>⚙️ API & Settings</span>
+              <span>API &amp; Settings</span>
             </button>
           </div>
 
@@ -704,19 +705,19 @@ export default function Page() {
           <div className="pt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs font-semibold text-slate-600 dark:text-slate-400 relative z-10">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>100% Free & Privacy-First</span>
+              <span>Free &amp; Local-First Storage</span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
               <Languages className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span>🇵🇰 Roman Urdu Support</span>
+              <span>Roman Urdu Bridge</span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
               <Award className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>ICAP Aptis Standards</span>
+              <span>Official ICAP ECS Format</span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs">
               <Volume2 className="w-4 h-4 text-pink-600 dark:text-pink-400" />
-              <span>TTS Audio Pronunciation</span>
+              <span>UK Speech Pronunciation</span>
             </div>
           </div>
 
@@ -938,7 +939,14 @@ export default function Page() {
 
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => saveToDashboard(currentUrdu.english, currentUrdu.thought)}
+                        onClick={() =>
+                          saveToDashboard(currentUrdu.english, currentUrdu.thought, {
+                            thought: currentUrdu.thought,
+                            english: currentUrdu.english,
+                            formal: currentUrdu.formal,
+                            tip: currentUrdu.examinerTip
+                          })
+                        }
                         className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 cursor-pointer bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700"
                         title="Save to Dashboard Study Notes"
                       >
@@ -1046,7 +1054,13 @@ export default function Page() {
                       Pakistani Grammar Error Fix • {currentGrammar.difficulty}
                     </span>
                     <button
-                      onClick={() => saveToDashboard(currentGrammar.correct, currentGrammar.rule)}
+                      onClick={() =>
+                        saveToDashboard(currentGrammar.correct, currentGrammar.rule, {
+                          incorrect: currentGrammar.incorrect,
+                          correct: currentGrammar.correct,
+                          rule: currentGrammar.rule
+                        })
+                      }
                       className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 cursor-pointer bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700"
                     >
                       <Bookmark className="w-3.5 h-3.5 text-amber-500" />
@@ -1155,7 +1169,15 @@ export default function Page() {
                       CA Accounting Terminology • {currentVocab.difficulty}
                     </span>
                     <button
-                      onClick={() => saveToDashboard(currentVocab.word, currentVocab.urdu)}
+                      onClick={() =>
+                        saveToDashboard(currentVocab.word, currentVocab.urdu, {
+                          word: currentVocab.word,
+                          romanUrdu: currentVocab.urdu,
+                          definition: currentVocab.definition,
+                          example: currentVocab.example,
+                          category: 'CA Vocabulary'
+                        })
+                      }
                       className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 cursor-pointer bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700"
                     >
                       <Bookmark className="w-3.5 h-3.5 text-amber-500" />
@@ -1467,7 +1489,7 @@ export default function Page() {
                     <GraduationCap className="w-7 h-7" />
                   </div>
                   <span className="px-3 py-1 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-full border border-indigo-200 dark:border-indigo-500/30 uppercase tracking-wider">
-                    1h 50m Exam
+                    110-Min ECS
                   </span>
                 </div>
 
@@ -1475,7 +1497,7 @@ export default function Page() {
                   Exam Engine
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-                  Full official format Aptis simulator. Auto-graded Grammar MCQs, Reading Cohesion, Sentence Ordering, and Business Writing module.
+                  Official 110-minute ICAP ECS simulator: Core (25m Grammar &amp; Vocabulary), Reading Parts 1–4 (35m), and Writing Parts 1–4 (50m).
                 </p>
               </div>
 
@@ -1504,7 +1526,7 @@ export default function Page() {
                   AI Writing Lab
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-                  Instant AI diagnostic feedback on tone, register, and grammar for audit reports, formal client emails, and management letters.
+                  Structured feedback on tone, register, word limits, and grammar for audit reports, formal client emails, and management letters.
                 </p>
               </div>
 
@@ -1513,32 +1535,32 @@ export default function Page() {
               </div>
             </a>
 
-            {/* Card 4: Audio Hub */}
+            {/* Card 4: ECS Practice Centre */}
             <a 
-              href="/listening-hub.html" 
+              href="/practice-centre.html" 
               className="bg-white dark:bg-slate-900/70 hover:shadow-xl rounded-3xl p-7 flex flex-col justify-between h-full group relative overflow-hidden border border-slate-200 dark:border-slate-800 transition-all duration-300 hover:-translate-y-1"
             >
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-500 to-pink-500"></div>
               <div>
                 <div className="flex justify-between items-start mb-5">
                   <div className="w-14 h-14 bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center border border-purple-200 dark:border-purple-500/20 group-hover:scale-110 transition-transform">
-                    <Headphones className="w-7 h-7" />
+                    <Layers className="w-7 h-7" />
                   </div>
                   <span className="px-3 py-1 bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-xs font-bold rounded-full border border-purple-200 dark:border-purple-500/30 uppercase tracking-wider">
-                    TTS Engine
+                    7 Workspaces
                   </span>
                 </div>
 
                 <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                  Audio Hub
+                  ECS Practice Centre
                 </h3>
                 <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-                  Train your ears for ICAP listening tests and firm interviews. Corporate podcasts, TTS dictation drills, male & female voice options.
+                  Drill 13 grammar topics, 4 vocabulary formats, Reading Parts 1–4, Writing Parts 1–4, Mistake Notebook, Spaced Revision, and Quick Drills.
                 </p>
               </div>
 
               <div className="flex items-center text-purple-600 dark:text-purple-400 font-bold text-sm group-hover:translate-x-1.5 transition-transform">
-                <span>Start Listening &rarr;</span>
+                <span>Open Practice Centre &rarr;</span>
               </div>
             </a>
 
@@ -1636,9 +1658,9 @@ export default function Page() {
                 <div className="w-10 h-10 rounded-xl bg-indigo-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
                   2
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">Audio & Listening</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">ECS Practice Centre</h3>
                 <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
-                  Listen to male & female TTS audio dictations and corporate podcasts to sharpen ear comprehension.
+                  Drill 13 ICAP grammar topics, 4 vocabulary formats, Reading Parts 1–4, and review Mistake Notebook cards with SM-2 Spaced Revision.
                 </p>
               </div>
 
@@ -1647,9 +1669,9 @@ export default function Page() {
                 <div className="w-10 h-10 rounded-xl bg-blue-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
                   3
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">AI Writing Feedback</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">Writing Lab Feedback</h3>
                 <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
-                  Draft audit memos and formal emails to get instant AI scoring on register, grammar, and structure.
+                  Draft audit memos, short replies, and formal/informal emails to check register, grammar, and ICAP ECS word-count rules.
                 </p>
               </div>
 
@@ -1658,9 +1680,9 @@ export default function Page() {
                 <div className="w-10 h-10 rounded-xl bg-purple-500 text-white font-black flex items-center justify-center text-lg mb-4 shadow-md">
                   4
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">Full Exam Simulator</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2">110-Minute Mock Exam</h3>
                 <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">
-                  Take timed 1h 50m full mock exams under Aptis ICAP standards until achieving consistent 70%+ scores.
+                  Sit full timed 110-minute mock exams across Core (25m), Reading (35m), and Writing (50m) under ICAP ECS standards.
                 </p>
               </div>
 
@@ -1686,7 +1708,7 @@ export default function Page() {
                   About the ICAP CA English Assessment
                 </h2>
                 <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-                  Under ICAP Scheme 2021/2025, passing the English Communication Skills assessment is mandatory for CAF progression. Engi tests business grammar, reading cohesion, and formal email writing using British Council Aptis guidelines to ensure you pass with confidence.
+                  The official ICAP English Communication Skills (ECS) assessment is a 110-minute exam structured into Core Grammar &amp; Vocabulary (25m), Reading Parts 1–4 (35m), and Writing Parts 1–4 (50m). Engi models each task format directly so CA students build real exam familiarity.
                 </p>
               </div>
             </div>
@@ -1719,9 +1741,9 @@ export default function Page() {
 
               <div className="bg-slate-50 dark:bg-slate-900/60 p-6 rounded-2xl border border-slate-200 dark:border-slate-800/80 space-y-3 text-left">
                 <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl flex items-center justify-center font-bold">3</div>
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white">Private & Personalized</h4>
+                <h4 className="text-lg font-bold text-slate-900 dark:text-white">Offline-Ready + Optional AI</h4>
                 <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                  Uses your own free Google Gemini API key. Track your daily study streak and diagnostic heatmaps locally.
+                  All curated drills, flashcards, and timed exams run locally in your browser. Add an optional Gemini API key for on-demand Writing Lab feedback and custom sets.
                 </p>
               </div>
             </div>
@@ -1772,11 +1794,11 @@ export default function Page() {
                 ★★★★★
               </div>
               <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
-                &ldquo;I used the Audio Hub to practice listening dictations with the female voice reader. My listening comprehension score improved significantly!&rdquo;
+                &ldquo;Practicing Reading text cohesion and logging tricky rules in the ECS Practice Centre Mistake Notebook helped me fix recurring prepositions before my mock tests.&rdquo;
               </p>
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                 <h4 className="font-bold text-slate-900 dark:text-white text-sm">Usman Tariq</h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">AFC / CAF • Islamabad</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">PRC / CAF • Islamabad</p>
               </div>
             </div>
           </div>
@@ -1800,17 +1822,17 @@ export default function Page() {
                 <ChevronDown className="w-5 h-5 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform duration-200" />
               </summary>
               <p className="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
-                Engi is a dedicated AI-powered learning environment created specifically for Pakistani Chartered Accountancy (ICAP) students. It covers business grammar, audit vocabulary, listening comprehension, and formal email writing under British Council Aptis guidelines.
+                Engi is a focused practice environment built for Pakistani Chartered Accountancy (ICAP) students preparing for the English Communication Skills (ECS) assessment. It covers Core Grammar and Vocabulary, Reading Parts 1–4, Writing Parts 1–4, and Zero Foundation Roman Urdu bridges.
               </p>
             </details>
 
             <details className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
-                <span>Is Engi free? Why do I need a Gemini API Key?</span>
+                <span>Is Engi free? Do I need a Gemini API Key?</span>
                 <ChevronDown className="w-5 h-5 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform duration-200" />
               </summary>
               <p className="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
-                Engi is 100% free and privacy-focused. Connecting your own free Google Gemini API key ensures unlimited AI practice with zero subscription fees and complete privacy over your personal practice history.
+                Yes, Engi is free and works locally in your browser. All curated ECS drills, Zero Foundation lessons, flashcards, and timed 110-minute exams work offline without any API key. If you want optional AI writing feedback or custom question generation, you can add your own Google Gemini API key in Settings (stored in browser localStorage and routed through Engi&apos;s server proxy at /api/gemini).
               </p>
             </details>
 
@@ -1826,11 +1848,11 @@ export default function Page() {
 
             <details className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex justify-between items-center font-bold text-slate-900 dark:text-white text-base cursor-pointer">
-                <span>What is the structure of the ICAP CA English assessment?</span>
+                <span>What is the structure of the ICAP ECS assessment?</span>
                 <ChevronDown className="w-5 h-5 text-indigo-600 dark:text-indigo-400 group-open:rotate-180 transition-transform duration-200" />
               </summary>
               <p className="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
-                The assessment evaluates Grammar & Vocabulary MCQs, Reading Cohesion & Sentence Ordering, Formal Email Writing, and Listening Dictation. Engi&apos;s Exam Engine simulates this exact structure in a 1-hour 50-minute test.
+                The official 110-minute ICAP ECS exam comprises Core (25 minutes: 25 Grammar 3-option MCQs and 25 Vocabulary items), Reading (35 minutes across Parts 1–4 including sentence comprehension, two 6-sentence ordering tasks, 4-person opinion matching, and long-text heading matching), and Writing (50 minutes across word-level, short-text, three 30–40 word answers, and paired informal/formal emails).
               </p>
             </details>
           </div>
@@ -1906,11 +1928,11 @@ export default function Page() {
           <div className="flex flex-wrap justify-center gap-6 text-sm font-medium">
             <Link href="/" className="text-slate-400 hover:text-white transition-colors">Home</Link>
             <a href="/zero-foundation.html" className="text-emerald-400 hover:text-emerald-300 font-bold transition-colors">Zero Foundation</a>
+            <a href="/practice-centre.html" className="text-slate-400 hover:text-white transition-colors">ECS Practice Centre</a>
             <a href="/exam.html" className="text-slate-400 hover:text-white transition-colors">Exam Engine</a>
             <a href="/writing-lab.html" className="text-slate-400 hover:text-white transition-colors">Writing Lab</a>
-            <a href="/listening-hub.html" className="text-slate-400 hover:text-white transition-colors">Audio Hub</a>
             <a href="/free-resources.html" className="text-amber-400 hover:text-amber-300 font-bold transition-colors">Free Resources</a>
-            <a href="/dashboard.html" className="text-slate-400 hover:text-white transition-colors">Dashboard</a>
+            <a href="/dashboard.html" className="text-slate-400 hover:text-white transition-colors">Student Dashboard</a>
           </div>
         </div>
       </footer>
@@ -2052,16 +2074,16 @@ export default function Page() {
                     {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 flex items-center gap-1">
-                  <ExternalLink className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span>Don&apos;t have a key? </span>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                  Optional. Curated modules and timed exams work offline without a key. Your key is stored only in browser localStorage and sent via Engi&apos;s <code>/api/gemini</code> proxy when running AI writing feedback or generation.{' '}
                   <a 
                     href="https://aistudio.google.com/app/apikey" 
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold"
+                    className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold inline-flex items-center gap-1"
                   >
-                    Get free Gemini API Key
+                    <span>Get Gemini API Key</span>
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </p>
               </div>

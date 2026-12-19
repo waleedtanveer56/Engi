@@ -16,11 +16,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: 'Engi - Free ICAP CA English Communication Skills Prep & AI Simulator',
-  description: 'Master CA English Communication Skills with Engi. Practice dynamic AI MCQs, writing labs, listening audio hubs, and mock tests built for zero-level students.',
+  description: 'Master CA English Communication Skills with Engi. Practice dynamic AI MCQs, writing labs, interactive ECS practice workspaces, and 110-minute mock tests built for zero-level students.',
   keywords: [
     'ICAP',
     'CA Pakistan',
-    'PRC 1 English',
+    'ICAP ECS',
     'Business English',
     'Audit Communication',
     'Zero Foundation Roman Urdu',
@@ -28,9 +28,10 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Waleed Tanveer' }],
   creator: 'Waleed Tanveer',
+  manifest: '/manifest.json',
   openGraph: {
     title: 'Engi - Master ICAP CA English Communication Skills',
-    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 1h 50m exam simulations, AI writing labs, and audio listening hubs.',
+    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 110-minute exam simulations, AI writing labs, and focused ECS practice workspaces.',
     images: [
       {
         url: '/banner-image.png',
@@ -46,11 +47,15 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Engi - Master ICAP CA English Communication Skills',
-    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 1h 50m exam simulations, AI writing labs, and audio listening hubs.',
+    description: 'Master ICAP CA English Communication Skills with interactive Roman Urdu bridges, full 110-minute exam simulations, AI writing labs, and focused ECS practice workspaces.',
     images: ['/banner-image.png'],
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    apple: '/apple-touch-icon.png',
   },
 };
 
@@ -59,6 +64,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`scroll-smooth ${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

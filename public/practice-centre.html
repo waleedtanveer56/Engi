@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECS Practice Centre — ICAP Grammar, Vocab, Reading, Writing &amp; Revision | Engi</title>
+  <meta name="description" content="Focused ICAP ECS skill practice: 13 grammar topics, 4 vocabulary formats, Reading Parts 1-4, Writing Parts 1-4, Mistake Notebook, Spaced Revision, and Quick Drills.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('engi_theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['Outfit', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- STANDARD 8-LINK NAVBAR -->
+  <nav class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 dark:bg-[#090d16]/90 border-b border-slate-200 dark:border-slate-800 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <img src="/favicon.svg" alt="Engi Logo" class="w-8 h-8">
+          <div class="flex flex-col">
+            <span class="font-display font-black text-lg leading-none text-slate-900 dark:text-white">Engi</span>
+            <span class="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">ICAP ECS</span>
+          </div>
+        </a>
+
+        <div class="hidden xl:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <a href="/" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Home</a>
+          <a href="/zero-foundation.html" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-xl transition-colors">Zero Foundation</a>
+          <a href="/practice-centre.html" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-xl shadow-xs">ECS Practice Centre</a>
+          <a href="/exam.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Exam Engine</a>
+          <a href="/writing-lab.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Writing Lab</a>
+          <a href="/free-resources.html" class="px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-xl transition-colors">Free Resources</a>
+          <a href="/dashboard.html" class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white rounded-xl transition-colors">Student Dashboard</a>
+          <button type="button" data-open-settings class="px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer">Settings</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="userGreeting" class="hidden md:inline-block text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer" aria-label="Toggle theme"></button>
+          <button type="button" id="mobileMenuBtn" class="xl:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer" aria-label="Toggle Menu" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden xl:hidden bg-white dark:bg-[#0c1220] border-t border-slate-200 dark:border-slate-800 px-4 py-4 space-y-1.5">
+      <a href="/" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+      <a href="/zero-foundation.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">Zero Foundation</a>
+      <a href="/practice-centre.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white">ECS Practice Centre</a>
+      <a href="/exam.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Exam Engine</a>
+      <a href="/writing-lab.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Writing Lab</a>
+      <a href="/free-resources.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40">Free Resources</a>
+      <a href="/dashboard.html" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Student Dashboard</a>
+      <button type="button" data-open-settings class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer">Settings</button>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Hero Header -->
+    <header class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold uppercase tracking-wider border border-indigo-200 dark:border-indigo-800">
+          7 Targeted Workspaces • Curated + Optional AI
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          ECS Practice Centre
+        </h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          Build accuracy across every official ICAP ECS skill without exam-clock pressure, track recurring errors in your Mistake Notebook, and retain vocabulary with Spaced Revision.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 shrink-0">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-center">
+          <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Saved Bank</div>
+          <div id="pcSavedCount" class="text-xl font-black text-indigo-600 dark:text-indigo-400">0</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-center">
+          <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Active Mistakes</div>
+          <div id="pcMistakeCount" class="text-xl font-black text-amber-600 dark:text-amber-400">0</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-center">
+          <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Due Today</div>
+          <div id="pcDueCount" class="text-xl font-black text-emerald-600 dark:text-emerald-400">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 7 Workspace Navigation Tabs -->
+    <div role="tablist" aria-label="Practice Centre Workspaces" class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+      <button type="button" data-workspace="grammar" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">1. Grammar (13 Topics)</button>
+      <button type="button" data-workspace="vocabulary" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">2. Vocabulary (4 Formats)</button>
+      <button type="button" data-workspace="reading" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">3. Reading (Parts 1–4)</button>
+      <button type="button" data-workspace="writing" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">4. Writing (Parts 1–4)</button>
+      <button type="button" data-workspace="mistakes" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">5. Mistake Notebook</button>
+      <button type="button" data-workspace="revision" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">6. Spaced Revision</button>
+      <button type="button" data-workspace="quick" class="pc-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all">7. Quick Practice (5/10/20m)</button>
+    </div>
+
+    <!-- Active Workspace Stage -->
+    <section id="pcWorkspaceContainer" class="space-y-6"></section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <span>Engi — ICAP ECS Practice Centre</span>
+      <div class="flex flex-wrap gap-4">
+        <a href="/exam.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">Official 110-Min Exam Engine</a>
+        <a href="/writing-lab.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">Writing Lab</a>
+        <a href="/dashboard.html" class="hover:text-indigo-600 dark:hover:text-indigo-400">Student Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/theme-toggle.js"></script>
+  <script type="module" src="/onboarding-modal.js"></script>
+  <script type="module" src="/practice-centre.js"></script>
+</body>
+</html>

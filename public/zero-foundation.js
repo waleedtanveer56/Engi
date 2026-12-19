@@ -16,15 +16,17 @@
  */
 
 import { callGeminiAPI } from './api-handler.js';
-import { 
-  recordTestCompletion, 
-  getSavedItems, 
-  saveStudentItem, 
-  removeSavedItem, 
-  isItemSaved 
+import {
+  recordActivity,
+  recordTestCompletion,
+  getSavedItems,
+  saveStudentItem,
+  removeSavedItem,
+  isItemSaved
 } from './progress-engine.js';
+import { escapeHtml } from './shared-utils.js';
 import { updateHeaderGreetings, showToast } from './onboarding-modal.js';
-import { speakTextWithGender, getUserGender, getBestVoice } from './tts-engine.js';
+import { getUserGender, getBestVoice } from './tts-engine.js';
 
 // -------------------------------------------------------------
 // 1. ACTIVE DIFFICULTY ENGINE & DESCRIPTIONS
@@ -57,6 +59,11 @@ export const DIFFICULTY_CONFIG = {
 };
 
 let currentDifficulty = 'easy';
+let learningSessionStart = Date.now();
+let activeVocabList = [];
+let activePhrasesList = [];
+let activeErrorsList = [];
+let activeStoryObj = null;
 
 function initDifficulty() {
   const saved = localStorage.getItem('engi_zero_difficulty');
@@ -71,6 +78,7 @@ function initDifficulty() {
 function setDifficulty(newDifficulty) {
   if (!DIFFICULTY_CONFIG[newDifficulty]) return;
   currentDifficulty = newDifficulty;
+  learningSessionStart = Date.now();
   localStorage.setItem('engi_zero_difficulty', newDifficulty);
   updateDifficultyUI();
   showToast(`Switched difficulty to ${DIFFICULTY_CONFIG[newDifficulty].label}`, 'info');
@@ -107,7 +115,7 @@ function updateDifficultyUI() {
   }
 
   if (descText) {
-    descText.innerHTML = config.description;
+    descText.textContent = config.description;
   }
 
   const buttons = document.querySelectorAll('.diff-btn');
@@ -424,8 +432,8 @@ function renderLoadingSpinner(container, message) {
   container.innerHTML = `
     <div class="col-span-full flex flex-col items-center justify-center p-12 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-dashed border-indigo-200 dark:border-indigo-800/60">
       <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 animate-pulse text-center">${message}</p>
-      <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Applying difficulty level: ${DIFFICULTY_CONFIG[currentDifficulty].label}</span>
+      <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 animate-pulse text-center">${escapeHtml(message)}</p>
+      <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Applying difficulty level: ${escapeHtml(DIFFICULTY_CONFIG[currentDifficulty].label)}</span>
     </div>
   `;
 }
@@ -491,7 +499,15 @@ Return strictly JSON in this format:
     });
 
     renderVocabCards(list);
-    recordTestCompletion("Zero Foundation", 100, `Vocabulary (${currentDifficulty})`, list.length);
+    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    learningSessionStart = Date.now();
+    recordActivity({
+      kind: 'learning',
+      type: 'Zero Foundation',
+      section: `Vocabulary (${currentDifficulty})`,
+      questionsAttempted: list.length,
+      durationSeconds
+    });
   } catch (error) {
     console.warn("Using fallback vocabulary pool:", error.message);
     const fallbackSlice = shuffleArray(unseenFallbackPool).slice(0, 10);
@@ -506,12 +522,10 @@ Return strictly JSON in this format:
 function renderVocabCards(items) {
   const container = document.getElementById('vocab-container');
   if (!container || !items) return;
+  activeVocabList = Array.isArray(items) ? items : [];
 
-  container.innerHTML = items.map((item, index) => {
+  container.innerHTML = activeVocabList.map((item, index) => {
     const saved = isItemSaved('vocab', item.word);
-    const serializedData = JSON.stringify(item).replace(/"/g, '&quot;');
-    const cleanWordForAudio = item.word.replace(/'/g, "\\'");
-    const cleanExampleForAudio = item.example ? item.example.replace(/'/g, "\\'") : '';
 
     return `
       <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group fade-in">
@@ -519,15 +533,17 @@ function renderVocabCards(items) {
           <!-- Card Header & Actions -->
           <div class="flex items-start justify-between gap-2 mb-3">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 px-2.5 py-1 rounded-full">
-              ${item.category || 'Vocab Word'}
+              ${escapeHtml(item.category || 'Vocab Word')}
             </span>
             
             <div class="flex items-center gap-1.5 shrink-0">
               <!-- Save Button -->
               <button type="button" 
                 data-save-type="vocab" 
-                data-save-id="${item.word}"
-                onclick="window.toggleSaveZeroItem('vocab', ${serializedData}, this)"
+                data-save-id="${escapeHtml(item.word)}"
+                data-zf-action="save"
+                data-zf-kind="vocab"
+                data-index="${index}"
                 class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -536,7 +552,7 @@ function renderVocabCards(items) {
               </button>
 
               <!-- Audio Button -->
-              <button type="button" onclick="window.toggleZeroAudio('${cleanWordForAudio}. ${cleanExampleForAudio}', this)" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition-colors cursor-pointer" title="Listen to word and example">
+              <button type="button" data-zf-action="audio" data-zf-kind="vocab" data-index="${index}" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-slate-600 dark:text-slate-300 hover:text-indigo-600 transition-colors cursor-pointer" title="Listen to word and example">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -545,24 +561,24 @@ function renderVocabCards(items) {
           </div>
 
           <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight mb-2 flex items-center gap-2">
-            ${item.word}
+            ${escapeHtml(item.word)}
           </h3>
 
           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-            ${item.definition}
+            ${escapeHtml(item.definition)}
           </p>
 
           <!-- Roman Urdu Meaning -->
           <div class="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-500/20 rounded-2xl p-3 mb-3">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block mb-0.5">🇵🇰 Roman Urdu Meaning:</span>
-            <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${item.romanUrdu}</p>
+            <p class="text-xs font-semibold text-indigo-950 dark:text-indigo-200">${escapeHtml(item.romanUrdu)}</p>
           </div>
         </div>
 
         <!-- Example Sentence -->
         <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">Example Usage:</span>
-          <p class="text-xs italic text-slate-700 dark:text-slate-300">"${item.example}"</p>
+          <p class="text-xs italic text-slate-700 dark:text-slate-300">"${escapeHtml(item.example)}"</p>
         </div>
       </div>
     `;
@@ -656,7 +672,15 @@ Return strictly JSON in this format:
     });
 
     renderPhrasesCards(list);
-    recordTestCompletion("Zero Foundation", 100, `Spoken Expressions (${currentDifficulty})`, list.length);
+    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    learningSessionStart = Date.now();
+    recordActivity({
+      kind: 'learning',
+      type: 'Zero Foundation',
+      section: `Spoken Expressions (${currentDifficulty})`,
+      questionsAttempted: list.length,
+      durationSeconds
+    });
   } catch (error) {
     console.warn("Using fallback phrase pool:", error.message);
     const fallbackSlice = shuffleArray(unseenFallbackPool).slice(0, 5);
@@ -671,11 +695,10 @@ Return strictly JSON in this format:
 function renderPhrasesCards(items) {
   const container = document.getElementById('phrases-container');
   if (!container || !items) return;
+  activePhrasesList = Array.isArray(items) ? items : [];
 
-  container.innerHTML = items.map((item, index) => {
+  container.innerHTML = activePhrasesList.map((item, index) => {
     const saved = isItemSaved('phrase', item.english);
-    const serializedData = JSON.stringify(item).replace(/"/g, '&quot;');
-    const cleanEnglishForAudio = item.english.replace(/'/g, "\\'");
 
     return `
       <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-purple-300 dark:hover:border-purple-500/40 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
@@ -690,8 +713,10 @@ function renderPhrasesCards(items) {
               <!-- Save Button -->
               <button type="button" 
                 data-save-type="phrase" 
-                data-save-id="${item.english}"
-                onclick="window.toggleSaveZeroItem('phrase', ${serializedData}, this)"
+                data-save-id="${escapeHtml(item.english)}"
+                data-zf-action="save"
+                data-zf-kind="phrase"
+                data-index="${index}"
                 class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -700,7 +725,7 @@ function renderPhrasesCards(items) {
               </button>
 
               <!-- Audio Button -->
-              <button type="button" onclick="window.toggleZeroAudio('${cleanEnglishForAudio}', this)" class="p-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 hover:bg-purple-100 transition-colors cursor-pointer" title="Listen to English Expression">
+              <button type="button" data-zf-action="audio" data-zf-kind="phrase" data-index="${index}" class="p-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 hover:bg-purple-100 transition-colors cursor-pointer" title="Listen to English Expression">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -711,21 +736,21 @@ function renderPhrasesCards(items) {
           <!-- Thought Box -->
           <div class="bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3.5 mb-3">
             <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-0.5">What you think in Urdu:</span>
-            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">"${item.thought}"</p>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-200">"${escapeHtml(item.thought)}"</p>
           </div>
 
           <!-- Natural English Output -->
           <div class="bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-500/20 rounded-2xl p-4">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400 block mb-1">🗣️ Natural Spoken English:</span>
             <p class="text-base font-black text-purple-950 dark:text-purple-100 tracking-tight leading-snug">
-              "${item.english}"
+              "${escapeHtml(item.english)}"
             </p>
           </div>
         </div>
 
         ${item.tip ? `
           <div class="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <span>💡</span> <span>${item.tip}</span>
+            <span>💡</span> <span>${escapeHtml(item.tip)}</span>
           </div>
         ` : ''}
       </div>
@@ -820,7 +845,15 @@ Return strictly JSON in this format:
     });
 
     renderErrorsCards(list);
-    recordTestCompletion("Zero Foundation", 100, `Grammar Fixes (${currentDifficulty})`, list.length);
+    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    learningSessionStart = Date.now();
+    recordActivity({
+      kind: 'learning',
+      type: 'Zero Foundation',
+      section: `Grammar Fixes (${currentDifficulty})`,
+      questionsAttempted: list.length,
+      durationSeconds
+    });
   } catch (error) {
     console.warn("Using fallback error pool:", error.message);
     const fallbackSlice = shuffleArray(unseenFallbackPool).slice(0, 5);
@@ -835,11 +868,10 @@ Return strictly JSON in this format:
 function renderErrorsCards(items) {
   const container = document.getElementById('errors-container');
   if (!container || !items) return;
+  activeErrorsList = Array.isArray(items) ? items : [];
 
-  container.innerHTML = items.map((item, index) => {
+  container.innerHTML = activeErrorsList.map((item, index) => {
     const saved = isItemSaved('error', item.incorrect);
-    const serializedData = JSON.stringify(item).replace(/"/g, '&quot;');
-    const cleanCorrectForAudio = item.correct.replace(/'/g, "\\'");
 
     return `
       <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-500/40 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-4 fade-in">
@@ -854,8 +886,10 @@ function renderErrorsCards(items) {
               <!-- Save Button -->
               <button type="button" 
                 data-save-type="error" 
-                data-save-id="${item.incorrect}"
-                onclick="window.toggleSaveZeroItem('error', ${serializedData}, this)"
+                data-save-id="${escapeHtml(item.incorrect)}"
+                data-zf-action="save"
+                data-zf-kind="error"
+                data-index="${index}"
                 class="save-btn px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -864,7 +898,7 @@ function renderErrorsCards(items) {
               </button>
 
               <!-- Audio Button -->
-              <button type="button" onclick="window.toggleZeroAudio('${cleanCorrectForAudio}', this)" class="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-colors cursor-pointer" title="Listen to Correct Sentence">
+              <button type="button" data-zf-action="audio" data-zf-kind="error" data-index="${index}" class="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-colors cursor-pointer" title="Listen to Correct Sentence">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                 </svg>
@@ -878,7 +912,7 @@ function renderErrorsCards(items) {
               <span class="text-red-500 font-bold text-sm shrink-0">❌</span>
               <div>
                 <span class="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase block">Common Mistake:</span>
-                <p class="text-xs sm:text-sm font-semibold text-red-950 dark:text-red-200 line-through">"${item.incorrect}"</p>
+                <p class="text-xs sm:text-sm font-semibold text-red-950 dark:text-red-200 line-through">"${escapeHtml(item.incorrect)}"</p>
               </div>
             </div>
 
@@ -886,7 +920,7 @@ function renderErrorsCards(items) {
               <span class="text-emerald-500 font-bold text-sm shrink-0">✅</span>
               <div>
                 <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase block">Correct English:</span>
-                <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">"${item.correct}"</p>
+                <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">"${escapeHtml(item.correct)}"</p>
               </div>
             </div>
           </div>
@@ -894,12 +928,12 @@ function renderErrorsCards(items) {
           <!-- Roman Urdu Rule -->
           <div class="bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800/80 rounded-2xl p-3 mb-2">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5">🇵🇰 Roman Urdu Wajah (Why):</span>
-            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${item.explanationUrdu}</p>
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.explanationUrdu)}</p>
           </div>
         </div>
 
         <div class="text-xs text-indigo-700 dark:text-indigo-400 font-bold pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
-          <span>✨</span> <span>${item.rule}</span>
+          <span>✨</span> <span>${escapeHtml(item.rule)}</span>
         </div>
       </div>
     `;
@@ -1083,7 +1117,15 @@ Return strictly JSON in this format:
     if (story && story.title) saveSeenItem(LOCAL_STORAGE_KEYS.STORY, story.title);
 
     renderStoryCard(story);
-    recordTestCompletion("Zero Foundation", 100, `Reading Story (${currentDifficulty})`, 1);
+    const durationSeconds = Math.max(10, Math.round((Date.now() - learningSessionStart) / 1000));
+    learningSessionStart = Date.now();
+    recordActivity({
+      kind: 'learning',
+      type: 'Zero Foundation',
+      section: `Reading Story (${currentDifficulty})`,
+      questionsAttempted: 1,
+      durationSeconds
+    });
   } catch (error) {
     console.warn("Using fallback story pool:", error.message);
     const fallbackObj = shuffleArray(unseenFallbackPool)[0] || pool[0];
@@ -1098,11 +1140,11 @@ Return strictly JSON in this format:
 function renderStoryCard(story) {
   const container = document.getElementById('story-container');
   if (!container || !story) return;
+  activeStoryObj = story;
 
-  const fullStoryText = story.paragraphs.join(' ');
   const saved = isItemSaved('story', story.title);
-  const serializedStory = JSON.stringify(story).replace(/"/g, '&quot;');
   const diffConfig = DIFFICULTY_CONFIG[currentDifficulty];
+  const paragraphs = Array.isArray(story.paragraphs) ? story.paragraphs : [];
 
   container.innerHTML = `
     <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md transition-all duration-300 space-y-6 fade-in">
@@ -1112,16 +1154,16 @@ function renderStoryCard(story) {
         <div class="space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full uppercase tracking-wider">
-              ${story.category || 'Reading Story'}
+              ${escapeHtml(story.category || 'Reading Story')}
             </span>
             <span class="text-xs font-bold px-3 py-1 rounded-full border ${diffConfig.badgeColor}">
-              ${diffConfig.label}
+              ${escapeHtml(diffConfig.label)}
             </span>
-            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${story.wordCount || 540} Words</span>
-            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${story.readTime || '3 min read'}</span>
+            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${escapeHtml(String(story.wordCount || 540))} Words</span>
+            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">• ${escapeHtml(story.readTime || '3 min read')}</span>
           </div>
           <h3 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
-            ${story.title}
+            ${escapeHtml(story.title)}
           </h3>
         </div>
 
@@ -1130,8 +1172,10 @@ function renderStoryCard(story) {
           <!-- Save Story Button -->
           <button type="button" 
             data-save-type="story" 
-            data-save-id="${story.title}"
-            onclick="window.toggleSaveZeroItem('story', ${serializedStory}, this)"
+            data-save-id="${escapeHtml(story.title)}"
+            data-zf-action="save"
+            data-zf-kind="story"
+            data-index="0"
             class="save-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${saved ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-amber-50'}">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ${saved ? 'text-amber-500 fill-amber-400' : 'text-slate-400'}" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -1140,7 +1184,7 @@ function renderStoryCard(story) {
           </button>
 
           <!-- Audio Button -->
-          <button type="button" onclick="window.toggleZeroAudio('${fullStoryText.replace(/'/g, "\\'").replace(/"/g, '')}', this)" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-2xl transition-colors shadow-2xs flex items-center gap-2 text-xs cursor-pointer">
+          <button type="button" data-zf-action="audio" data-zf-kind="story-full" data-index="0" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2.5 rounded-2xl transition-colors shadow-2xs flex items-center gap-2 text-xs cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
             </svg>
@@ -1151,13 +1195,13 @@ function renderStoryCard(story) {
 
       <!-- Story Paragraphs with Individual Audio Pronunciation -->
       <div class="space-y-4 text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-sans">
-        ${story.paragraphs.map((p, pIdx) => `
+        ${paragraphs.map((p, pIdx) => `
           <div class="group/p bg-slate-50/70 dark:bg-slate-950/40 p-4 sm:p-5 rounded-2xl border border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-3 hover:border-indigo-200 dark:hover:border-indigo-800/50 transition-all">
             <div class="space-y-1">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Paragraph ${pIdx + 1}</span>
-              <p class="leading-relaxed font-normal">${p}</p>
+              <p class="leading-relaxed font-normal">${escapeHtml(p)}</p>
             </div>
-            <button type="button" onclick="window.toggleZeroAudio('${p.replace(/'/g, "\\'").replace(/"/g, '')}', this)" class="shrink-0 p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/60 text-slate-400 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 transition-colors opacity-80 group-hover/p:opacity-100" title="Listen to this paragraph">
+            <button type="button" data-zf-action="audio" data-zf-kind="story-para" data-index="${pIdx}" class="shrink-0 p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/60 text-slate-400 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 transition-colors opacity-80 group-hover/p:opacity-100 cursor-pointer" title="Listen to this paragraph">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
               </svg>
@@ -1173,7 +1217,7 @@ function renderStoryCard(story) {
             🇵🇰 Story Ka Khulasa (Roman Urdu Summary)
           </span>
           <p class="text-sm font-semibold text-amber-950 dark:text-amber-200 leading-relaxed">
-            "${story.romanUrduSummary}"
+            "${escapeHtml(story.romanUrduSummary)}"
           </p>
         </div>
       ` : ''}
@@ -1185,17 +1229,17 @@ function renderStoryCard(story) {
             💡 Key Vocabulary Words Used in This Story
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${story.keyVocab.map(v => `
+            ${story.keyVocab.map((v, vIdx) => `
               <div class="bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-500/20 rounded-2xl p-3.5 text-xs flex flex-col justify-between space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">${v.word}</span>
-                  <button type="button" onclick="window.toggleZeroAudio('${v.word.replace(/'/g, "\\'")}', this)" class="p-1 text-indigo-600 hover:text-indigo-800" title="Listen to word">
+                  <span class="font-extrabold text-indigo-900 dark:text-indigo-200 text-sm">${escapeHtml(v.word)}</span>
+                  <button type="button" data-zf-action="audio" data-zf-kind="story-vocab" data-index="${vIdx}" class="p-1 text-indigo-600 hover:text-indigo-800 cursor-pointer" title="Listen to word">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
                     </svg>
                   </button>
                 </div>
-                <p class="text-indigo-800 dark:text-indigo-300 font-medium">${v.meaning}</p>
+                <p class="text-indigo-800 dark:text-indigo-300 font-medium">${escapeHtml(v.meaning)}</p>
               </div>
             `).join('')}
           </div>
@@ -1208,25 +1252,25 @@ function renderStoryCard(story) {
           <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">🌟</div>
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 block">Key Learning Takeaway</span>
-            <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">${story.moral}</p>
+            <p class="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-200">${escapeHtml(story.moral)}</p>
           </div>
         </div>
       ` : ''}
 
       <!-- Interactive Story Comprehension Check -->
-      ${story.quizQuestion ? `
+      ${story.quizQuestion && Array.isArray(story.quizQuestion.options) ? `
         <div class="bg-gradient-to-r from-indigo-900 to-purple-950 text-white rounded-2xl p-5 border border-indigo-500/30 space-y-3">
           <div class="flex items-center gap-2">
             <span class="text-xs font-black uppercase tracking-wider text-indigo-300 bg-white/10 px-2.5 py-0.5 rounded-full">🧠 Comprehension Check</span>
             <span class="text-xs text-indigo-200">Test your understanding of this story</span>
           </div>
-          <p class="text-sm sm:text-base font-bold">${story.quizQuestion.question}</p>
+          <p class="text-sm sm:text-base font-bold">${escapeHtml(story.quizQuestion.question)}</p>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1" id="storyQuizOptions">
             ${story.quizQuestion.options.map((opt, idx) => `
-              <button type="button" onclick="window.checkStoryQuizAnswer(${idx}, ${story.quizQuestion.correctIndex}, '${story.quizQuestion.explanation.replace(/'/g, "\\'")}', this)"
+              <button type="button" data-zf-action="story-quiz" data-index="${idx}"
                 class="story-quiz-btn text-left p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold transition-all cursor-pointer">
-                ${String.fromCharCode(65 + idx)}. ${opt}
+                ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
               </button>
             `).join('')}
           </div>
@@ -1238,30 +1282,28 @@ function renderStoryCard(story) {
   `;
 }
 
-if (typeof window !== 'undefined') {
-  window.checkStoryQuizAnswer = (selectedIdx, correctIdx, explanation, btn) => {
-    const feedback = document.getElementById('storyQuizFeedback');
-    const buttons = document.querySelectorAll('.story-quiz-btn');
-    buttons.forEach((b, i) => {
-      b.disabled = true;
-      if (i === correctIdx) {
-        b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
-      } else if (i === selectedIdx) {
-        b.classList.add('bg-red-600', 'border-red-400', 'text-white');
-      }
-    });
-
-    if (feedback) {
-      feedback.classList.remove('hidden');
-      if (selectedIdx === correctIdx) {
-        feedback.className = 'p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
-        feedback.innerHTML = `🎉 Correct! ${explanation}`;
-      } else {
-        feedback.className = 'p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
-        feedback.innerHTML = `❌ Not quite. ${explanation}`;
-      }
+function checkStoryQuizAnswer(selectedIdx, correctIdx, explanation) {
+  const feedback = document.getElementById('storyQuizFeedback');
+  const buttons = document.querySelectorAll('.story-quiz-btn');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correctIdx) {
+      b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+    } else if (i === selectedIdx) {
+      b.classList.add('bg-red-600', 'border-red-400', 'text-white');
     }
-  };
+  });
+
+  if (feedback) {
+    feedback.classList.remove('hidden');
+    if (selectedIdx === correctIdx) {
+      feedback.className = 'p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
+      feedback.textContent = `🎉 Correct! ${explanation || ''}`;
+    } else {
+      feedback.className = 'p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
+      feedback.textContent = `❌ Not quite. ${explanation || ''}`;
+    }
+  }
 }
 
 // -------------------------------------------------------------
@@ -1330,10 +1372,13 @@ function buildQuizPool() {
   return questions;
 }
 
+let quizStartTime = Date.now();
+
 export function startZeroQuiz() {
   quizQuestions = buildQuizPool();
   currentQuizIdx = 0;
   userQuizScore = 0;
+  quizStartTime = Date.now();
   renderQuizCard();
 }
 
@@ -1343,7 +1388,17 @@ function renderQuizCard() {
 
   if (currentQuizIdx >= quizQuestions.length) {
     const finalPercentage = Math.round((userQuizScore / quizQuestions.length) * 100);
-    recordTestCompletion("Zero Foundation", finalPercentage, `Micro Quiz (${currentDifficulty})`, quizQuestions.length);
+    const durationSeconds = Math.max(10, Math.round((Date.now() - quizStartTime) / 1000));
+    recordTestCompletion("Zero Foundation", finalPercentage, `Micro Quiz (${currentDifficulty})`, quizQuestions.length, {
+      kind: 'practice',
+      durationSeconds,
+      topicStats: {
+        [`Zero Foundation (${currentDifficulty})`]: {
+          correct: userQuizScore,
+          total: quizQuestions.length
+        }
+      }
+    });
 
     quizBox.innerHTML = `
       <div class="text-center py-6 space-y-4 fade-in">
@@ -1353,10 +1408,10 @@ function renderQuizCard() {
         <h3 class="text-2xl font-black text-white">Quiz Completed!</h3>
         <p class="text-indigo-200 text-sm font-medium">
           You scored <strong class="text-amber-300 font-extrabold text-xl">${userQuizScore} / ${quizQuestions.length}</strong> (${finalPercentage}%)
-          on ${DIFFICULTY_CONFIG[currentDifficulty].label}.
+          on ${escapeHtml(DIFFICULTY_CONFIG[currentDifficulty].label)}.
         </p>
         <div class="flex items-center justify-center gap-3 pt-2">
-          <button onclick="window.startZeroQuiz()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs cursor-pointer shadow-lg">
+          <button type="button" data-zf-action="retake-quiz" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs cursor-pointer shadow-lg">
             🔄 Retake Quiz
           </button>
           <a href="/dashboard.html" class="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-2.5 rounded-xl transition-all text-xs border border-white/20">
@@ -1373,20 +1428,20 @@ function renderQuizCard() {
   quizBox.innerHTML = `
     <div class="space-y-4 fade-in">
       <div class="flex justify-between items-center text-xs text-indigo-300 font-bold border-b border-white/10 pb-2">
-        <span class="bg-white/10 px-2.5 py-0.5 rounded-full">${q.type}</span>
+        <span class="bg-white/10 px-2.5 py-0.5 rounded-full">${escapeHtml(q.type)}</span>
         <span>Question ${currentQuizIdx + 1} of ${quizQuestions.length}</span>
       </div>
 
       <div>
-        <h4 class="text-base sm:text-lg font-black text-white leading-snug">${q.prompt}</h4>
-        ${q.urduHint ? `<p class="text-xs text-indigo-200 mt-1 font-medium italic">${q.urduHint}</p>` : ''}
+        <h4 class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(q.prompt)}</h4>
+        ${q.urduHint ? `<p class="text-xs text-indigo-200 mt-1 font-medium italic">${escapeHtml(q.urduHint)}</p>` : ''}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         ${q.options.map((opt, idx) => `
-          <button type="button" onclick="window.handleQuizSelect(${idx}, this)" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-100 hover:text-white flex items-start gap-2">
+          <button type="button" data-zf-action="micro-quiz" data-index="${idx}" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-100 hover:text-white flex items-start gap-2">
             <span class="font-mono text-indigo-300 font-bold">${String.fromCharCode(65 + idx)}.</span>
-            <span>${opt}</span>
+            <span>${escapeHtml(opt)}</span>
           </button>
         `).join('')}
       </div>
@@ -1396,44 +1451,92 @@ function renderQuizCard() {
   `;
 }
 
-if (typeof window !== 'undefined') {
-  window.startZeroQuiz = startZeroQuiz;
-  window.handleQuizSelect = (selectedIdx, btnElement) => {
-    const q = quizQuestions[currentQuizIdx];
-    const selectedOpt = q.options[selectedIdx];
-    const isCorrect = selectedOpt === q.correct;
+function handleQuizSelect(selectedIdx, btnElement) {
+  const q = quizQuestions[currentQuizIdx];
+  if (!q) return;
+  const selectedOpt = q.options[selectedIdx];
+  const isCorrect = selectedOpt === q.correct;
 
-    const feedback = document.getElementById('quizQuestionFeedback');
-    const buttons = document.querySelectorAll('.quiz-opt-btn');
+  const feedback = document.getElementById('quizQuestionFeedback');
+  const buttons = document.querySelectorAll('.quiz-opt-btn');
 
-    buttons.forEach(b => {
-      b.disabled = true;
-      const text = b.innerText.substring(3).trim();
-      if (text === q.correct) {
-        b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
-      } else if (b === btnElement && !isCorrect) {
-        b.classList.add('bg-red-600', 'border-red-400', 'text-white');
-      }
-    });
-
-    if (isCorrect) userQuizScore++;
-
-    if (feedback) {
-      feedback.classList.remove('hidden');
-      if (isCorrect) {
-        feedback.className = 'p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
-        feedback.innerHTML = `🎉 Correct! ${q.explanation}`;
-      } else {
-        feedback.className = 'p-3.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
-        feedback.innerHTML = `❌ Incorrect. ${q.explanation}`;
-      }
+  buttons.forEach(b => {
+    b.disabled = true;
+    const idx = Number(b.getAttribute('data-index'));
+    if (q.options[idx] === q.correct) {
+      b.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white');
+    } else if (b === btnElement && !isCorrect) {
+      b.classList.add('bg-red-600', 'border-red-400', 'text-white');
     }
+  });
 
-    setTimeout(() => {
-      currentQuizIdx++;
-      renderQuizCard();
-    }, 2000);
-  };
+  if (isCorrect) userQuizScore++;
+
+  if (feedback) {
+    feedback.classList.remove('hidden');
+    if (isCorrect) {
+      feedback.className = 'p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
+      feedback.textContent = `🎉 Correct! ${q.explanation}`;
+    } else {
+      feedback.className = 'p-3.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold';
+      feedback.textContent = `❌ Incorrect. ${q.explanation}`;
+    }
+  }
+
+  setTimeout(() => {
+    currentQuizIdx++;
+    renderQuizCard();
+  }, 1600);
+}
+
+function handleDelegatedAction(e) {
+  const trigger = e.target.closest('[data-zf-action]');
+  if (!trigger) return;
+  const action = trigger.getAttribute('data-zf-action');
+  const kind = trigger.getAttribute('data-zf-kind');
+  const index = Number(trigger.getAttribute('data-index'));
+
+  if (action === 'save') {
+    if (kind === 'vocab' && activeVocabList[index]) toggleSaveItem('vocab', activeVocabList[index], trigger);
+    else if (kind === 'phrase' && activePhrasesList[index]) toggleSaveItem('phrase', activePhrasesList[index], trigger);
+    else if (kind === 'error' && activeErrorsList[index]) toggleSaveItem('error', activeErrorsList[index], trigger);
+    else if (kind === 'story' && activeStoryObj) toggleSaveItem('story', activeStoryObj, trigger);
+    return;
+  }
+
+  if (action === 'audio') {
+    let text = '';
+    if (kind === 'vocab' && activeVocabList[index]) {
+      text = `${activeVocabList[index].word}. ${activeVocabList[index].example || ''}`;
+    } else if (kind === 'phrase' && activePhrasesList[index]) {
+      text = activePhrasesList[index].english;
+    } else if (kind === 'error' && activeErrorsList[index]) {
+      text = activeErrorsList[index].correct;
+    } else if (kind === 'story-full' && activeStoryObj && Array.isArray(activeStoryObj.paragraphs)) {
+      text = activeStoryObj.paragraphs.join(' ');
+    } else if (kind === 'story-para' && activeStoryObj && Array.isArray(activeStoryObj.paragraphs)) {
+      text = activeStoryObj.paragraphs[index] || '';
+    } else if (kind === 'story-vocab' && activeStoryObj && Array.isArray(activeStoryObj.keyVocab)) {
+      text = activeStoryObj.keyVocab[index]?.word || '';
+    }
+    if (text) toggleZeroAudio(text, trigger);
+    return;
+  }
+
+  if (action === 'story-quiz' && activeStoryObj?.quizQuestion) {
+    const q = activeStoryObj.quizQuestion;
+    checkStoryQuizAnswer(index, q.correctIndex, q.explanation);
+    return;
+  }
+
+  if (action === 'micro-quiz') {
+    handleQuizSelect(index, trigger);
+    return;
+  }
+
+  if (action === 'retake-quiz') {
+    startZeroQuiz();
+  }
 }
 
 // -------------------------------------------------------------
@@ -1443,6 +1546,20 @@ document.addEventListener('DOMContentLoaded', () => {
   updateHeaderGreetings();
   initDifficulty();
   updateSavedCounterBadges();
+
+  // Delegated handlers for dynamically rendered sections
+  ['vocab-container', 'phrases-container', 'errors-container', 'story-container', 'quiz-box'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', handleDelegatedAction);
+  });
+
+  const shuffleBtn = document.getElementById('shuffleZeroQuizBtn');
+  if (shuffleBtn) shuffleBtn.addEventListener('click', startZeroQuiz);
+
+  const scrollTopBtn = document.getElementById('scrollTopDockBtn');
+  if (scrollTopBtn) {
+    scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
 
   // Difficulty button listeners
   const diffButtons = document.querySelectorAll('.diff-btn');
@@ -1497,4 +1614,5 @@ if (typeof window !== 'undefined') {
   window.generateZeroStory = generateZeroStory;
   window.renderCuratedZeroContent = renderCuratedZeroContent;
   window.setDifficulty = setDifficulty;
+  window.startZeroQuiz = startZeroQuiz;
 }
